@@ -39,8 +39,8 @@ public class Shooter {
 
     public void update() {
         if (shooterOn) {
-            shooterMotorRight.setPower(0.75);
-            shooterMotorLeft.setPower(0.75);
+            shooterMotorRight.setPower(0.9);
+            shooterMotorLeft.setPower(0.9);
 
         } else {
             shooterMotorRight.setPower(0.0);

@@ -50,7 +50,7 @@ public class Intake {
 
     public void update() {
         if (intakeOn) {
-            intakeMotor.setPower(direction * 1.0);
+            intakeMotor.setPower(direction * 0.7);
 
         } else {
             intakeMotor.setPower(direction * 0.0);
