@@ -2,122 +2,163 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 
-
+/**
+ * TeleOp with automatic Limelight AprilTag alignment.
+ * @author Ariel Fu
+ * @version 2.1
+ */
 @TeleOp(name = "Simple Opmode New")
 public class SimpleOpModeNew extends OpMode {
-    //private Follower follower;
-    //private Intake intake;
+    // private Follower follower;
+    // private Intake intake;
     private Shooter shooter;
+    private FtcTurret turret;
 
     /**
-     * This method is call once when init is played, it initializes the follower
-     **/
+     * Runs once when Init is pressed. Set a starting pose here if a follower is enabled.
+     */
+    // follower = Constants.create(hardwareMap);
+    // intake = new Intake(hardwareMap);
     @Override
     public void init() {
-        // Set Starting Pose
-//
-//        follower = Constants.create(hardwareMap);
-//        intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
-
+        turret = new FtcTurret(hardwareMap);
     }
 
-    /**
-     * This method is called continuously after Init while waiting to be started.
-     **/
-    @Override
-    public void init_loop() {
-
-    }
-
-
-    /**
-     * This method is called once at the start of the OpMode.
-     **/
+    /** Runs once when Play is pressed. */
+    // intake.setIntakeState(false);
     @Override
     public void start() {
-
         shooter.setShooterState(false);
-        //intake.setIntakeState(false);
-
     }
 
     /**
-     * This is the main loop of the opmode and runs continuously after play
-     **/
+     * Runs continuously after Play. Update active subsystems once per loop.
+     * The turret automatically centers the selected AprilTag.
+     */
     @Override
     public void loop() {
-        //Call this once per loop
-//        follower.manual(
-//                -gamepad1.left_stick_y,
-//                gamepad1.left_stick_x,
-//                gamepad1.right_stick_x
-//        );
+        updateShooter();
 
-        //Start shooter
-        if (gamepad1.leftBumperWasPressed()) {
+        TurretAligner.State aim =
+                turret.update(
+                        Double.NaN,
+                        Double.NaN,
+                        Double.NaN);
+        telemetry.addData("NewFrame", turret.debugNewFrame());
+        telemetry.addData(
+                "Turret mode",
+                aim.tracking ? "Tracking" : "Holding");
 
-            shooter.setShooterState(true);
+        telemetry.addData(
+                "AprilTag ID",
+                aim.tagId);
+
+        telemetry.addData(
+                "Bearing (deg)",
+                "%.2f",
+                aim.filteredBearingDeg);
+
+        // -----------------------------
+        // LIMELIGHT DEBUG TELEMETRY
+        // -----------------------------
+
+        LLResult result = turret.debugLatestResult();
+
+        telemetry.addData(
+                "Result Null",
+                result == null);
+
+        if (result != null) {
+
+            telemetry.addData(
+                    "Valid",
+                    result.isValid());
+
+            telemetry.addData(
+                    "Pipeline",
+                    result.getPipelineIndex());
+
+            telemetry.addData(
+                    "Timestamp",
+                    result.getTimestamp());
+
+            telemetry.addData(
+                    "Last Frame Timestamp",
+                    turret.debugLastFrameTimestamp());
+
+            telemetry.addData(
+                    "ControlHub TS",
+                    result.getControlHubTimeStampNanos());
+
+            telemetry.addData(
+                    "Fiducial Count",
+                    result.getFiducialResults().size());
+
+            int i = 0;
+            for (FiducialResult fiducial : result.getFiducialResults()) {
+
+                telemetry.addData(
+                        "Tag[" + i + "] ID",
+                        fiducial.getFiducialId());
+
+                telemetry.addData(
+                        "Tag[" + i + "] TX",
+                        fiducial.getTargetXDegrees());
+
+                i++;
+            }
         }
-        shooter.update();
 
-        // Start Intake
-//        if (gamepad1.rightBumperWasPressed()) {
-//            intake.setDirection(1);
-//            intake.setIntakeState(true);
-//
-//        }
-
-        //Stop shooter
-        if (gamepad1.left_trigger_pressed) {
-            shooter.stop();
-
-        }
-        shooter.update();
-
-        //Stop Intake
-//        if (gamepad1.right_trigger_pressed) {
-//            intake.setIntakeState(false);
-//
-//        }
-
-        //horizontal movement of right joystick: right=positive, left=negative
-
-
-        //Move Turret
-        //double turretInput = gamepad1.right_stick_x;
-        //shooter.moveTurret(turretInput);
-        if(gamepad1.dpad_right){
-            shooter.moveTurret(1);
-        }
-        if(gamepad1.dpad_left){
-            shooter.moveTurret(-1);
-        }
-
-
-//        if (gamepad1.aWasPressed()){
-//            intake.setDirection(-1);
-//            intake.setIntakeState(true);
-//        }
-
-        //Move Hood
-        if(gamepad1.dpad_up){
-            shooter.moveHood(1);
-        }
-        if(gamepad1.dpad_down){
-            shooter.moveHood(-1);
-        }
-
-        // Update all subsystems
-        shooter.update();
-//        intake.update();
-//        follower.update();
+        telemetry.update();
     }
 
-    //runs once tele stops
-//    public void stop(){
-//        shooter.setShooterState(false);
-//        shooter.update();
-//    }
+    /** Left bumper starts the shooter. Left trigger stops it. */
+    private void updateShooter() {
+        if (gamepad1.leftBumperWasPressed()) shooter.setShooterState(true);
+        if (gamepad1.left_trigger_pressed) shooter.setShooterState(false);
+        shooter.update();
+    }
+
+    /*
+     * Optional controls from the original loop.
+     *
+     * Call once per loop when the follower is enabled:
+     * follower.manual(-gamepad1.left_stick_y, -gamepad1.left_stick_x,
+     *         -gamepad1.right_stick_x);
+     *
+     * Start and stop intake:
+     * if (gamepad1.rightBumperWasPressed()) {
+     *     intake.setDirection(1);
+     *     intake.setIntakeState(true);
+     * }
+     * if (gamepad1.right_trigger_pressed) {
+     *     intake.setIntakeState(false);
+     * }
+     *
+     * The right joystick's horizontal movement is right-positive and left-negative.
+     * The former joystick turret control used gamepad1.right_stick_x.
+     * The former A-button control called shooter.setShooterState(true).
+     *
+     * Move hood:
+     * if (gamepad1.dpad_up) shooter.moveHood(1);
+     * if (gamepad1.dpad_down) shooter.moveHood(-1);
+     *
+     * Update the optional subsystems:
+     * intake.update();
+     * follower.update();
+     */
+
+    /** Runs once when TeleOp stops. */
+    @Override
+    public void stop() {
+        try {
+            if (shooter != null) shooter.stop();
+        } finally {
+            if (turret != null) turret.close();
+        }
+    }
 }

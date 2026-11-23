@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode;
+import static org.firstinspires.ftc.teamcode.TurretConstants.*;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -6,15 +7,18 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.sun.tools.javac.util.List;
 
 import java.util.ArrayList;
 
 public class Shooter {
+    private final TurretAligner turret = new TurretAligner();
+
     private static DcMotorEx shooterMotorLeft;
     private static DcMotorEx shooterMotorRight;
     private static Servo turretServoLeft;
     private static Servo turretServoRight;
-    private static Servo hoodServo;
+    //private static Servo hoodServo;
 
     //State
     private boolean shooterOn= false;
@@ -26,10 +30,10 @@ public class Shooter {
     private static final double TURRET_MIN = 0.3;
     private static final double TURRET_MAX = 0.7;
 
-    private double hoodPosition = 0.5;
-    private static final double HOOD_INCREMENT = 0.005;
-    private static final double HOOD_MIN = 0.45;
-    private static final double HOOD_MAX = 0.55;
+//    private double hoodPosition = 0.5;
+//    private static final double HOOD_INCREMENT = 0.005;
+//    private static final double HOOD_MIN = 0.45;
+//    private static final double HOOD_MAX = 0.55;
 
 
 //    //shooter speed in encoder ticks per second
@@ -57,10 +61,11 @@ public class Shooter {
 
         turretServoLeft = map.get(Servo.class, "turretServoLeft");
         turretServoRight = map.get(Servo.class,"turretServoRight");
-        setTurretPosition(0.5);
+        turretServoLeft.setPosition(turret.servoPosition(true));
+        turretServoRight.setPosition(turret.servoPosition(false));
 
-        hoodServo = map.get(Servo.class,"hoodServo");
-        setHood(0.5);
+        //hoodServo = map.get(Servo.class,"hoodServo");
+        //setHood(0.5);
     }
 
     //start shooter at target velocity
@@ -109,15 +114,37 @@ public class Shooter {
         double newPosition = turretPosition + joystickInput * TURRET_INCREMENT;
         setTurretPosition(newPosition);
     }
-    public void setHood(double servoPos){
-        hoodPosition = Math.max(HOOD_MIN, Math.min(HOOD_MAX, servoPos));
-        hoodServo.setPosition(servoPos);
+//    public void setHood(double servoPos){
+//        hoodPosition = Math.max(HOOD_MIN, Math.min(HOOD_MAX, servoPos));
+//        hoodServo.setPosition(servoPos);
+   // }
+
+//    public void moveHood(double input){
+//        double newPosition = hoodPosition + input * HOOD_INCREMENT;
+//        setHood(newPosition);
+//    }
+
+    public void updateTurret(long nowNs, long captureNs, List<TurretAligner.Tag> tags) {
+        turret.measure(nowNs,12.0,0,0,0,Double.NaN);
+        turret.expire(nowNs);
+        if(tags != null){
+            turret.frame(captureNs, nowNs, tags);
+        }
+        turret.expire(nowNs);
+        //move both turret servos
+        turretServoLeft.setPosition(turret.servoPosition(true));
+        turretServoRight.setPosition(turret.servoPosition(false));
     }
 
-    public void moveHood(double input){
-        double newPosition = hoodPosition + input * HOOD_INCREMENT;
-        setHood(newPosition);
+    public void processTag(long captureNs, long nowNs, List<TurretAligner.Tag> tags){
+        turret.frame(captureNs,nowNs,tags);
     }
+
+    public double getTurretAngle(){
+        return turret.commandDeg();
+    }
+
+
 
     public void update() {
 //        double leftVelocity = shooterMotorLeft.getVelocity();
