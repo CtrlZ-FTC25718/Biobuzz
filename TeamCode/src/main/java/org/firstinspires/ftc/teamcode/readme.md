@@ -187,7 +187,7 @@ From this directory with a JDK installed, run the hardware-independent tests.
 
 mkdir -p build
 javac -d build TurretConstants.java TurretAligner.java TurretAlignerTest.java
-java -cp build org.firstinspires.ftc.teamcode.TurretAlignerTest
+java -cp build org.firstinspires.ftc.teamcode.TurretTestCases
 Keep turret_sim.m and tune_turret.m together and run turret_sim in MATLAB. The script fits the plant using a synthetic excitation by default. To design from bench data instead, load a MATLAB table named turretCalibration with the columns y, nextY, shaft, and direction and set p.h in settings() to its sample period. The sampled linear design assumes a fixed frame period, an unsaturated actuator, and an engaged backlash flank. It reports crossover, closed-loop bandwidth, gain and phase margins, and peak complementary sensitivity. The pole search checks local stability and runs the nonlinear step simulation with slack and travel limits. Copy the printed pole values into the Java constants after offline tuning. The script also checks the plant inverse and plots the step response, the sampled filter Bode response, and sensitivity curves.
 
 Measurement-noise sensitivity is the small-signal ratio of turret angle amplitude to injected camera-noise amplitude, in deg/deg. Its magnitude is |T| = |L/(1+L)|. The script evaluates it from 0.1 Hz to below Nyquist and plots it alongside output-disturbance sensitivity |S| = |1/(1+L)|.
