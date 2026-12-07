@@ -22,13 +22,13 @@ public class shooter {
     // Constructor
     public shooter(HardwareMap hardwareMap) {
         // Define shooterMotor
-        shooterMotor = hardwareMap.get(DcMotor.class, "shooter");
-        shooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooterMotor = hardwareMap.get(DcMotor.class, "shooterMotor");
+        shooterMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         // Define feederMotor
-        feederMotor = hardwareMap.get(DcMotor.class, "feeder");
-        feederMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        feederMotor = hardwareMap.get(DcMotor.class, "feederMotor");
+        feederMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         feederMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
@@ -44,7 +44,7 @@ public class shooter {
 
     }
 
-    public void setfeederPower(double newPower){
+    public void setFeederPower(double newPower){
         feederPower = Range.clip(newPower, -1,1);
     }
 

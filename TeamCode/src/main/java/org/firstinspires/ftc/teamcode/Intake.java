@@ -13,47 +13,84 @@ import java.util.ArrayList;
 
 public class Intake {
 
-    private static DcMotor intakeMotor;
+    private static DcMotor intakeMotorFront;
+    private static DcMotor intakeMotorBack;
 
     //State
-    private double power;
-    private boolean intakeOn;
+//    private double power;
+    private boolean intakeFrontOn;
+    private boolean intakeBackOn;
 
-    private int direction;
+    private int intakeFrontDirection;
+    private int intakeBackDirection;
 
     //Constructor
     public Intake(HardwareMap map) {
-        intakeMotor = map.get(DcMotor.class, "intakeMotor");
-        intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intakeMotorFront = map.get(DcMotor.class, "intakeMotorFront");
+        intakeMotorFront.setDirection(DcMotorSimple.Direction.FORWARD);
+        intakeMotorFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intakeMotorFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        direction = 1; //Default direction is forward (intake mode)
+        intakeMotorBack = map.get(DcMotor.class, "intakeMotorBack");
+        intakeMotorBack.setDirection(DcMotorSimple.Direction.REVERSE);
+        intakeMotorBack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intakeMotorBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        intakeFrontDirection = 1;
+        intakeBackDirection = 1; //Default direction is forward (intake mode)
 
     }
 
-    public int getDirection() {
-        return direction;
+    public int getIntakeFrontDirection() {
+        return intakeFrontDirection;
     }
 
-    public void setDirection(int newDirection) { //Direction can be +1 or -1 to set direction
-        direction = newDirection;
+    public int getIntakeBackDirection() {
+        return intakeBackDirection;
     }
 
-    public boolean getIntakeState() {
-        return intakeOn;
+    public void setIntakeFrontDirection(int newDirection) { //Direction can be +1 or -1 to set direction
+        intakeFrontDirection = newDirection;
     }
 
-    public void setIntakeState(boolean newState) {
-        intakeOn = newState;
+    public void setIntakeBackDirection(int newDirection) { //Direction can be +1 or -1 to set direction
+        intakeBackDirection = newDirection;
     }
 
-    public void update() {
-        if (intakeOn) {
-            intakeMotor.setPower(direction * 0.7);
+    public boolean getIntakeFrontState() {
+        return intakeFrontOn;
+    }
+
+    public boolean getIntakeBackState() {
+        return intakeBackOn;
+    }
+
+    public void setIntakeFrontState(boolean newState) {
+        intakeFrontOn = newState;
+    }
+
+    public void setIntakeBackState(boolean newState) {
+        intakeBackOn = newState;
+    }
+
+    public void setIntakeOn(boolean newState){
+        setIntakeFrontState(newState);
+        setIntakeBackState(newState);
+    }
+
+    public void updateIntake() {
+        if (intakeFrontOn) {
+            intakeMotorFront.setPower(intakeFrontDirection);
 
         } else {
-            intakeMotor.setPower(direction * 0.0);
+            intakeMotorFront.setPower(0.0);
+        }
+
+        if (intakeBackOn) {
+            intakeMotorBack.setPower(intakeFrontDirection);
+
+        } else {
+            intakeMotorBack.setPower(0.0);
         }
     }
 }
