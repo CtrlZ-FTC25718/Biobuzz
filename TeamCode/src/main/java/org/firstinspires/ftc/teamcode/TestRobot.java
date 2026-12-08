@@ -17,6 +17,9 @@ public class TestRobot extends OpMode {
 
     private Intake intake;
     private shooter shooter;
+    private TurretWithEncoder turret;
+
+    private double turretAngle = 0.0;
 
 
     public void init() {
@@ -25,8 +28,11 @@ public class TestRobot extends OpMode {
         follower.setPose(startPose);
 
         intake = new Intake(hardwareMap);
-
         shooter = new shooter(hardwareMap);
+        turret = new TurretWithEncoder(hardwareMap);
+
+        // This will turn on the Turret
+        turret.turnTurret(0.0);
 
 
 //        turret = new Turret(hardwareMap, telemetry, follower);
@@ -76,27 +82,54 @@ public class TestRobot extends OpMode {
 //            this.turret.setHold(0);
 //            this.turret.setMode("Hold");
             this.intake.setIntakeOn(true);
-        } else if (gamepad1.a) {
+        }
+        else if (gamepad1.a) {
             this.intake.setIntakeOn(false);
-        } else if (gamepad1.x) {
+        }
+        else if (gamepad1.x) {
             this.shooter.setShooterPower(0.9);
-        } else if (gamepad1.y) {
+        }
+        else if (gamepad1.y) {
             this.shooter.setShooterPower(0);
-        } else if (gamepad1.right_trigger_pressed) {
+        }
+        else if (gamepad1.right_trigger_pressed) {
             this.shooter.setFeederPower(0.8);
-        } else if (gamepad1.left_trigger_pressed) {
+        }
+        else if (gamepad1.left_trigger_pressed) {
             this.shooter.setFeederPower(0);
-        } else if (gamepad1.leftBumperWasPressed()){
+        }
+        else if (gamepad1.leftBumperWasPressed()){
             this.shooter.setFeederPower(-0.8);
+        }
+        if (gamepad1.dpad_left) {
+            turret.turnTurret(0.5);
+        }
+        else if (gamepad1.dpad_right) {
+            turret.turnTurret(-0.5);
+        }
+        else{
+            turret.turnTurret(0.0);
+        }
+
+        if(gamepad1.dpad_up){
+            turretAngle += 10;
+        }
+        else if (gamepad1.dpad_down){
+            turretAngle -= 10;
         }
 
         this.shooter.updateShooter();
         this.intake.updateIntake();
+//        this.turret.moveTurretToAngle(turretAngle);
+
+        telemetry.addData("Turret Tics (Raw)", turret.getTurretPosTicsRaw());
+        telemetry.addData("Turret Tics (After Gear Ratio)", turret.getTurretPosTics());
+        telemetry.addData("Turret Angle (Deg)", "%.2f", turret.getTurretPosDeg());
+        telemetry.update();
     }
 
     @Override
     public void stop() {
-
     }
 
 }
