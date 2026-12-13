@@ -17,10 +17,9 @@ public class TestRobot extends OpMode {
 
     private Intake intake;
     private shooter shooter;
-    private TurretWithEncoder turret;
+    private Turret turret;
 
     private double turretAngle = 0.0;
-
 
     public void init() {
 
@@ -29,11 +28,11 @@ public class TestRobot extends OpMode {
 
         intake = new Intake(hardwareMap);
         shooter = new shooter(hardwareMap);
-        turret = new TurretWithEncoder(hardwareMap);
-
-        // This will turn on the Turret
-        turret.turnTurret(0.0);
-
+        double[] target = new double[]{30.0,24.0};
+        turret = new Turret(hardwareMap,telemetry,follower,0.0);
+        turret.setTarget(target);
+        turret.setMode("Hold");
+        turret.setHold(0.0);
 
 //        turret = new Turret(hardwareMap, telemetry, follower);
 //
@@ -69,7 +68,7 @@ public class TestRobot extends OpMode {
         follower.update();
 
         // Update turret tracking
-//        turret.track();
+        turret.track();
 
         // Telemetry
 //        telemetry.addData("Target X", TARGET[0]);
@@ -87,10 +86,10 @@ public class TestRobot extends OpMode {
             this.intake.setIntakeOn(false);
         }
         else if (gamepad1.x) {
-            this.shooter.setShooterPower(0.9);
+            this.shooter.turnShooterOn("High");
         }
         else if (gamepad1.y) {
-            this.shooter.setShooterPower(0);
+            this.shooter.turnShooterOff();
         }
         else if (gamepad1.right_trigger_pressed) {
             this.shooter.setFeederPower(0.8);
@@ -102,14 +101,14 @@ public class TestRobot extends OpMode {
             this.shooter.setFeederPower(-0.8);
         }
         if (gamepad1.dpad_left) {
-            turret.turnTurret(0.5);
+            turret.setHold(90);
         }
         else if (gamepad1.dpad_right) {
-            turret.turnTurret(-0.5);
+            turret.setHold(270);
         }
-        else{
-            turret.turnTurret(0.0);
-        }
+//        else{
+//            turret.setHold(0.0);
+//        }
 
         if(gamepad1.dpad_up){
             turretAngle += 10;
@@ -122,9 +121,9 @@ public class TestRobot extends OpMode {
         this.intake.updateIntake();
 //        this.turret.moveTurretToAngle(turretAngle);
 
-        telemetry.addData("Turret Tics (Raw)", turret.getTurretPosTicsRaw());
-        telemetry.addData("Turret Tics (After Gear Ratio)", turret.getTurretPosTics());
-        telemetry.addData("Turret Angle (Deg)", "%.2f", turret.getTurretPosDeg());
+        telemetry.addData("Turret Tics (Raw)", turret.getEncoderPosTicsRaw());
+        telemetry.addData("Turret Tics (After Gear Ratio)", turret.getEncoderPosTics());
+        telemetry.addData("Turret Angle (Rad)", "%.2f", turret.getUnbiasedPosRad());
         telemetry.update();
     }
 

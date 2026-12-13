@@ -1,15 +1,17 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.Range;
 import java.lang.Math;
 
 // Team CTRL+Z 25718
 public class shooter {
 
-    private static DcMotor shooterMotor;
+    private static DcMotorEx shooterMotor;
     private static DcMotor feederMotor;
     private boolean shooterOn = false;
     private boolean feederOn = false;
@@ -17,19 +19,29 @@ public class shooter {
     private double feederPower = 0;
     private int feederDirection = 1;
 
-    private static final double KP = 0.70, KI = 2.0, KD = 0.01;
+    public double highVelocity = 1500;
+    public double lowVelocity = 1200;
+
+    private static final double KP = 75, KF = 17;
 
     // Constructor
     public shooter(HardwareMap hardwareMap) {
         // Define shooterMotor
-        shooterMotor = hardwareMap.get(DcMotor.class, "shooterMotor");
-        shooterMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooterMotor = hardwareMap.get(DcMotorEx.class,"shooterMotor");
+        shooterMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        shooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
+
+        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(KP, 0, 0, KF);
+        shooterMotor.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER,pidfCoefficients);
 
         // Define feederMotor
-        feederMotor = hardwareMap.get(DcMotor.class, "feederMotor");
-        feederMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        feederMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        feederMotor = hardwareMap.get(DcMotorEx.class, "feederMotor");
+        feederMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        feederMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+
+        // Shooter and Feeder Motor state
+        shooterOn = false;
+        feederOn = false;
     }
 
     public void setShooterState(){
@@ -38,10 +50,6 @@ public class shooter {
 
     public void setFeederState(){
         feederOn = feederPower != 0;
-    }
-    public void setShooterPower(double newPower){
-        shooterPower = Range.clip(newPower,0,1);
-
     }
 
     public void setFeederPower(double newPower){
@@ -53,10 +61,21 @@ public class shooter {
         feederDirection = newDirection;
     }
 
-    public void updateShooter() {
-        //Set Power
-        shooterMotor.setPower(shooterPower);
+    public void turnShooterOn(String targetVelocity){
+        if (targetVelocity.equalsIgnoreCase("High")){
+            shooterMotor.setVelocity(highVelocity);
+        }
+        else if (targetVelocity.equalsIgnoreCase("Low")){
+            shooterMotor.setVelocity(lowVelocity);
+        }
+    }
 
+    public void turnShooterOff(){
+        shooterMotor.setVelocity(0);
+    }
+
+    // Update Shooter State
+    public void updateShooter() {
         // Set feeder Power and Direction
         feederMotor.setPower(feederPower * feederDirection);
 
@@ -64,5 +83,4 @@ public class shooter {
         setShooterState();
         setFeederState();
     }
-
 }

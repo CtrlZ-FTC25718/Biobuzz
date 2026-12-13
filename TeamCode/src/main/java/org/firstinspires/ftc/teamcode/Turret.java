@@ -1,9 +1,9 @@
-
 package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
@@ -11,55 +11,54 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import java.lang.Math;
 
 /** Concrete Class Implementing Target Tracking Behavior.
- * @author Ragav Iyer
- * @version 3.1
+ * @author CTRL+Z 25718
+ * @version 4.0
  * */
 public class Turret {
 
     // Class Constants
-    private static final double KP = 0.36;
-    private static final double KD = 0.02;
+    private static final double KP = 0.38;
+    private static final double KD = 0.03;
     private static final double KI = 0.0;
+    private static final double KF = 0.02;
+    private static final double feedForwardThreshold = 0.03;
 
     // Identified Calibration Coefficients
-    private static final double mL = -2.007090; // Replace with left regression slope
-
-    private static final double mR = -2.012034; // Replace with right regression slope
+    private static final double turretToEncoder = 1.0 / 3.0; // Turret-to-Encoder Gear Ratio
+    private static final double COUNTS_PER_REV = 8192.0; // Encoder Counts per Revolution
 
     // Class Attributes
     private double e_prev = 0.0;
     private double e_dot_prev = 0.0;
+    private double e_cumulative = 0.0;
+    private double e_cumulative_prev = 0.0;
     private double prev_timeStamp;
 
-    private double X = 0.0;
+    private double X = 0.0; //turret angle
     private double X_prev = 0.0;
-    private double V_prev_left = 0.0;
-    private double V_prev_right = 0.0;
 
     private final CRServo turretServoLeft;
     private final CRServo turretServoRight;
 
-    private final AnalogInput leftInput;
-    private final AnalogInput rightInput;
-
-    private double[] target;
+    private double[] target; //only xy
     private double holdReference;
 
     private final Follower odometry;
     private String mode;
     private final Telemetry sys_out;
     private final ElapsedTime timer;
+    private final DcMotorEx encoder;
 
     /** Creates and zeros concrete Turret object
      * @param hardwareMap Mechatronic Mapping Utility
+     * @param startAngle Initial angle of the turret (degrees)
+     * @param odometry Odometry object for robot pose estimation
+     * @param telemetry Telemetry object for logging
      * */
-    public Turret(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry) {
+    public Turret(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry, double startAngle) {
 
         this.turretServoLeft = hardwareMap.get(CRServo.class, "turretServoLeft");
         this.turretServoRight = hardwareMap.get(CRServo.class, "turretServoRight");
-
-        this.leftInput = hardwareMap.get(AnalogInput.class, "leftTurretVoltage");
-        this.rightInput = hardwareMap.get(AnalogInput.class, "rightTurretVoltage");
 
         this.odometry = odometry;
         this.mode = "Hold";
@@ -69,6 +68,13 @@ public class Turret {
         this.e_prev = 0.0;
         this.timer = new ElapsedTime();
         this.prev_timeStamp = timer.time();
+
+        this.encoder = hardwareMap.get(DcMotorEx.class, "rightRear");
+
+        this.encoder.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        this.encoder.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+
+        this.setStartPosition(startAngle * Math.PI / 180.0);
     }
 
     /** Set start position.
@@ -78,21 +84,9 @@ public class Turret {
         this.turretServoLeft.setPower(0); // VERY IMPORTANT: ALL ANGLE MEASUREMENTS MUST COME AFTER THIS
         this.turretServoRight.setPower(0);
 
-        this.V_prev_left = this.leftInput.getVoltage();
-        this.V_prev_right = this.rightInput.getVoltage();
-
         this.X_prev = startAngle;
         this.X = startAngle;
 
-        this.setHold(startAngle);
-    }
-
-    /** Helper method for wrapping angular position.
-     * @param angle Angular position (Radians)
-     * @return Wrapped angle [-pi, pi]
-     * */
-    private double wrapAngle(double angle) {
-        return Math.atan2(Math.sin(angle), Math.cos(angle));
     }
 
     /** Setter method for target position
@@ -113,11 +107,11 @@ public class Turret {
      * @param target double Target angle (IN RADIANS)
      * */
     public void setHold(double target) throws IllegalArgumentException {
-
+        target = Range.clip(target,0.0,360.0);
         if (!Double.isFinite(target)) {
             throw new IllegalArgumentException("Turret Target Hold is Invalid");
         } else {
-            this.holdReference = target;
+            this.holdReference = target*Math.PI/180.0;
         }
     }
 
@@ -142,7 +136,7 @@ public class Turret {
     /** Setter method for issuing command signal
      * @param u Angular power cmd
      * */
-    public void setCommand(double u) throws IllegalArgumentException {
+    public void setCommand(double u) {
 
         if (!Double.isFinite(u)) {
             u = 0.0;
@@ -202,34 +196,30 @@ public class Turret {
 
         double state = this.getState();
 
-        // Calculate Shortest Angular Error
-        double error = wrapAngle(reference - state);
-
-        // Predict Sensor Voltages at the Requested Position
-        double deltaVleft_pred = error / this.mL;
-        double deltaVright_pred = error / this.mR;
-
-        double leftPredicted = this.V_prev_left + deltaVleft_pred;
-        double rightPredicted = this.V_prev_right + deltaVright_pred;
-
-        // Determine Whether Either Sensor Would Clip
-        boolean leftClips =
-                leftPredicted > 3.3 || leftPredicted < 0;
-
-        boolean rightClips =
-                rightPredicted > 3.3 || rightPredicted < 0;
-
-        // Take the Longer Angular Path if Either Sensor Would Clip
-        if (leftClips || rightClips) {
-
-            if (error > 0) {
-                error -= 2.0 * Math.PI;
-            } else if (error < 0) {
-                error += 2.0 * Math.PI;
-            }
-        }
+        double error = reference - state;
 
         return error;
+    }
+
+    /** Getter method for raw encoder position
+     * @return double Current encoder position
+     */
+    public double getEncoderPosTicsRaw(){ //New
+        return(this.encoder.getCurrentPosition());
+    }
+
+    /** Getter method for encoder position in ticks
+     * @return double Current encoder position in ticks
+     */
+    public double getEncoderPosTics(){ //New
+        return(this.encoder.getCurrentPosition()*turretToEncoder);
+    }
+
+    /** Getter method for unbiased turret position in radians
+     * @return double Current unbiased turret angle in radians
+     */
+    public double getUnbiasedPosRad() {
+        return (this.encoder.getCurrentPosition() * turretToEncoder) / COUNTS_PER_REV * 2 * Math.PI;
     }
 
     /**
@@ -239,42 +229,8 @@ public class Turret {
      */
     public void updateState() {
 
-        // Read Analog Sensor Voltages
-        double leftReading = this.leftInput.getVoltage();
-        double rightReading = this.rightInput.getVoltage();
-
-        double deltaLeft = leftReading - this.V_prev_left;
-        double deltaRight = rightReading - this.V_prev_right;
-
-        double leftEstimate = this.X_prev + this.mL * deltaLeft;
-        double rightEstimate = this.X_prev + this.mR * deltaRight;
-
-        double X;
-        if (Math.abs(deltaLeft - deltaRight) > 2) {
-            if (Math.abs(deltaLeft) > Math.abs(deltaRight)) {
-                // Case where left servo clipped, rely on right estimate
-                X = rightEstimate;
-
-            } else {
-                // Case where right servo clipped, rely on left estimate
-                X = leftEstimate;
-            }
-        } else {
-            X = (rightEstimate + leftEstimate) / 2.0;
-        }
-
-        // Wrap Angular Position to [0, 2pi]
-        X %= 2.0 * Math.PI;
-
-        if (X < 0) {
-            X += 2.0 * Math.PI;
-        }
-
-        this.X_prev = X;
-        this.V_prev_left = leftReading;
-        this.V_prev_right = rightReading;
-
-        this.X = X;
+        this.X_prev = this.X;
+        this.X = this.getUnbiasedPosRad();
     }
 
     /** Getter method for current state.
@@ -294,26 +250,48 @@ public class Turret {
         double curr_timeStamp = this.timer.time();
         double dt = curr_timeStamp - prev_timeStamp;
 
-        if (dt <= 0.001) return;
+        if (dt <= 0.00001) return;
 
         // Raw Angular Error Derivative
-        double e_dot_raw = wrapAngle(e - this.e_prev) / dt;
+        double e_dot_raw = (e - this.e_prev) / dt;
 
         // First-Order Derivative Filter
         double alpha = 0.125;
         double e_dot = alpha * e_dot_raw + (1.0 - alpha) * this.e_dot_prev;
 
-        // PD Controller
-        double u = -KP * e - KD * e_dot;
+        // Raw Angular Error Integral
+        this.e_cumulative += e * dt;
+
+        // First-Order Integral Filter
+        double beta = 1;
+        double e_integral = beta * this.e_cumulative + (1.0 - beta) * this.e_cumulative_prev;
+
+        // Feedforward Compensator
+        double u_ff;
+        if (e > feedForwardThreshold) {
+            u_ff = -KF;
+        } else if (e < - feedForwardThreshold) {
+            u_ff = KF;
+        } else {
+            u_ff = 0.0;
+        }
+
+        // Lead Lag Compensator Law
+        double u = -KP * e - KD * e_dot - KI * e_integral + u_ff;
+
+
 
         this.e_prev = e;
         this.e_dot_prev = e_dot;
         this.prev_timeStamp = curr_timeStamp;
+        this.e_cumulative_prev = e_integral;
 
         this.setCommand(Range.clip(u, -1.0, 1.0));
 
         this.sys_out.addData("Tracking Error", e);
         this.sys_out.addData("Filtered Derivative", e_dot);
         this.sys_out.addData("Motor Command", u);
+        this.sys_out.addData("State Estimate", this.X);
+        this.sys_out.addData("Reference", this.holdReference);
     }
 }
