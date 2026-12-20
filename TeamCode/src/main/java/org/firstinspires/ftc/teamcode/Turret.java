@@ -17,11 +17,17 @@ import java.lang.Math;
 public class Turret {
 
     // Class Constants
-    private static final double KP = 0.38;
+    /*private static final double KP = 0.38;
     private static final double KD = 0.03;
     private static final double KI = 0.0;
     private static final double KF = 0.02;
-    private static final double feedForwardThreshold = 0.03;
+    private static final double feedForwardThreshold = 0.03;*/
+
+    private static final double KP = 0.38;
+    private static final double KD = 0.01805;
+    private static final double KI = 0;
+    private static final double KF = 0.068;
+    private static final double feedForwardThreshold = 0.0;
 
     // Identified Calibration Coefficients
     private static final double turretToEncoder = 1.0 / 3.0; // Turret-to-Encoder Gear Ratio
@@ -256,7 +262,7 @@ public class Turret {
         double e_dot_raw = (e - this.e_prev) / dt;
 
         // First-Order Derivative Filter
-        double alpha = 0.125;
+        double alpha = 1;
         double e_dot = alpha * e_dot_raw + (1.0 - alpha) * this.e_dot_prev;
 
         // Raw Angular Error Integral

@@ -29,7 +29,7 @@ public class TurretSysID extends OpMode {
 
     @Override
     public void init() {
-        turret = new Turret(hardwareMap, telemetry, null);
+        turret = new Turret(hardwareMap, telemetry, null,0.0);
         turret.setStartPosition(0);
         excitation = new TurretExcitation(0.20, 10, 40);
         turret.setCommand(0.0);

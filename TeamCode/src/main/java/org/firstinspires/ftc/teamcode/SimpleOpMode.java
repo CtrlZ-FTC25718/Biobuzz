@@ -26,7 +26,7 @@ public class SimpleOpMode extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
 
-        turret = new Turret(hardwareMap, telemetry, follower);
+        turret = new Turret(hardwareMap, telemetry, follower,0.0);
 
         turret.setTarget(TARGET);
         turret.setMode("Track");

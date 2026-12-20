@@ -18,13 +18,13 @@ public class ShooterTuner extends OpMode {
     private static DcMotor intakeMotorBack;
 
 
-    public double highVelocity = 1500;
-    public double lowVelocity = 900;
+    public double highVelocity = 2000;
+    public double lowVelocity = 400;
 
     double curTargetVelocity = highVelocity;
 
-    double F = 17;
-    double P = 75;
+    double F = 18;
+    double P = 700;
 
     double[] stepSizes = {10.0, 1.0, 0.1, 0.001, 0.0001};
 

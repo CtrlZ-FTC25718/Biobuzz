@@ -19,7 +19,7 @@ public class shooter {
     private double feederPower = 0;
     private int feederDirection = 1;
 
-    public double highVelocity = 1500;
+    public double highVelocity = 2000;
     public double lowVelocity = 1200;
 
     private static final double KP = 75, KF = 17;
