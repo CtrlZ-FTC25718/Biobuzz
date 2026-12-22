@@ -16,8 +16,9 @@ public class TestRobot extends OpMode {
     private static final Pose startPose = poseFactory.of(0, 0, 90);
 
     private Intake intake;
-    private shooter shooter;
+    private Shooter shooter;
     private Turret turret;
+
 
     private double turretAngle = 0.0;
 
@@ -27,7 +28,7 @@ public class TestRobot extends OpMode {
         follower.setPose(startPose);
 
         intake = new Intake(hardwareMap);
-        shooter = new shooter(hardwareMap);
+        shooter = new Shooter(hardwareMap, telemetry, follower, 0.0);
         double[] target = new double[]{-30.0,-24.0};
         turret = new Turret(hardwareMap,telemetry,follower,0.0);
         turret.setTarget(target);
@@ -82,7 +83,8 @@ public class TestRobot extends OpMode {
 //            this.turret.setHold(0);
 //            this.turret.setMode("Hold");
             this.intake.setIntakeOn(true);
-            this.shooter.setFeederPower(0.2);// Low power to feed ball in the slot
+            this.shooter.setFeederPower(0.35);// Low power to feed ball in the slot
+
         }
         else if (gamepad1.b) {
             this.intake.setIntakeOn(false);
@@ -101,6 +103,7 @@ public class TestRobot extends OpMode {
             this.shooter.setFeederPower(0);
         }
         else if (gamepad1.leftBumperWasPressed()){
+
             this.shooter.setFeederPower(-0.8);
         }
         if (gamepad1.dpad_left) {
@@ -109,6 +112,14 @@ public class TestRobot extends OpMode {
         else if (gamepad1.dpad_right) {
             turret.setHold(270);
         }
+
+        if (gamepad1.dpad_up) {
+            shooter.setShooterVelocity(shooter.getShooterVelocity() + 50);
+        }
+        else if (gamepad1.dpad_down) {
+            shooter.setShooterVelocity(shooter.getShooterVelocity() - 50);
+        }
+
 //        else{
 //            turret.setHold(0.0);
 //        }
@@ -123,14 +134,19 @@ public class TestRobot extends OpMode {
             Turret.KP -= .001;
         }*/
 
-        this.shooter.updateShooter();
-        this.intake.updateIntake();
+        shooter.updateShooter();
+        intake.updateIntake();
 //        this.turret.moveTurretToAngle(turretAngle);
+
+        intake.testSensors(telemetry);
+        telemetry.addData("Ball Count", intake.getBallCount());
+        telemetry.addData("Intake Full", intake.isIntakeFull());
 
         telemetry.addData("Turret Tics (Raw)", turret.getEncoderPosTicsRaw());
         telemetry.addData("Turret Tics (After Gear Ratio)", turret.getEncoderPosTics());
         telemetry.addData("Turret Angle (Rad)", "%.2f", turret.getUnbiasedPosRad());
         //telemetry.addData("KF", "%.4f",Turret.KP);
+        telemetry.addData("ShooterVelocity: ", shooter.getShooterVelocity());
         telemetry.update();
     }
 

@@ -18,13 +18,14 @@ public class ShooterTuner extends OpMode {
     private static DcMotor intakeMotorBack;
 
 
-    public double highVelocity = 2000;
-    public double lowVelocity = 400;
+    public double highVelocity = 1500;
+    public double lowVelocity = 1375;
 
     double curTargetVelocity = highVelocity;
 
-    double F = 18;
-    double P = 700;
+    double F = 19;
+    double P = 85;
+    double D = 40;
 
     double[] stepSizes = {10.0, 1.0, 0.1, 0.001, 0.0001};
 
@@ -43,7 +44,7 @@ public class ShooterTuner extends OpMode {
         shooterMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         shooterMotor.setDirection(DcMotorEx.Direction.REVERSE);
 
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
+        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, D, F);
         shooterMotor.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER,pidfCoefficients);
         telemetry.addLine("Init complete");
 
@@ -73,16 +74,17 @@ public class ShooterTuner extends OpMode {
         //update telemetry
 
         if(gamepad1.leftTriggerWasPressed()){
-            highVelocity -=100;
+            highVelocity -=25;
         }
 
         if(gamepad1.rightTriggerWasPressed()){
-            highVelocity +=100;
+            highVelocity +=25;
         }
 
         if(gamepad1.aWasPressed()){
-            setFeederPower(0.9);
-            setShooterPower(0.7);
+            setFeederPower(1.0);
+            //setShooterPower(1.0);
+            shooterMotor.setVelocity(curTargetVelocity);
             updateShooter();
         }
 
@@ -119,14 +121,31 @@ public class ShooterTuner extends OpMode {
             P -= stepSizes[stepIndex];
         }
 
+        if(gamepad1.right_stick_button){
+            D += stepSizes[stepIndex];
+        }
+
+        if(gamepad1.left_stick_button){
+            D -= stepSizes[stepIndex];
+        }
+
         if(gamepad1.rightBumperWasPressed()){
             intakeMotorFront.setPower(1.0);
             intakeMotorBack.setPower(1.0);
+            setFeederPower(0.25);
+            updateShooter();
+        }
+
+        if(gamepad1.leftBumperWasPressed()){
+            intakeMotorFront.setPower(0);
+            intakeMotorBack.setPower(0);
+            setFeederPower(0);
+            updateShooter();
         }
 
 
         // set new PIDF coefficients
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
+        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, D, F);
         shooterMotor.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER,pidfCoefficients);
 
         //set velocity
@@ -142,11 +161,9 @@ public class ShooterTuner extends OpMode {
         telemetry.addData("Error","%.2f",error);
         telemetry.addLine("-------------------------");
         telemetry.addData("Tuning P", "%.4f (D-Pad U/D)",P);
+        telemetry.addData("Tuning D","%.4f (JoyStick Btn L/R)",D);
         telemetry.addData("Tuning F","%.4f (D-Pad L/R)", F);
         telemetry.addData("Step Size","%.4f (B Button)",stepSizes[stepIndex]);
-
-
-
     }
     public void setFeederPower(double newPower){
         feederPower = Range.clip(newPower, -1,1);

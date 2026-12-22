@@ -1,15 +1,17 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
-import java.lang.Math;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 // Team CTRL+Z 25718
-public class shooter {
+public class Shooter extends Turret{
 
     private static DcMotorEx shooterMotor;
     private static DcMotor feederMotor;
@@ -19,13 +21,18 @@ public class shooter {
     private double feederPower = 0;
     private int feederDirection = 1;
 
-    public double highVelocity = 2000;
+    private double currentTurretAngle;
+
+    private final VoltageSensor batt;
+
+    public double highVelocity = 1500;
     public double lowVelocity = 1200;
 
-    private static final double KP = 75, KF = 17;
+    private static final double KP = 85, KF = 17;
 
     // Constructor
-    public shooter(HardwareMap hardwareMap) {
+    public Shooter(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry, double startAngle) {
+        super(hardwareMap, telemetry, odometry, startAngle);
         // Define shooterMotor
         shooterMotor = hardwareMap.get(DcMotorEx.class,"shooterMotor");
         shooterMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
@@ -38,6 +45,8 @@ public class shooter {
         feederMotor = hardwareMap.get(DcMotorEx.class, "feederMotor");
         feederMotor.setDirection(DcMotorEx.Direction.REVERSE);
         feederMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+
+        batt = hardwareMap.get(VoltageSensor.class,"PenguinHub2");
 
         // Shooter and Feeder Motor state
         shooterOn = false;
@@ -61,6 +70,11 @@ public class shooter {
         feederDirection = newDirection;
     }
 
+    public double getShooterVelocity(){
+        return this.shooterMotor.getVelocity();
+    }
+
+
     public void turnShooterOn(String targetVelocity){
         if (targetVelocity.equalsIgnoreCase("High")){
             shooterMotor.setVelocity(highVelocity);
@@ -70,12 +84,22 @@ public class shooter {
         }
     }
 
+    public void setShooterVelocity(double targetVelocity){
+        shooterMotor.setVelocity(targetVelocity);
+    }
+
     public void turnShooterOff(){
         shooterMotor.setVelocity(0);
     }
 
+    public double getVoltage(){
+        return batt.getVoltage();
+    }
+
     // Update Shooter State
     public void updateShooter() {
+
+
         // Set feeder Power and Direction
         feederMotor.setPower(feederPower * feederDirection);
 

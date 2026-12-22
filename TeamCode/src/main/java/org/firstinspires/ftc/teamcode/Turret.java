@@ -15,6 +15,7 @@ import java.lang.Math;
  * @version 4.0
  * */
 public class Turret {
+//public class Turret extends Intake {
 
     // Class Constants
     /*private static final double KP = 0.38;
@@ -62,7 +63,7 @@ public class Turret {
      * @param telemetry Telemetry object for logging
      * */
     public Turret(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry, double startAngle) {
-
+//        super(hardwareMap);
         this.turretServoLeft = hardwareMap.get(CRServo.class, "turretServoLeft");
         this.turretServoRight = hardwareMap.get(CRServo.class, "turretServoRight");
 
