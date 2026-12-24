@@ -1,8 +1,12 @@
 ## TeamCode Module
 
+<<<<<<< HEAD
 **Modification Test!!
 
 Welcome!
+=======
+Welcome folks!!
+>>>>>>> 05b329536085b4580c3a865ef1383f2c11839e33
 
 This module, TeamCode, is the place where you will write/paste the code for your team's
 robot controller App. This module is currently empty (a clean slate) but the
