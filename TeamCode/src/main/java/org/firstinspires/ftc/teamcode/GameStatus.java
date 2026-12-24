@@ -53,7 +53,7 @@ public class GameStatus {
                 result.getFiducialResults();
 
         for (LLResultTypes.FiducialResult fr : fiducialResults) {
-            this.detectedList.add(fr.getFiducialID());
+            this.detectedList.add(fr.getFiducialId());
         }
     }
 
