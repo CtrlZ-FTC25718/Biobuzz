@@ -28,7 +28,7 @@ public class Shooter extends Turret{
     public double highVelocity = 1500;
     public double lowVelocity = 1200;
 
-    private static final double KP = 85, KF = 17;
+    public static final double KP = 85, KF = 17;
 
     // Constructor
     public Shooter(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry, double startAngle) {
