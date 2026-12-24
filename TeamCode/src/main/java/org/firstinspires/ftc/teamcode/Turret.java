@@ -34,6 +34,8 @@ public class Turret {
     private static final double turretToEncoder = 1.0 / 3.0; // Turret-to-Encoder Gear Ratio
     private static final double COUNTS_PER_REV = 8192.0; // Encoder Counts per Revolution
 
+    private static final double CLIP_ANGLE = 1.5 * MATH.PI; // Clip Line in Radians
+
     // Class Attributes
     private double e_prev = 0.0;
     private double e_dot_prev = 0.0;
@@ -43,6 +45,7 @@ public class Turret {
 
     private double X = 0.0; //turret angle
     private double X_prev = 0.0;
+    private final double startAngle = 0;
 
     private final CRServo turretServoLeft;
     private final CRServo turretServoRight;
@@ -90,6 +93,8 @@ public class Turret {
     public void setStartPosition(double startAngle) {
         this.turretServoLeft.setPower(0); // VERY IMPORTANT: ALL ANGLE MEASUREMENTS MUST COME AFTER THIS
         this.turretServoRight.setPower(0);
+
+        this.startAngle = startAngle;
 
         this.X_prev = startAngle;
         this.X = startAngle;
@@ -155,6 +160,36 @@ public class Turret {
         turretServoRight.setPower(u);
     }
 
+    /** Helper Method for Clipping Angle to Range [-PI, PI] 
+     * @param x Input Angle [Radians] for Clipping
+     * @return Clipped Angle 
+    */
+    public double clip(double x) {
+        if (x > Math.PI) {
+            x -= 2 * Math.PI;
+        } else if (x < -Math.PI) {
+            x += 2 * Math.PI;
+        }
+        return x;
+    }
+
+    /** Overloaded Helper Method for Clipping Angle to Range
+     * @param x Input Angle [Radians] for Clipping
+     * @param upper Upper Angle [Radians] for Clipping
+     * @return Clipped Angle 
+    */
+    public double clip(double x, double upper) {
+        if (x < upper && x >= (upper - 2 * Math.PI)) {
+            return x;
+        } else {
+            if (x >= upper) {
+                return clip(x - 2 * Math.PI, upper);
+            } else {
+                return clip(x + 2 * Math.PI, upper);
+            }
+        }
+    }
+
     /**
      * Getter method for computing transient tracking error.
      * Selects the longer angular path if either sensor
@@ -198,12 +233,20 @@ public class Turret {
             throw new IllegalArgumentException("Undefined Turret Mode");
         }
 
+        reference = clip(reference, 2 * Math.PI);
+
         // Update Current Turret Position
         this.updateState();
 
         double state = this.getState();
 
-        double error = reference - state;
+        // Error Computation w/ Wrap-Around Logic
+
+        double error = this.clip(reference - state);
+
+        if(Math.signum(clip(state - CLIP_ANGLE)) != Math.signum(clip(state + error - CLIP_ANGLE))) {
+            error += Math.signum(clip(state - CLIP_ANGLE)) * 2 * Math.PI;
+        }
 
         return error;
     }
@@ -237,7 +280,7 @@ public class Turret {
     public void updateState() {
 
         this.X_prev = this.X;
-        this.X = this.getUnbiasedPosRad();
+        this.X = clip(this.startAngle + this.getUnbiasedPosRad(), 2 * Math.PI);
     }
 
     /** Getter method for current state.
