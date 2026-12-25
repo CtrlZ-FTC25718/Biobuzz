@@ -22,6 +22,8 @@ class ShapingRig {
     static final File MODEL_FILE = new File(FOLDER, "ShooterModel.txt");
     static final File BASELINE_FILE = new File(FOLDER, "ShooterBaseline.csv");
     static final File SHAPED_RUN_FILE = new File(FOLDER, "ShooterShapedRun.csv");
+    /** The baseline blended with every shaped attempt so far. */
+    static final File LEARNED_FILE = new File(FOLDER, "ShooterLearned.csv");
     static final File REFERENCE_FILE = new File(FOLDER, "ShooterReference.csv");
 
     private final DcMotorEx shooterMotor;
@@ -50,6 +52,12 @@ class ShapingRig {
 
         intake = new Intake(hardwareMap);
         dashboard.setTelemetryTransmissionInterval(50);
+    }
+
+    /** Forgets everything step 3 made. Call when the model or baseline it came from changes. */
+    static void deleteLearning() {
+        LEARNED_FILE.delete();
+        REFERENCE_FILE.delete();
     }
 
     double getVelocity() {
@@ -95,13 +103,14 @@ class ShapingRig {
 
     /**
      * Draws a chart on the Dashboard Field view, where it stays until redrawn.
-     * @param runs Individual runs, drawn in grey
-     * @param average Their average, drawn in blue
+     * @param runs Drawn in grey
+     * @param main Drawn in blue
+     * @param mainName What to call it in the legend
      * @param baseline Drawn in orange for comparison, or null
      */
-    void drawChart(List<ShooterRun> runs, ShooterRun average, ShooterRun baseline) {
+    void drawChart(List<ShooterRun> runs, ShooterRun main, String mainName, ShooterRun baseline) {
         TelemetryPacket packet = new TelemetryPacket(false);
-        RunChart.draw(packet.fieldOverlay(), runs, average, baseline);
+        RunChart.draw(packet.fieldOverlay(), runs, main, mainName, baseline);
         dashboard.sendTelemetryPacket(packet);
     }
 

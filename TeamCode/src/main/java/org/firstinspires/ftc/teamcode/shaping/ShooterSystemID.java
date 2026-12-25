@@ -114,7 +114,7 @@ public class ShooterSystemID extends OpMode {
                 return;
             }
             model.save(ShapingRig.MODEL_FILE);
-            ShapingRig.REFERENCE_FILE.delete(); // It was made from the old model
+            ShapingRig.deleteLearning(); // It was made from the old model
             message = "Saved. Next: Shooter 2: Baseline";
             timer.reset();
             state = State.REPLAY;

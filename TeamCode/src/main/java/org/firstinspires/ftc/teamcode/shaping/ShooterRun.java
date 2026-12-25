@@ -43,7 +43,7 @@ public class ShooterRun {
         double duration = first.duration();
         for (ShooterRun run : runs) duration = Math.min(duration, run.duration());
 
-        ShooterRun average = first.copySettings(first.target);
+        ShooterRun average = first.copySettings();
         for (int i = 0; i * STEP <= duration; i++) {
             double velocity = 0;
             for (ShooterRun run : runs) velocity += run.velocityAt(i * STEP) / runs.size();
@@ -52,13 +52,46 @@ public class ShooterRun {
         return average;
     }
 
+    /**
+     * Blends a newer run into this one. Velocity and power are blended separately, which keeps the
+     * link between them that the shaper relies on even though the runs had different references.
+     * @param weight Share of the newer run, 0 to 1
+     */
+    public ShooterRun blend(ShooterRun newer, double weight) {
+        ShooterRun result = copySettings();
+        double duration = Math.min(duration(), newer.duration());
+        for (int i = 0; i * STEP <= duration; i++) {
+            double t = i * STEP;
+            double velocity = mix(velocityAt(t), newer.velocityAt(t), weight);
+            double power = mix(power(referenceAt(t), velocityAt(t)),
+                    newer.power(newer.referenceAt(t), newer.velocityAt(t)), weight);
+            result.add(t, referenceFor(power, velocity), velocity);
+        }
+        return result;
+    }
+
+    private static double mix(double older, double newer, double weight) {
+        return older + weight * (newer - older);
+    }
+
+    /** Typical (RMS) distance between the smoothed velocity and the target while firing. */
+    public double firingError() {
+        double sum = 0;
+        int count = 0;
+        for (double t = feedStart; t <= duration(); t += STEP) {
+            sum += Math.pow(averageVelocityAt(t) - target, 2);
+            count++;
+        }
+        return count == 0 ? 0 : Math.sqrt(sum / count);
+    }
+
     public boolean sameSettings(ShooterRun other) {
         return target == other.target && p == other.p && f == other.f
                 && feederPower == other.feederPower && feedStart == other.feedStart;
     }
 
-    /** An empty run with the same settings as this one but another target. */
-    public ShooterRun copySettings(double target) {
+    /** An empty run with the same settings as this one. */
+    public ShooterRun copySettings() {
         return new ShooterRun(target, p, f, feederPower, feedStart);
     }
 

@@ -47,9 +47,10 @@ FTC team 25718 (CTRL+Z) robot code for the BIOBUZZ (2026-2027) season, built on 
 
 **Reference shaping** (`shaping/` package, needs FTC Dashboard) is three OpModes run in order: `ShooterSystemID` fits a first order power-to-velocity model, `ShooterBaseline` averages several four-ball runs at a constant reference, and `ShooterShaped` fires with a reference planned from both. `FourBallOpMode` is the shared load/spin up/fire flow and `ShapingConfig` holds the Dashboard settings.
 
-- Steps pass data through files in `FIRST/data` on the Control Hub (`ShooterModel.txt`, `ShooterBaseline.csv`, `ShooterReference.csv`). Saving a new model or baseline deletes the reference, since it was derived from them.
+- Steps pass data through files in `FIRST/data` on the Control Hub (`ShooterModel.txt`, `ShooterBaseline.csv`, `ShooterLearned.csv`, `ShooterReference.csv`). Saving a new model or baseline deletes the last two, since they were derived from them.
 - Step 3 takes the target, gains and feeder power from the baseline file, not from `ShapingConfig`. The gains default to `Shooter.KP` and `Shooter.KF`.
-- With P = 85 the hub already saturates about 86 ticks/s below a 1500 target, so raising the reference after a ball does nothing. `ReferenceShaper` therefore plans power within 0-100% over the whole run and may hold a lower speed (`plan.target`) that all shots can share.
+- With P = 85 the hub already saturates about 86 ticks/s below a 1500 target, so raising the reference after a ball does nothing. `ReferenceShaper` therefore plans power within 0-100% over the whole run. It always aims for the baseline's target.
+- Step 3 learns after every attempt: the attempt is blended into the history (`ShooterRun.blend()`, `LEARNING_RATE`) and the reference is replanned from it. Learning only from the latest attempt was worse in simulation because it follows noise.
 - Individual shots are deliberately not detected: single velocity readings are noisy by an encoder step (20 ticks/s) or more, so small drops can't be labelled reliably. Instead, repeated runs are averaged (`ShooterRun.average()`) and `ReferenceShaper` holds the speed for the whole time from the feeder starting to the end of the run.
 - `RunChart` draws the runs and their average on the Dashboard Field view.
 - `ShooterModel`, `ShooterRun` and `ReferenceShaper` have no Android imports, so they can be compiled and simulated on a PC.

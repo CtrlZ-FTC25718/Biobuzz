@@ -17,18 +17,19 @@ class RunChart {
     private final double duration, minVelocity, maxVelocity;
 
     /** See {@link ShapingRig#drawChart}. */
-    static void draw(Canvas canvas, List<ShooterRun> runs, ShooterRun average, ShooterRun baseline) {
+    static void draw(Canvas canvas, List<ShooterRun> runs, ShooterRun main, String mainName,
+                     ShooterRun baseline) {
         List<ShooterRun> all = new ArrayList<>(runs);
         if (baseline != null) all.add(baseline);
-        RunChart chart = new RunChart(canvas, average.duration(), all);
+        RunChart chart = new RunChart(canvas, main.duration(), all);
 
         chart.drawAxes();
         for (ShooterRun run : runs) chart.plot(run, "#bbbbbb", 1, false);
-        chart.drawMarkers(average);
+        chart.drawMarkers(main);
         if (baseline != null) chart.plot(baseline, "#e07b00", 2, true);
-        chart.plot(average, "#1558d6", 2, true);
+        chart.plot(main, "#1558d6", 2, true);
 
-        chart.text("average of " + runs.size(), LEFT, "#1558d6");
+        chart.text(mainName, LEFT, "#1558d6");
         chart.text("each run", LEFT + 130, "#888888");
         chart.text("target", LEFT + 220, "#2e9e3f");
         if (baseline != null) chart.text("baseline", LEFT + 300, "#e07b00");

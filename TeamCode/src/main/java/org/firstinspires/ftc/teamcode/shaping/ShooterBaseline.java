@@ -57,7 +57,7 @@ public class ShooterBaseline extends FourBallOpMode {
 
     /** Averages and saves the runs recorded so far. */
     private void update(String note) {
-        ShapingRig.REFERENCE_FILE.delete(); // It was made from the old baseline
+        ShapingRig.deleteLearning(); // It was made from the old baseline
         if (runs.isEmpty()) {
             average = null;
             ShapingRig.BASELINE_FILE.delete();
@@ -65,7 +65,7 @@ public class ShooterBaseline extends FourBallOpMode {
             return;
         }
         average = ShooterRun.average(runs);
-        rig.drawChart(runs, average, null);
+        rig.drawChart(runs, average, "average of " + runs.size(), null);
         try {
             average.save(ShapingRig.BASELINE_FILE);
             message = note + "Average saved. " + (runs.size() < ShapingConfig.BASELINE_RUNS
@@ -78,7 +78,7 @@ public class ShooterBaseline extends FourBallOpMode {
     @Override
     protected boolean plotReplay(double t) {
         if (average == null || t > average.duration()) return false;
-        if (t == 0) rig.drawChart(runs, average, null); // For browsers opened after the run
+        if (t == 0) rig.drawChart(runs, average, "average of " + runs.size(), null); // For browsers opened after the run
         double reference = average.referenceAt(t), velocity = average.averageVelocityAt(t);
         rig.plot("reference", reference, "velocity", velocity,
                 "power_x1000", average.power(reference, velocity) * 1000);

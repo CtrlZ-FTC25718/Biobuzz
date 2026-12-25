@@ -7,18 +7,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 3: fires four balls with a reference shaped from the model and the baseline, then compares.
- * Repeated runs with the same reference are averaged, like the baseline.
- * Dashboard Field view: chart of the shaped runs and the baseline.
- * Dashboard graphs: reference, velocity, power_x1000 live, plus baseline and predicted in replay.
+ * Step 3: fires four balls with a shaped reference, and improves the reference after every attempt.
+ *
+ * The first reference is planned from the model and the baseline. Each attempt is then blended into
+ * what was learned so far, and the next reference is planned from that. Progress is saved, so it
+ * continues after a restart.
+ *
+ * Dashboard Field view: chart of the latest attempt, earlier attempts and the baseline.
+ * Dashboard graphs: reference, velocity, power_x1000 live, plus baseline in replay.
  */
 @TeleOp(name = "Shooter 3: Shaped", group = "Shooter Shaping")
 public class ShooterShaped extends FourBallOpMode {
-    private final List<ShooterRun> runs = new ArrayList<>(); // Runs made with the current plan
+    private final List<ShooterRun> attempts = new ArrayList<>(); // Since this OpMode started
     private ShooterModel model;
     private ShooterRun baseline;
-    private ShooterRun plan; // Shaped reference and predicted velocity
-    private ShooterRun average;
+    private ShooterRun learned;         // Baseline blended with every attempt
+    private ShooterRun previousLearned; // Before the latest attempt, or null if it can't be undone
+    private ShooterRun plan;            // Reference for the next attempt
 
     @Override
     public void init() {
@@ -37,33 +42,31 @@ public class ShooterShaped extends FourBallOpMode {
         }
         if (baseline != null) {
             try {
-                plan = ShooterRun.load(ShapingRig.REFERENCE_FILE);
-                message = "Loaded the saved reference";
+                learn(ShooterRun.load(ShapingRig.LEARNED_FILE), "Continuing from earlier attempts");
             } catch (IOException e) {
-                shape(baseline, "Reference built from the baseline");
+                learn(baseline, "Reference built from the baseline");
             }
         }
         telemetry.addLine(message);
         telemetry.update();
     }
 
-    private void shape(ShooterRun source, String success) {
-        plan = ReferenceShaper.shape(model, source, baseline.target,
-                baseline.target * Math.min(1, ShapingConfig.MIN_SPEED_FRACTION),
-                ShapingConfig.MAX_SPREAD);
-        runs.clear();
-        average = null;
+    /** Plans the next reference from everything learned so far, and saves both. */
+    private void learn(ShooterRun newLearned, String success) {
+        learned = newLearned;
+        plan = ReferenceShaper.shape(model, learned);
         try {
+            learned.save(ShapingRig.LEARNED_FILE);
             plan.save(ShapingRig.REFERENCE_FILE);
             message = success;
         } catch (IOException e) {
-            message = "Reference made but not saved: " + e.getMessage();
+            message = "SAVE FAILED: " + e.getMessage();
         }
     }
 
     @Override
     protected ShooterRun newRun() {
-        return plan == null ? null : plan.copySettings(plan.target);
+        return plan == null ? null : plan.copySettings();
     }
 
     @Override
@@ -73,12 +76,13 @@ public class ShooterShaped extends FourBallOpMode {
 
     @Override
     protected void runFinished(ShooterRun run) {
-        runs.add(run);
-        average = ShooterRun.average(runs);
-        rig.drawChart(runs, average, baseline);
-        message = "Done. Repeat to average more runs, or Y to refine the reference";
+        attempts.add(run);
+        drawAttempts();
+        previousLearned = learned;
+        double rate = Math.max(0, Math.min(1, ShapingConfig.LEARNING_RATE));
+        learn(learned.blend(run, rate), "Reference improved. Load 4 balls and fire again");
         try {
-            average.save(ShapingRig.SHAPED_RUN_FILE);
+            run.save(ShapingRig.SHAPED_RUN_FILE);
         } catch (IOException e) {
             message = "SAVE FAILED: " + e.getMessage();
         }
@@ -86,36 +90,51 @@ public class ShooterShaped extends FourBallOpMode {
 
     @Override
     protected void updateIdle(boolean y, boolean dpadDown) {
-        if (y && average != null) {
-            shape(average, "Reference refined from " + runs.size() + " run(s). Fire again to test it");
+        if (y && previousLearned != null) {
+            attempts.remove(attempts.size() - 1);
+            learn(previousLearned, "Last attempt undone");
+            previousLearned = null;
+            drawAttempts();
         } else if (dpadDown && baseline != null) {
-            shape(baseline, "Reference rebuilt from the baseline");
+            attempts.clear();
+            previousLearned = null;
+            learn(baseline, "Started over from the baseline");
         }
+    }
+
+    private void drawAttempts() {
+        if (attempts.isEmpty()) return;
+        rig.drawChart(attempts, attempts.get(attempts.size() - 1),
+                "attempt " + attempts.size(), baseline);
     }
 
     @Override
     protected boolean plotReplay(double t) {
-        if (plan == null || t > baseline.duration()) return false;
-        if (t == 0 && average != null) rig.drawChart(runs, average, baseline);
-        rig.plot("baseline", baseline.averageVelocityAt(t), "reference", plan.referenceAt(t),
-                "predicted", plan.averageVelocityAt(t));
-        if (average != null) {
-            double velocity = average.averageVelocityAt(t);
-            rig.plot("velocity", velocity,
-                    "power_x1000", average.power(average.referenceAt(t), velocity) * 1000);
-        }
+        if (attempts.isEmpty() || t > baseline.duration()) return false;
+        if (t == 0) drawAttempts(); // For browsers opened after the run
+        ShooterRun latest = attempts.get(attempts.size() - 1);
+        double velocity = latest.averageVelocityAt(t);
+        rig.plot("baseline", baseline.averageVelocityAt(t), "reference", latest.referenceAt(t),
+                "velocity", velocity,
+                "power_x1000", latest.power(latest.referenceAt(t), velocity) * 1000);
         return true;
     }
 
     @Override
     protected void showResults() {
         if (plan == null) return;
-        telemetry.addLine("Y: refine from these runs    D-pad down: rebuild from baseline");
-        telemetry.addData("Holding", "%.0f of %.0f ticks/s", plan.target, baseline.target);
-        if (plan.target < baseline.target - 1) {
-            telemetry.addLine("Lowered: the motor can't recover to the full target between balls");
-        }
+        telemetry.addLine("Y: undo last attempt (jam or missed ball)");
+        telemetry.addLine("D-pad down: start over from the baseline");
+        telemetry.addData("Target", "%.0f ticks/s", baseline.target);
         showVelocity("Baseline", baseline);
-        if (average != null) showVelocity("Shaped (" + runs.size() + " runs)", average);
+        if (attempts.isEmpty()) return;
+        showVelocity("Attempt " + attempts.size(), attempts.get(attempts.size() - 1));
+
+        StringBuilder errors = new StringBuilder("baseline ");
+        errors.append(Math.round(baseline.firingError()));
+        for (ShooterRun attempt : attempts) {
+            errors.append(", ").append(Math.round(attempt.firingError()));
+        }
+        telemetry.addData("Error by attempt (lower is better)", errors);
     }
 }

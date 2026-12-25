@@ -31,8 +31,6 @@ public class ShapingConfig {
     public static double READY_TOLERANCE = 100;
 
     // Step 3: shaping
-    /** Largest velocity variation while firing to accept before holding a lower speed. */
-    public static double MAX_SPREAD = 40;
-    /** Lowest speed to hold, as a fraction of the target. 1 always aims for the full target. */
-    public static double MIN_SPEED_FRACTION = 0.8;
+    /** Share of each new attempt in what the shaper learns from. Higher adapts faster but follows noise. */
+    public static double LEARNING_RATE = 0.3;
 }
