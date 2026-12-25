@@ -7,7 +7,6 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -19,12 +18,10 @@ public class ShooterRun {
     /** Hub PIDF output that corresponds to full motor power. */
     private static final double FULL_OUTPUT = 32767.0;
 
-    /** Balls fired in every run. */
-    public static final int BALLS = 4;
-    /** Time step (s) used to search for shots. */
+    /** Time step (s) used for averaging. */
     private static final double STEP = 0.01;
-    /** Time (s) averaged before and after a possible shot. Shots closer than this are merged. */
-    private static final double WINDOW = 0.08;
+    /** Length of time (s) averaged to smooth out encoder noise. */
+    private static final double WINDOW = 0.1;
 
     public final double target, p, f, feederPower, feedStart;
     private final List<double[]> samples = new ArrayList<>(); // {time, reference, velocity}
@@ -37,20 +34,27 @@ public class ShooterRun {
         this.feedStart = feedStart;
     }
 
-    /** One ball: when it touched the wheel, when it left, and the mean wheel speed in between. */
-    public static class Shot {
-        public final double startTime, endTime, velocity;
+    /**
+     * Averages repeated runs. Encoder noise differs between runs and cancels out, while the effect
+     * of the balls repeats and stays. All runs must have the same settings.
+     */
+    public static ShooterRun average(List<ShooterRun> runs) {
+        ShooterRun first = runs.get(0);
+        double duration = first.duration();
+        for (ShooterRun run : runs) duration = Math.min(duration, run.duration());
 
-        Shot(double startTime, double endTime, double velocity) {
-            this.startTime = startTime;
-            this.endTime = endTime;
-            this.velocity = velocity;
+        ShooterRun average = first.copySettings(first.target);
+        for (int i = 0; i * STEP <= duration; i++) {
+            double velocity = 0;
+            for (ShooterRun run : runs) velocity += run.velocityAt(i * STEP) / runs.size();
+            average.add(i * STEP, first.referenceAt(i * STEP), velocity);
         }
+        return average;
+    }
 
-        /** Middle of the drop. */
-        public double time() {
-            return (startTime + endTime) / 2;
-        }
+    public boolean sameSettings(ShooterRun other) {
+        return target == other.target && p == other.p && f == other.f
+                && feederPower == other.feederPower && feedStart == other.feedStart;
     }
 
     /** An empty run with the same settings as this one but another target. */
@@ -78,7 +82,7 @@ public class ShooterRun {
         return interpolate(t, 2);
     }
 
-    /** Mean velocity around time t, over the same length of time the shot search averages. */
+    /** Mean velocity around time t, without most of the encoder noise. */
     public double averageVelocityAt(double t) {
         double sum = 0;
         int half = (int) Math.round(WINDOW / STEP / 2);
@@ -97,76 +101,18 @@ public class ShooterRun {
         return (power * FULL_OUTPUT + p * velocity) / (p + f);
     }
 
-    /**
-     * Finds up to BALLS shots after the feeder starts, in time order.
-     *
-     * The measured velocity jumps by an encoder step (20 ticks/s) or more between readings, so
-     * single readings can't be trusted. This compares the mean velocity just before and just after
-     * each moment instead, which cancels the jumps but still shows the step down a ball causes.
-     * The largest drops are taken first.
-     * @param minDrop Smallest drop in mean velocity that can be a shot
-     */
-    public List<Shot> findShots(double minDrop) {
-        int n = (int) (duration() / STEP) + 1;
-        int window = (int) Math.round(WINDOW / STEP);
-
-        double[] drop = new double[n];
-        for (int i = window; i < n - window; i++) {
-            if (i * STEP < feedStart) continue;
-            for (int k = 1; k <= window; k++) {
-                drop[i] += (velocityAt((i - k) * STEP) - velocityAt((i + k) * STEP)) / window;
-            }
-        }
-
-        List<Shot> shots = new ArrayList<>();
-        while (shots.size() < BALLS) {
-            int largest = 0;
-            for (int i = 1; i < n; i++) {
-                if (drop[i] > drop[largest]) largest = i;
-            }
-            if (drop[largest] < minDrop) break;
-            double time = largest * STEP;
-            shots.add(newShot(time - WINDOW / 2, time + WINDOW / 2));
-
-            // The same ball also shows up in the moments around it
-            for (int i = Math.max(0, largest - window); i <= Math.min(n - 1, largest + window); i++) {
-                drop[i] = 0;
-            }
-        }
-        Collections.sort(shots, (a, b) -> Double.compare(a.startTime, b.startTime));
-        return shots;
-    }
-
-    /**
-     * Measures this run's speeds at shot times found in another run. Use the baseline's shots for a
-     * shaped run: good shaping hides the drops, so they can't be found in the shaped run itself.
-     */
-    public List<Shot> shotsAt(List<Shot> times) {
-        List<Shot> shots = new ArrayList<>();
-        for (Shot shot : times) shots.add(newShot(shot.startTime, shot.endTime));
-        return shots;
-    }
-
-    private Shot newShot(double start, double end) {
-        double sum = 0;
+    /** Returns {mean, lowest, highest} smoothed velocity from the feeder starting to the end. */
+    public double[] firingVelocity() {
+        double sum = 0, low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
         int count = 0;
-        for (double[] s : samples) {
-            if (s[0] < start || s[0] > end) continue;
-            sum += s[2];
+        for (double t = feedStart; t <= duration(); t += STEP) {
+            double v = averageVelocityAt(t);
+            sum += v;
+            low = Math.min(low, v);
+            high = Math.max(high, v);
             count++;
         }
-        return new Shot(start, end, sum / count);
-    }
-
-    /** Difference between the fastest and slowest shot. */
-    public static double spread(List<Shot> shots) {
-        if (shots.isEmpty()) return 0;
-        double min = Double.MAX_VALUE, max = -Double.MAX_VALUE;
-        for (Shot shot : shots) {
-            min = Math.min(min, shot.velocity);
-            max = Math.max(max, shot.velocity);
-        }
-        return max - min;
+        return new double[]{count == 0 ? 0 : sum / count, low, high};
     }
 
     private double interpolate(double t, int column) {

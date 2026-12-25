@@ -45,13 +45,13 @@ FTC team 25718 (CTRL+Z) robot code for the BIOBUZZ (2026-2027) season, built on 
 
 **Tuning OpModes**: `ShooterTuner` (flywheel PIDF, accesses hardware directly), `ShooterPowerTesting`, `TurretSysID` (excites the turret and logs to `FIRST/data/TurretSysID.csv` on the Control Hub), and `TurretCalibrationOpMode` (analog voltage regression, from before the turret used the encoder). `ShooterTuner` and `Shooter` hold separate PIDF gains, so tuned values must be copied over by hand.
 
-**Reference shaping** (`shaping/` package, needs FTC Dashboard) is three OpModes run in order: `ShooterSystemID` fits a first order power-to-velocity model, `ShooterBaseline` records four shots at a constant reference, and `ShooterShaped` fires with a reference planned from both. `FourBallOpMode` is the shared load/spin up/fire flow and `ShapingConfig` holds the Dashboard settings.
+**Reference shaping** (`shaping/` package, needs FTC Dashboard) is three OpModes run in order: `ShooterSystemID` fits a first order power-to-velocity model, `ShooterBaseline` averages several four-ball runs at a constant reference, and `ShooterShaped` fires with a reference planned from both. `FourBallOpMode` is the shared load/spin up/fire flow and `ShapingConfig` holds the Dashboard settings.
 
 - Steps pass data through files in `FIRST/data` on the Control Hub (`ShooterModel.txt`, `ShooterBaseline.csv`, `ShooterReference.csv`). Saving a new model or baseline deletes the reference, since it was derived from them.
 - Step 3 takes the target, gains and feeder power from the baseline file, not from `ShapingConfig`. The gains default to `Shooter.KP` and `Shooter.KF`.
 - With P = 85 the hub already saturates about 86 ticks/s below a 1500 target, so raising the reference after a ball does nothing. `ReferenceShaper` therefore plans power within 0-100% over the whole run and may hold a lower speed (`plan.target`) that all shots can share.
-- `ShooterRun.findShots()` compares mean velocity before and after each moment because single velocity readings are noisy by an encoder step (20 ticks/s) or more. Only use it on a baseline: shaping hides the drops, so a shaped run is measured at the baseline's shot times with `shotsAt()`.
-- After a baseline run, `ShotChart` draws velocity and the detected shots on the Dashboard Field view, for checking `findShots()` by eye.
+- Individual shots are deliberately not detected: single velocity readings are noisy by an encoder step (20 ticks/s) or more, so small drops can't be labelled reliably. Instead, repeated runs are averaged (`ShooterRun.average()`) and `ReferenceShaper` holds the speed for the whole time from the feeder starting to the end of the run.
+- `RunChart` draws the runs and their average on the Dashboard Field view.
 - `ShooterModel`, `ShooterRun` and `ReferenceShaper` have no Android imports, so they can be compiled and simulated on a PC.
 - No match OpMode uses the shaped reference yet.
 

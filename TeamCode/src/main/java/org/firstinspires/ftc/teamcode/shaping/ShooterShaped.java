@@ -3,19 +3,22 @@ package org.firstinspires.ftc.teamcode.shaping;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Step 3: fires four balls with a reference shaped from the model and the baseline, then compares.
+ * Repeated runs with the same reference are averaged, like the baseline.
+ * Dashboard Field view: chart of the shaped runs and the baseline.
  * Dashboard graphs: reference, velocity, power_x1000 live, plus baseline and predicted in replay.
  */
 @TeleOp(name = "Shooter 3: Shaped", group = "Shooter Shaping")
 public class ShooterShaped extends FourBallOpMode {
+    private final List<ShooterRun> runs = new ArrayList<>(); // Runs made with the current plan
     private ShooterModel model;
     private ShooterRun baseline;
-    private ShooterRun plan;     // Shaped reference and predicted velocity
-    private ShooterRun lastPlan; // The plan that lastRun used
-    private ShooterRun lastRun;
+    private ShooterRun plan; // Shaped reference and predicted velocity
+    private ShooterRun average;
 
     @Override
     public void init() {
@@ -45,14 +48,14 @@ public class ShooterShaped extends FourBallOpMode {
     }
 
     private void shape(ShooterRun source, String success) {
+        plan = ReferenceShaper.shape(model, source, baseline.target,
+                baseline.target * Math.min(1, ShapingConfig.MIN_SPEED_FRACTION),
+                ShapingConfig.MAX_SPREAD);
+        runs.clear();
+        average = null;
         try {
-            plan = ReferenceShaper.shape(model, source, baseline.target,
-                    baseline.target * Math.min(1, ShapingConfig.MIN_SPEED_FRACTION),
-                    baseline.findShots(ShapingConfig.SHOT_DROP), ShapingConfig.MAX_SPREAD);
-            message = success;
             plan.save(ShapingRig.REFERENCE_FILE);
-        } catch (IllegalArgumentException e) {
-            message = "SHAPING FAILED: " + e.getMessage();
+            message = success;
         } catch (IOException e) {
             message = "Reference made but not saved: " + e.getMessage();
         }
@@ -70,11 +73,12 @@ public class ShooterShaped extends FourBallOpMode {
 
     @Override
     protected void runFinished(ShooterRun run) {
-        lastRun = run;
-        lastPlan = plan;
-        message = "Done. X: compare with baseline    Y: refine using this run";
+        runs.add(run);
+        average = ShooterRun.average(runs);
+        rig.drawChart(runs, average, baseline);
+        message = "Done. Repeat to average more runs, or Y to refine the reference";
         try {
-            run.save(ShapingRig.SHAPED_RUN_FILE);
+            average.save(ShapingRig.SHAPED_RUN_FILE);
         } catch (IOException e) {
             message = "SAVE FAILED: " + e.getMessage();
         }
@@ -82,8 +86,8 @@ public class ShooterShaped extends FourBallOpMode {
 
     @Override
     protected void updateIdle(boolean y, boolean dpadDown) {
-        if (y && lastRun != null) {
-            shape(lastRun, "Reference refined from the last run");
+        if (y && average != null) {
+            shape(average, "Reference refined from " + runs.size() + " run(s). Fire again to test it");
         } else if (dpadDown && baseline != null) {
             shape(baseline, "Reference rebuilt from the baseline");
         }
@@ -92,12 +96,13 @@ public class ShooterShaped extends FourBallOpMode {
     @Override
     protected boolean plotReplay(double t) {
         if (plan == null || t > baseline.duration()) return false;
-        ShooterRun shownPlan = lastRun == null ? plan : lastPlan;
-        rig.plot("baseline", baseline.velocityAt(t), "reference", shownPlan.referenceAt(t),
-                "predicted", shownPlan.velocityAt(t));
-        if (lastRun != null) {
-            rig.plot("velocity", lastRun.velocityAt(t), "power_x1000",
-                    lastRun.power(lastRun.referenceAt(t), lastRun.velocityAt(t)) * 1000);
+        if (t == 0 && average != null) rig.drawChart(runs, average, baseline);
+        rig.plot("baseline", baseline.averageVelocityAt(t), "reference", plan.referenceAt(t),
+                "predicted", plan.averageVelocityAt(t));
+        if (average != null) {
+            double velocity = average.averageVelocityAt(t);
+            rig.plot("velocity", velocity,
+                    "power_x1000", average.power(average.referenceAt(t), velocity) * 1000);
         }
         return true;
     }
@@ -105,13 +110,12 @@ public class ShooterShaped extends FourBallOpMode {
     @Override
     protected void showResults() {
         if (plan == null) return;
-        telemetry.addLine("Y: refine from last run    D-pad down: rebuild from baseline");
+        telemetry.addLine("Y: refine from these runs    D-pad down: rebuild from baseline");
         telemetry.addData("Holding", "%.0f of %.0f ticks/s", plan.target, baseline.target);
         if (plan.target < baseline.target - 1) {
             telemetry.addLine("Lowered: the motor can't recover to the full target between balls");
         }
-        List<ShooterRun.Shot> shots = baseline.findShots(ShapingConfig.SHOT_DROP);
-        showShots("Baseline", shots);
-        if (lastRun != null) showShots("Shaped", lastRun.shotsAt(shots));
+        showVelocity("Baseline", baseline);
+        if (average != null) showVelocity("Shaped (" + runs.size() + " runs)", average);
     }
 }

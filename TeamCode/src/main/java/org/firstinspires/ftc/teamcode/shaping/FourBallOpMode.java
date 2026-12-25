@@ -3,9 +3,6 @@ package org.firstinspires.ftc.teamcode.shaping;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import java.util.List;
-import java.util.Locale;
-
 /**
  * Loads four balls, spins up, then feeds them all while recording the wheel velocity.
  * Steps 2 and 3 share this so that both runs happen in exactly the same way.
@@ -13,7 +10,7 @@ import java.util.Locale;
 abstract class FourBallOpMode extends OpMode {
     protected enum State { IDLE, LOADING, SPIN_UP, RUN, REPLAY }
 
-    protected static final int BALLS = ShooterRun.BALLS;
+    protected static final int BALLS = 4;
 
     protected ShapingRig rig;
     protected State state = State.IDLE;
@@ -162,13 +159,10 @@ abstract class FourBallOpMode extends OpMode {
         }
     }
 
-    protected void showShots(String name, List<ShooterRun.Shot> shots) {
-        StringBuilder text = new StringBuilder();
-        for (ShooterRun.Shot shot : shots) {
-            text.append(String.format(Locale.US, "%.0f (%.2fs)  ", shot.velocity, shot.time()));
-        }
-        telemetry.addData(name + " shot speeds", text);
-        telemetry.addData(name + " spread", "%.0f ticks/s", ShooterRun.spread(shots));
+    protected void showVelocity(String name, ShooterRun shown) {
+        double[] v = shown.firingVelocity();
+        telemetry.addData(name + " while firing", "average %.0f, lowest %.0f, highest %.0f",
+                v[0], v[1], v[2]);
     }
 
     @Override

@@ -93,10 +93,15 @@ class ShapingRig {
         return hardwareMap.voltageSensor.iterator().next().getVoltage();
     }
 
-    /** Draws the run and its shots on the Dashboard Field view, where it stays until redrawn. */
-    void drawShots(ShooterRun run, List<ShooterRun.Shot> shots) {
+    /**
+     * Draws a chart on the Dashboard Field view, where it stays until redrawn.
+     * @param runs Individual runs, drawn in grey
+     * @param average Their average, drawn in blue
+     * @param baseline Drawn in orange for comparison, or null
+     */
+    void drawChart(List<ShooterRun> runs, ShooterRun average, ShooterRun baseline) {
         TelemetryPacket packet = new TelemetryPacket(false);
-        ShotChart.draw(packet.fieldOverlay(), run, shots);
+        RunChart.draw(packet.fieldOverlay(), runs, average, baseline);
         dashboard.sendTelemetryPacket(packet);
     }
 

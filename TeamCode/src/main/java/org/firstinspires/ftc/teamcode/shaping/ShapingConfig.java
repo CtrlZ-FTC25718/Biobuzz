@@ -25,16 +25,14 @@ public class ShapingConfig {
     /** Time recorded before the feeder starts. The shaped reference uses it to act early. */
     public static double PRE_FEED_SECONDS = 0.5;
     public static double FEED_SECONDS = 3.5;
+    /** Baseline runs to average. More runs cancel more encoder noise. */
+    public static int BASELINE_RUNS = 3;
     /** The wheel counts as ready when it is steady and this close to the target. */
     public static double READY_TOLERANCE = 100;
 
     // Step 3: shaping
-    /** Largest speed difference between shots to accept before holding a lower speed. */
+    /** Largest velocity variation while firing to accept before holding a lower speed. */
     public static double MAX_SPREAD = 40;
     /** Lowest speed to hold, as a fraction of the target. 1 always aims for the full target. */
     public static double MIN_SPEED_FRACTION = 0.8;
-
-    // Analysis
-    /** Mean velocity must fall by at least this much to count as a shot. */
-    public static double SHOT_DROP = 50;
 }
