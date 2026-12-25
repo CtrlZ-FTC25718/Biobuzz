@@ -34,7 +34,7 @@ public class Turret {
     private static final double turretToEncoder = 1.0 / 3.0; // Turret-to-Encoder Gear Ratio
     private static final double COUNTS_PER_REV = 8192.0; // Encoder Counts per Revolution
 
-    private static final double CLIP_ANGLE = 1.5 * MATH.PI; // Clip Line in Radians
+    private static final double CLIP_ANGLE = 1.5 * Math.PI; // Clip Line in Radians. Turret range is [CLIP_ANGLE - 2 PI, CLIP_ANGLE)
 
     // Class Attributes
     private double e_prev = 0.0;
@@ -45,7 +45,7 @@ public class Turret {
 
     private double X = 0.0; //turret angle
     private double X_prev = 0.0;
-    private final double startAngle = 0;
+    private double startAngle = 0;
 
     private final CRServo turretServoLeft;
     private final CRServo turretServoRight;
@@ -160,21 +160,8 @@ public class Turret {
         turretServoRight.setPower(u);
     }
 
-    /** Helper Method for Clipping Angle to Range [-PI, PI] 
-     * @param x Input Angle [Radians] for Clipping
-     * @return Clipped Angle 
-    */
-    public double clip(double x) {
-        if (x > Math.PI) {
-            x -= 2 * Math.PI;
-        } else if (x < -Math.PI) {
-            x += 2 * Math.PI;
-        }
-        return x;
-    }
-
-    /** Overloaded Helper Method for Clipping Angle to Range
-     * @param x Input Angle [Radians] for Clipping
+    /** Helper Method for Clipping Angle to Range [upper - 2 PI, upper)
+     * @param x Input Angle [Radians] for Clipping, must be finite
      * @param upper Upper Angle [Radians] for Clipping
      * @return Clipped Angle 
     */
@@ -192,10 +179,10 @@ public class Turret {
 
     /**
      * Getter method for computing transient tracking error.
-     * Selects the longer angular path if either sensor
-     * is predicted to cross its voltage clipping boundary.
+     * Selects the longer angular path if the shorter one
+     * would cross the clip line.
      * @param mode String input for hold or tracking behavior
-     * @return e Double error (radians)
+     * @return e Double error (radians), NaN if the reference is invalid (e.g. bad pose)
      */
     private double getError(String mode) {
 
@@ -233,22 +220,16 @@ public class Turret {
             throw new IllegalArgumentException("Undefined Turret Mode");
         }
 
-        reference = clip(reference, 2 * Math.PI);
-
         // Update Current Turret Position
         this.updateState();
 
-        double state = this.getState();
-
-        // Error Computation w/ Wrap-Around Logic
-
-        double error = this.clip(reference - state);
-
-        if(Math.signum(clip(state - CLIP_ANGLE)) != Math.signum(clip(state + error - CLIP_ANGLE))) {
-            error += Math.signum(clip(state - CLIP_ANGLE)) * 2 * Math.PI;
+        // Clipping never ends for non-finite angles
+        if (!Double.isFinite(reference)) {
+            return Double.NaN;
         }
 
-        return error;
+        // Only the reference is wrapped. The state is not, so the error never crosses the clip line.
+        return clip(reference, CLIP_ANGLE) - this.getState();
     }
 
     /** Getter method for raw encoder position
@@ -274,13 +255,12 @@ public class Turret {
 
     /**
      * Update method for turret angle.
-     * Independently estimates angular position using both analog sensors.
-     * @return double Current turret angle [0, 2pi] radians
+     * Not wrapped, so the turret's true position is known even past the clip line.
      */
     public void updateState() {
 
         this.X_prev = this.X;
-        this.X = clip(this.startAngle + this.getUnbiasedPosRad(), 2 * Math.PI);
+        this.X = this.startAngle + this.getUnbiasedPosRad();
     }
 
     /** Getter method for current state.
@@ -296,6 +276,13 @@ public class Turret {
     public void track() throws IllegalArgumentException {
 
         double e = this.getError(this.mode);
+
+        // Stop rather than move on an invalid angle
+        if (!Double.isFinite(e)) {
+            this.setCommand(0.0);
+            this.sys_out.addLine("Turret stopped: invalid reference angle");
+            return;
+        }
 
         double curr_timeStamp = this.timer.time();
         double dt = curr_timeStamp - prev_timeStamp;
