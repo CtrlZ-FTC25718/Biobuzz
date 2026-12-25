@@ -165,7 +165,7 @@ abstract class FourBallOpMode extends OpMode {
     protected void showShots(String name, List<ShooterRun.Shot> shots) {
         StringBuilder text = new StringBuilder();
         for (ShooterRun.Shot shot : shots) {
-            text.append(String.format(Locale.US, "%.0f (%.2fs)  ", shot.velocity, shot.startTime));
+            text.append(String.format(Locale.US, "%.0f (%.2fs)  ", shot.velocity, shot.time()));
         }
         telemetry.addData(name + " shot speeds", text);
         telemetry.addData(name + " spread", "%.0f ticks/s", ShooterRun.spread(shots));

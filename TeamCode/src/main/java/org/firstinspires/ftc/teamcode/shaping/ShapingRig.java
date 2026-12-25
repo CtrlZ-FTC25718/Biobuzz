@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import org.firstinspires.ftc.teamcode.Intake;
 
 import java.io.File;
+import java.util.List;
 
 /** Hardware, graphs and result files shared by the shaping OpModes. */
 class ShapingRig {
@@ -90,6 +91,13 @@ class ShapingRig {
 
     double getBatteryVoltage() {
         return hardwareMap.voltageSensor.iterator().next().getVoltage();
+    }
+
+    /** Draws the run and its shots on the Dashboard Field view, where it stays until redrawn. */
+    void drawShots(ShooterRun run, List<ShooterRun.Shot> shots) {
+        TelemetryPacket packet = new TelemetryPacket(false);
+        ShotChart.draw(packet.fieldOverlay(), run, shots);
+        dashboard.sendTelemetryPacket(packet);
     }
 
     /** Sends name, value pairs to the Dashboard graphs. */

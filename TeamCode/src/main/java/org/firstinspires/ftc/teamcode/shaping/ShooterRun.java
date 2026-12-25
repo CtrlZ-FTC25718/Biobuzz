@@ -46,6 +46,11 @@ public class ShooterRun {
             this.endTime = endTime;
             this.velocity = velocity;
         }
+
+        /** Middle of the drop. */
+        public double time() {
+            return (startTime + endTime) / 2;
+        }
     }
 
     /** An empty run with the same settings as this one but another target. */
@@ -71,6 +76,14 @@ public class ShooterRun {
 
     public double velocityAt(double t) {
         return interpolate(t, 2);
+    }
+
+    /** Mean velocity around time t, over the same length of time the shot search averages. */
+    public double averageVelocityAt(double t) {
+        double sum = 0;
+        int half = (int) Math.round(WINDOW / STEP / 2);
+        for (int i = -half; i <= half; i++) sum += velocityAt(t + i * STEP);
+        return sum / (2 * half + 1);
     }
 
     /** Power the hub's P and F terms ask for, limited to the available range. */
