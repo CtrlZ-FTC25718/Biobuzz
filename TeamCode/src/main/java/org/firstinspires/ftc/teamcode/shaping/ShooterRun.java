@@ -7,6 +7,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -17,6 +18,13 @@ import java.util.Locale;
 public class ShooterRun {
     /** Hub PIDF output that corresponds to full motor power. */
     private static final double FULL_OUTPUT = 32767.0;
+
+    /** Balls fired in every run. */
+    public static final int BALLS = 4;
+    /** Time step (s) used to search for shots. */
+    private static final double STEP = 0.01;
+    /** Time (s) averaged before and after a possible shot. Shots closer than this are merged. */
+    private static final double WINDOW = 0.08;
 
     public final double target, p, f, feederPower, feedStart;
     private final List<double[]> samples = new ArrayList<>(); // {time, reference, velocity}
@@ -76,38 +84,53 @@ public class ShooterRun {
         return (power * FULL_OUTPUT + p * velocity) / (p + f);
     }
 
-    /** Finds shots as velocity drops of at least minDrop after the feeder starts. */
+    /**
+     * Finds up to BALLS shots after the feeder starts, in time order.
+     *
+     * The measured velocity jumps by an encoder step (20 ticks/s) or more between readings, so
+     * single readings can't be trusted. This compares the mean velocity just before and just after
+     * each moment instead, which cancels the jumps but still shows the step down a ball causes.
+     * The largest drops are taken first.
+     * @param minDrop Smallest drop in mean velocity that can be a shot
+     */
     public List<Shot> findShots(double minDrop) {
-        List<Shot> shots = new ArrayList<>();
-        boolean dropping = false;
-        double peak = -1, contactTime = 0;
-        double low = 0, lowTime = 0;
+        int n = (int) (duration() / STEP) + 1;
+        int window = (int) Math.round(WINDOW / STEP);
 
-        for (double[] s : samples) {
-            double t = s[0], v = s[2];
-            if (t < feedStart) continue;
-
-            if (!dropping) {
-                peak = Math.max(peak, v);
-                if (v >= peak - 0.35 * minDrop) {
-                    contactTime = t;
-                }
-                if (v <= peak - minDrop) {
-                    dropping = true;
-                    low = v;
-                    lowTime = t;
-                }
-            } else if (v < low) {
-                low = v;
-                lowTime = t;
-            } else if (v >= low + 0.5 * minDrop) {
-                shots.add(newShot(contactTime, lowTime));
-                dropping = false;
-                peak = v;
-                contactTime = t;
+        double[] drop = new double[n];
+        for (int i = window; i < n - window; i++) {
+            if (i * STEP < feedStart) continue;
+            for (int k = 1; k <= window; k++) {
+                drop[i] += (velocityAt((i - k) * STEP) - velocityAt((i + k) * STEP)) / window;
             }
         }
-        if (dropping) shots.add(newShot(contactTime, lowTime));
+
+        List<Shot> shots = new ArrayList<>();
+        while (shots.size() < BALLS) {
+            int largest = 0;
+            for (int i = 1; i < n; i++) {
+                if (drop[i] > drop[largest]) largest = i;
+            }
+            if (drop[largest] < minDrop) break;
+            double time = largest * STEP;
+            shots.add(newShot(time - WINDOW / 2, time + WINDOW / 2));
+
+            // The same ball also shows up in the moments around it
+            for (int i = Math.max(0, largest - window); i <= Math.min(n - 1, largest + window); i++) {
+                drop[i] = 0;
+            }
+        }
+        Collections.sort(shots, (a, b) -> Double.compare(a.startTime, b.startTime));
+        return shots;
+    }
+
+    /**
+     * Measures this run's speeds at shot times found in another run. Use the baseline's shots for a
+     * shaped run: good shaping hides the drops, so they can't be found in the shaped run itself.
+     */
+    public List<Shot> shotsAt(List<Shot> times) {
+        List<Shot> shots = new ArrayList<>();
+        for (Shot shot : times) shots.add(newShot(shot.startTime, shot.endTime));
         return shots;
     }
 

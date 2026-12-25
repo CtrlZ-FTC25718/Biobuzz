@@ -69,6 +69,8 @@ public class ShooterBaseline extends FourBallOpMode {
     @Override
     protected void showResults() {
         telemetry.addData("Target", "%.0f ticks/s", ShapingConfig.TARGET_VELOCITY);
-        showShots("Baseline", baseline);
+        if (baseline != null) {
+            showShots("Baseline", baseline.findShots(ShapingConfig.SHOT_DROP));
+        }
     }
 }

@@ -31,16 +31,17 @@ public class ReferenceShaper {
     /**
      * Returns the planned run: its reference is what to command, its velocity the prediction, and
      * its target the speed it holds.
+     * @param run Latest recording: the baseline, or a shaped run to refine
      * @param goal Wanted velocity (ticks/s)
      * @param minSpeed Lowest speed it may choose to hold (ticks/s). Pass goal to never go lower
-     * @param shotDrop Velocity drop that counts as a shot
+     * @param shots When the balls touch the wheel, found in the baseline
      * @param maxSpread Largest acceptable speed difference between shots. The held speed is lowered
      *                  from the goal towards minSpeed until the prediction meets it.
      */
     public static ShooterRun shape(ShooterModel model, ShooterRun run, double goal,
-                                   double minSpeed, double shotDrop, double maxSpread) {
-        List<ShooterRun.Shot> shots = run.findShots(shotDrop);
-        if (shots.isEmpty()) throw new IllegalArgumentException("No shots found in the recording");
+                                   double minSpeed, List<ShooterRun.Shot> shots,
+                                   double maxSpread) {
+        if (shots.isEmpty()) throw new IllegalArgumentException("No shots found in the baseline");
 
         int n = (int) (run.duration() / DT) + 1;
         double[] recorded = new double[n]; // Velocity with the measurement delay removed

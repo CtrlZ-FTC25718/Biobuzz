@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Loads four balls, spins up, then feeds them all while recording the wheel velocity.
@@ -12,7 +13,7 @@ import java.util.List;
 abstract class FourBallOpMode extends OpMode {
     protected enum State { IDLE, LOADING, SPIN_UP, RUN, REPLAY }
 
-    protected static final int BALLS = 4;
+    protected static final int BALLS = ShooterRun.BALLS;
 
     protected ShapingRig rig;
     protected State state = State.IDLE;
@@ -127,7 +128,7 @@ abstract class FourBallOpMode extends OpMode {
         telemetry.addLine(message);
         telemetry.addData("Velocity", "%.0f ticks/s", velocity);
         telemetry.addLine();
-        showResults();
+        if (state != State.RUN) showResults(); // Too slow to do while sampling
         telemetry.update();
     }
 
@@ -161,11 +162,11 @@ abstract class FourBallOpMode extends OpMode {
         }
     }
 
-    protected void showShots(String name, ShooterRun shown) {
-        if (shown == null) return;
-        List<ShooterRun.Shot> shots = shown.findShots(ShapingConfig.SHOT_DROP);
+    protected void showShots(String name, List<ShooterRun.Shot> shots) {
         StringBuilder text = new StringBuilder();
-        for (ShooterRun.Shot shot : shots) text.append(Math.round(shot.velocity)).append("  ");
+        for (ShooterRun.Shot shot : shots) {
+            text.append(String.format(Locale.US, "%.0f (%.2fs)  ", shot.velocity, shot.startTime));
+        }
         telemetry.addData(name + " shot speeds", text);
         telemetry.addData(name + " spread", "%.0f ticks/s", ShooterRun.spread(shots));
     }

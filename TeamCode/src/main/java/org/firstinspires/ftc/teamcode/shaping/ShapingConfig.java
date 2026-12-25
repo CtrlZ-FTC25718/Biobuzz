@@ -35,6 +35,6 @@ public class ShapingConfig {
     public static double MIN_SPEED_FRACTION = 0.8;
 
     // Analysis
-    /** A drop of at least this much counts as a shot. */
-    public static double SHOT_DROP = 60;
+    /** Mean velocity must fall by at least this much to count as a shot. */
+    public static double SHOT_DROP = 50;
 }

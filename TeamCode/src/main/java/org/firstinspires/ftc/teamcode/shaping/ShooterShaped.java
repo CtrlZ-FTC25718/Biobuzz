@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.shaping;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Step 3: fires four balls with a reference shaped from the model and the baseline, then compares.
@@ -47,7 +48,7 @@ public class ShooterShaped extends FourBallOpMode {
         try {
             plan = ReferenceShaper.shape(model, source, baseline.target,
                     baseline.target * Math.min(1, ShapingConfig.MIN_SPEED_FRACTION),
-                    ShapingConfig.SHOT_DROP, ShapingConfig.MAX_SPREAD);
+                    baseline.findShots(ShapingConfig.SHOT_DROP), ShapingConfig.MAX_SPREAD);
             message = success;
             plan.save(ShapingRig.REFERENCE_FILE);
         } catch (IllegalArgumentException e) {
@@ -109,7 +110,8 @@ public class ShooterShaped extends FourBallOpMode {
         if (plan.target < baseline.target - 1) {
             telemetry.addLine("Lowered: the motor can't recover to the full target between balls");
         }
-        showShots("Baseline", baseline);
-        showShots("Shaped", lastRun);
+        List<ShooterRun.Shot> shots = baseline.findShots(ShapingConfig.SHOT_DROP);
+        showShots("Baseline", shots);
+        if (lastRun != null) showShots("Shaped", lastRun.shotsAt(shots));
     }
 }
