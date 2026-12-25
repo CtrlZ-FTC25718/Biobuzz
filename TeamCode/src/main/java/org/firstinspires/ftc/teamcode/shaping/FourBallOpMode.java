@@ -69,7 +69,7 @@ abstract class FourBallOpMode extends OpMode {
             case IDLE:
                 prompt = "RB: load balls    A: spin up    X: replay graphs";
                 if (load) {
-                    rig.setFeed(ShapingConfig.LOAD_FEEDER_POWER);
+                    rig.setFeed(ShapingConfig.LOAD_FEEDER_POWER, true);
                     message = "";
                     state = State.LOADING;
                 } else if (a) {
@@ -87,7 +87,7 @@ abstract class FourBallOpMode extends OpMode {
                 int balls = rig.updateBallCount();
                 telemetry.addData("Balls", "%d / %d", balls, BALLS);
                 if (load || balls >= BALLS) {
-                    rig.setFeed(0);
+                    rig.setFeed(0, false);
                     state = State.IDLE;
                 }
                 break;
@@ -145,7 +145,7 @@ abstract class FourBallOpMode extends OpMode {
         double reference = referenceAt(run, t);
         rig.setShooterVelocity(reference);
         boolean feeding = t >= run.feedStart;
-        rig.setFeed(feeding ? run.feederPower : 0);
+        rig.setFeed(feeding ? run.feederPower : 0, false); // Front intake off so no new balls enter
 
         run.add(t, reference, velocity);
         rig.plot("reference", reference, "velocity", velocity,

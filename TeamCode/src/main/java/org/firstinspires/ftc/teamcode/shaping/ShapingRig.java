@@ -80,10 +80,11 @@ class ShapingRig {
         shooterMotor.setVelocity(velocity);
     }
 
-    /** Runs the feeder and intake together. A feeder power of 0 stops both. */
-    void setFeed(double feederPower) {
+    /** Runs the feeder with the back intake, and optionally the front one. Power 0 stops all three. */
+    void setFeed(double feederPower, boolean frontIntake) {
         feederMotor.setPower(feederPower);
-        intake.setIntakeOn(feederPower != 0);
+        intake.setIntakeFrontState(feederPower != 0 && frontIntake);
+        intake.setIntakeBackState(feederPower != 0);
         intake.updateIntake();
     }
 
@@ -93,7 +94,7 @@ class ShapingRig {
     }
 
     void stop() {
-        setFeed(0);
+        setFeed(0, false);
         setShooterPower(0);
     }
 

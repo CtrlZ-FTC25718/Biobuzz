@@ -51,6 +51,8 @@ FTC team 25718 (CTRL+Z) robot code for the BIOBUZZ (2026-2027) season, built on 
 - Step 3 takes the target, gains and feeder power from the baseline file, not from `ShapingConfig`. The gains default to `Shooter.KP` and `Shooter.KF`.
 - With P = 85 the hub already saturates about 86 ticks/s below a 1500 target, so raising the reference after a ball does nothing. `ReferenceShaper` therefore plans power within 0-100% over the whole run. It always aims for the baseline's target.
 - Step 3 learns after every attempt: the attempt is blended into the history (`ShooterRun.blend()`, `LEARNING_RATE`) and the reference is replanned from it. Learning only from the latest attempt was worse in simulation because it follows noise.
+- `PEAK_WEIGHT` and `SLOW_WEIGHT` set how much the largest and the too-slow errors count. Peak weight alone does little because the motor is already at full power in the dip; slow weight is what deepens the early boost. Where the plan is at full power the reference is deliberately set above it.
+- While firing, the feeder and back intake run and the front intake is off. The baseline and shaped runs must feed identically, so a change to feeding needs a new baseline.
 - Individual shots are deliberately not detected: single velocity readings are noisy by an encoder step (20 ticks/s) or more, so small drops can't be labelled reliably. Instead, repeated runs are averaged (`ShooterRun.average()`) and `ReferenceShaper` holds the speed for the whole time from the feeder starting to the end of the run.
 - `RunChart` draws the runs and their average on the Dashboard Field view.
 - `ShooterModel`, `ShooterRun` and `ReferenceShaper` have no Android imports, so they can be compiled and simulated on a PC.

@@ -33,4 +33,8 @@ public class ShapingConfig {
     // Step 3: shaping
     /** Share of each new attempt in what the shaper learns from. Higher adapts faster but follows noise. */
     public static double LEARNING_RATE = 0.3;
+    /** 0 reduces the average error, 1 only the largest errors. */
+    public static double PEAK_WEIGHT = 0.8;
+    /** How many times worse too slow is than too fast. Higher means a bigger boost and smaller dip. */
+    public static double SLOW_WEIGHT = 2;
 }

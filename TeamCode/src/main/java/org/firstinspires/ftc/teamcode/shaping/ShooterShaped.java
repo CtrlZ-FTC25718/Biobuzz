@@ -24,6 +24,7 @@ public class ShooterShaped extends FourBallOpMode {
     private ShooterRun learned;         // Baseline blended with every attempt
     private ShooterRun previousLearned; // Before the latest attempt, or null if it can't be undone
     private ShooterRun plan;            // Reference for the next attempt
+    private double peakWeight, slowWeight; // Settings used for the plan
 
     @Override
     public void init() {
@@ -54,7 +55,9 @@ public class ShooterShaped extends FourBallOpMode {
     /** Plans the next reference from everything learned so far, and saves both. */
     private void learn(ShooterRun newLearned, String success) {
         learned = newLearned;
-        plan = ReferenceShaper.shape(model, learned);
+        peakWeight = ShapingConfig.PEAK_WEIGHT;
+        slowWeight = ShapingConfig.SLOW_WEIGHT;
+        plan = ReferenceShaper.shape(model, learned, peakWeight, slowWeight);
         try {
             learned.save(ShapingRig.LEARNED_FILE);
             plan.save(ShapingRig.REFERENCE_FILE);
@@ -99,6 +102,9 @@ public class ShooterShaped extends FourBallOpMode {
             attempts.clear();
             previousLearned = null;
             learn(baseline, "Started over from the baseline");
+        } else if (plan != null && (peakWeight != ShapingConfig.PEAK_WEIGHT
+                || slowWeight != ShapingConfig.SLOW_WEIGHT)) {
+            learn(learned, "Reference replanned with the new weights");
         }
     }
 
@@ -131,10 +137,14 @@ public class ShooterShaped extends FourBallOpMode {
         showVelocity("Attempt " + attempts.size(), attempts.get(attempts.size() - 1));
 
         StringBuilder errors = new StringBuilder("baseline ");
+        StringBuilder lowest = new StringBuilder("baseline ");
         errors.append(Math.round(baseline.firingError()));
+        lowest.append(Math.round(baseline.firingVelocity()[1]));
         for (ShooterRun attempt : attempts) {
             errors.append(", ").append(Math.round(attempt.firingError()));
+            lowest.append(", ").append(Math.round(attempt.firingVelocity()[1]));
         }
-        telemetry.addData("Error by attempt (lower is better)", errors);
+        telemetry.addData("Average error by attempt", errors);
+        telemetry.addData("Lowest speed by attempt", lowest);
     }
 }
