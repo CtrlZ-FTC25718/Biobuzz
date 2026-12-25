@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.shaping;
 
-import android.os.Environment;
-
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.hardware.lynx.LynxModule;
@@ -12,20 +10,10 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.Intake;
 
-import java.io.File;
 import java.util.List;
 
-/** Hardware, graphs and result files shared by the shaping OpModes. */
+/** Hardware and graphs shared by the shaping OpModes. */
 class ShapingRig {
-    private static final File FOLDER =
-            new File(Environment.getExternalStorageDirectory(), "FIRST/data");
-    static final File MODEL_FILE = new File(FOLDER, "ShooterModel.txt");
-    static final File BASELINE_FILE = new File(FOLDER, "ShooterBaseline.csv");
-    static final File SHAPED_RUN_FILE = new File(FOLDER, "ShooterShapedRun.csv");
-    /** The baseline blended with every shaped attempt so far. */
-    static final File LEARNED_FILE = new File(FOLDER, "ShooterLearned.csv");
-    static final File REFERENCE_FILE = new File(FOLDER, "ShooterReference.csv");
-
     private final DcMotorEx shooterMotor;
     private final DcMotorEx feederMotor;
     private final Intake intake;
@@ -34,7 +22,7 @@ class ShapingRig {
 
     ShapingRig(HardwareMap hardwareMap) {
         this.hardwareMap = hardwareMap;
-        FOLDER.mkdirs();
+        ShapingFiles.prepare();
 
         // One bulk read per loop instead of one read per sensor, for a faster sample rate
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
@@ -52,12 +40,6 @@ class ShapingRig {
 
         intake = new Intake(hardwareMap);
         dashboard.setTelemetryTransmissionInterval(50);
-    }
-
-    /** Forgets everything step 3 made. Call when the model or baseline it came from changes. */
-    static void deleteLearning() {
-        LEARNED_FILE.delete();
-        REFERENCE_FILE.delete();
     }
 
     double getVelocity() {

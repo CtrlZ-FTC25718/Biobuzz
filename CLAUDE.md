@@ -45,9 +45,10 @@ FTC team 25718 (CTRL+Z) robot code for the BIOBUZZ (2026-2027) season, built on 
 
 **Tuning OpModes**: `ShooterTuner` (flywheel PIDF, accesses hardware directly), `ShooterPowerTesting`, `TurretSysID` (excites the turret and logs to `FIRST/data/TurretSysID.csv` on the Control Hub), and `TurretCalibrationOpMode` (analog voltage regression, from before the turret used the encoder). `ShooterTuner` and `Shooter` hold separate PIDF gains, so tuned values must be copied over by hand.
 
-**Reference shaping** (`shaping/` package, needs FTC Dashboard) is three OpModes run in order: `ShooterSystemID` fits a first order power-to-velocity model, `ShooterBaseline` averages several four-ball runs at a constant reference, and `ShooterShaped` fires with a reference planned from both. `FourBallOpMode` is the shared load/spin up/fire flow and `ShapingConfig` holds the Dashboard settings.
+**Reference shaping** (`shaping/` package, needs FTC Dashboard) is three OpModes run in order: `ShooterSystemID` fits a first order power-to-velocity model, `ShooterBaseline` averages several runs at a constant reference, and `ShooterShaped` fires with a reference planned from both. `FiringOpMode` is the shared load/spin up/fire flow and `ShapingConfig` holds the Dashboard settings.
 
-- Steps pass data through files in `FIRST/data` on the Control Hub (`ShooterModel.txt`, `ShooterBaseline.csv`, `ShooterLearned.csv`, `ShooterReference.csv`). Saving a new model or baseline deletes the last two, since they were derived from them.
+- Steps pass data through files in `FIRST/data` on the Control Hub (`ShapingFiles`). The model is shared; everything else has one file per ball count, such as `ShooterBaseline3.csv`. Saving a new model or baseline deletes the learned data and planned reference derived from it.
+- `MatchReference1.csv` to `MatchReference4.csv` are the references for matches. Tuning never changes them except when D-pad up is pressed in step 3. Match code reads them with `new ShapedShots().forBalls(n)`, which returns null if none was saved.
 - Step 3 takes the target, gains and feeder power from the baseline file, not from `ShapingConfig`. The gains default to `Shooter.KP` and `Shooter.KF`.
 - With P = 85 the hub already saturates about 86 ticks/s below a 1500 target, so raising the reference after a ball does nothing. `ReferenceShaper` therefore plans power within 0-100% over the whole run. It always aims for the baseline's target.
 - Step 3 learns after every attempt: the attempt is blended into the history (`ShooterRun.blend()`, `LEARNING_RATE`) and the reference is replanned from it. Learning only from the latest attempt was worse in simulation because it follows noise.
@@ -56,7 +57,7 @@ FTC team 25718 (CTRL+Z) robot code for the BIOBUZZ (2026-2027) season, built on 
 - Individual shots are deliberately not detected: single velocity readings are noisy by an encoder step (20 ticks/s) or more, so small drops can't be labelled reliably. Instead, repeated runs are averaged (`ShooterRun.average()`) and `ReferenceShaper` holds the speed for the whole time from the feeder starting to the end of the run.
 - `RunChart` draws the runs and their average on the Dashboard Field view.
 - `ShooterModel`, `ShooterRun` and `ReferenceShaper` have no Android imports, so they can be compiled and simulated on a PC.
-- No match OpMode uses the shaped reference yet.
+- No match OpMode uses the shaped references yet.
 
 Hardware names passed to `hardwareMap.get` / Pedro config must match the robot configuration on the Control Hub, which is not in this repo.
 

@@ -7,13 +7,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 2: fires four balls with a constant reference and records how the velocity drops. Repeating
+ * Step 2: fires 1 to 4 balls with a constant reference and records how the velocity drops. Repeating
  * this and averaging the runs removes encoder noise, which can otherwise hide the drops.
+ * Each ball count has its own baseline.
  * Dashboard Field view: chart of every run and their average.
  * Dashboard graphs: reference, velocity, power_x1000 (estimated) and feeder_x1000.
  */
 @TeleOp(name = "Shooter 2: Baseline", group = "Shooter Shaping")
-public class ShooterBaseline extends FourBallOpMode {
+public class ShooterBaseline extends FiringOpMode {
     private final List<ShooterRun> runs = new ArrayList<>();
     private ShooterRun average;
 
@@ -23,6 +24,15 @@ public class ShooterBaseline extends FourBallOpMode {
         telemetry.addLine("Ready. Open FTC Dashboard with the Field view for the chart,");
         telemetry.addLine("and graph reference, velocity, power_x1000");
         telemetry.update();
+    }
+
+    @Override
+    protected void ballsChanged() {
+        runs.clear();
+        average = null;
+        message = ShapingFiles.baseline(balls).exists()
+                ? "A baseline is already saved for " + ballsText() + ". Firing replaces it"
+                : "No baseline yet for " + ballsText();
     }
 
     @Override
@@ -48,7 +58,7 @@ public class ShooterBaseline extends FourBallOpMode {
     }
 
     @Override
-    protected void updateIdle(boolean y, boolean dpadDown) {
+    protected void updateIdle(boolean y, boolean dpadUp, boolean dpadDown) {
         if (y && !runs.isEmpty()) {
             runs.remove(runs.size() - 1);
             update("Last run removed. ");
@@ -57,28 +67,33 @@ public class ShooterBaseline extends FourBallOpMode {
 
     /** Averages and saves the runs recorded so far. */
     private void update(String note) {
-        ShapingRig.deleteLearning(); // It was made from the old baseline
+        ShapingFiles.deleteLearning(balls); // It was made from the old baseline
         if (runs.isEmpty()) {
             average = null;
-            ShapingRig.BASELINE_FILE.delete();
+            ShapingFiles.baseline(balls).delete();
             message = note + "No baseline saved";
             return;
         }
         average = ShooterRun.average(runs);
-        rig.drawChart(runs, average, "average of " + runs.size(), null);
+        drawRuns();
         try {
-            average.save(ShapingRig.BASELINE_FILE);
+            average.save(ShapingFiles.baseline(balls));
             message = note + "Average saved. " + (runs.size() < ShapingConfig.BASELINE_RUNS
-                    ? "Load 4 balls and repeat" : "Next: Shooter 3: Shaped");
+                    ? "Load " + ballsText() + " and repeat"
+                    : "Next: another ball count, or Shooter 3: Shaped");
         } catch (IOException e) {
             message = "SAVE FAILED: " + e.getMessage();
         }
     }
 
+    private void drawRuns() {
+        rig.drawChart(runs, average, ballsText() + ", average of " + runs.size(), null);
+    }
+
     @Override
     protected boolean plotReplay(double t) {
         if (average == null || t > average.duration()) return false;
-        if (t == 0) rig.drawChart(runs, average, "average of " + runs.size(), null); // For browsers opened after the run
+        if (t == 0) drawRuns(); // For browsers opened after the run
         double reference = average.referenceAt(t), velocity = average.averageVelocityAt(t);
         rig.plot("reference", reference, "velocity", velocity,
                 "power_x1000", average.power(reference, velocity) * 1000);

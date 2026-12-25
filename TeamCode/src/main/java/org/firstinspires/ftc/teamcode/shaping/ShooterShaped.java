@@ -7,17 +7,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 3: fires four balls with a shaped reference, and improves the reference after every attempt.
+ * Step 3: fires 1 to 4 balls with a shaped reference, and improves the reference after every attempt.
  *
  * The first reference is planned from the model and the baseline. Each attempt is then blended into
  * what was learned so far, and the next reference is planned from that. Progress is saved, so it
- * continues after a restart.
+ * continues after a restart. Each ball count is learned separately.
+ *
+ * D-pad up copies the latest attempt's reference to the one matches use (see ShapedShots).
  *
  * Dashboard Field view: chart of the latest attempt, earlier attempts and the baseline.
  * Dashboard graphs: reference, velocity, power_x1000 live, plus baseline in replay.
  */
 @TeleOp(name = "Shooter 3: Shaped", group = "Shooter Shaping")
-public class ShooterShaped extends FourBallOpMode {
+public class ShooterShaped extends FiringOpMode {
     private final List<ShooterRun> attempts = new ArrayList<>(); // Since this OpMode started
     private ShooterModel model;
     private ShooterRun baseline;
@@ -25,31 +27,46 @@ public class ShooterShaped extends FourBallOpMode {
     private ShooterRun previousLearned; // Before the latest attempt, or null if it can't be undone
     private ShooterRun plan;            // Reference for the next attempt
     private double peakWeight, slowWeight; // Settings used for the plan
+    private ShooterRun lastAttempt;     // Also from before a restart, unlike attempts
+    private boolean savedForMatches;
 
     @Override
     public void init() {
-        super.init();
         try {
-            model = ShooterModel.load(ShapingRig.MODEL_FILE);
+            model = ShooterModel.load(ShapingFiles.MODEL);
         } catch (IOException e) {
-            message = "Run Shooter 1: System ID first (" + e.getMessage() + ")";
+            model = null;
         }
-        if (model != null) {
-            try {
-                baseline = ShooterRun.load(ShapingRig.BASELINE_FILE);
-            } catch (IOException e) {
-                message = "Run Shooter 2: Baseline first (" + e.getMessage() + ")";
-            }
-        }
-        if (baseline != null) {
-            try {
-                learn(ShooterRun.load(ShapingRig.LEARNED_FILE), "Continuing from earlier attempts");
-            } catch (IOException e) {
-                learn(baseline, "Reference built from the baseline");
-            }
-        }
-        telemetry.addLine(message);
+        super.init();
+        telemetry.addLine(ballsText() + ": " + message);
         telemetry.update();
+    }
+
+    @Override
+    protected void ballsChanged() {
+        attempts.clear();
+        baseline = learned = previousLearned = plan = lastAttempt = null;
+        savedForMatches = ShapingFiles.match(balls).exists();
+        if (model == null) {
+            message = "Run Shooter 1: System ID first";
+            return;
+        }
+        try {
+            baseline = ShooterRun.load(ShapingFiles.baseline(balls));
+        } catch (IOException e) {
+            message = "Run Shooter 2: Baseline with " + ballsText() + " first";
+            return;
+        }
+        try {
+            lastAttempt = ShooterRun.load(ShapingFiles.shapedRun(balls));
+        } catch (IOException e) {
+            lastAttempt = null; // None fired yet
+        }
+        try {
+            learn(ShooterRun.load(ShapingFiles.learned(balls)), "Continuing from earlier attempts");
+        } catch (IOException e) {
+            learn(baseline, "Reference built from the baseline");
+        }
     }
 
     /** Plans the next reference from everything learned so far, and saves both. */
@@ -59,8 +76,8 @@ public class ShooterShaped extends FourBallOpMode {
         slowWeight = ShapingConfig.SLOW_WEIGHT;
         plan = ReferenceShaper.shape(model, learned, peakWeight, slowWeight);
         try {
-            learned.save(ShapingRig.LEARNED_FILE);
-            plan.save(ShapingRig.REFERENCE_FILE);
+            learned.save(ShapingFiles.learned(balls));
+            plan.save(ShapingFiles.reference(balls));
             message = success;
         } catch (IOException e) {
             message = "SAVE FAILED: " + e.getMessage();
@@ -80,23 +97,35 @@ public class ShooterShaped extends FourBallOpMode {
     @Override
     protected void runFinished(ShooterRun run) {
         attempts.add(run);
+        lastAttempt = run;
         drawAttempts();
         previousLearned = learned;
         double rate = Math.max(0, Math.min(1, ShapingConfig.LEARNING_RATE));
-        learn(learned.blend(run, rate), "Reference improved. Load 4 balls and fire again");
+        learn(learned.blend(run, rate), "Reference improved. Load " + ballsText()
+                + " and fire again, or D-pad up to use this attempt in matches");
         try {
-            run.save(ShapingRig.SHAPED_RUN_FILE);
+            run.save(ShapingFiles.shapedRun(balls));
         } catch (IOException e) {
             message = "SAVE FAILED: " + e.getMessage();
         }
     }
 
     @Override
-    protected void updateIdle(boolean y, boolean dpadDown) {
-        if (y && previousLearned != null) {
+    protected void updateIdle(boolean y, boolean dpadUp, boolean dpadDown) {
+        if (dpadUp && lastAttempt != null) {
+            try {
+                lastAttempt.save(ShapingFiles.match(balls));
+                savedForMatches = true;
+                message = "Matches will now use this attempt for " + ballsText();
+            } catch (IOException e) {
+                message = "SAVE FAILED: " + e.getMessage();
+            }
+        } else if (y && previousLearned != null) {
             attempts.remove(attempts.size() - 1);
             learn(previousLearned, "Last attempt undone");
             previousLearned = null;
+            lastAttempt = null; // Must not be used in matches
+            ShapingFiles.shapedRun(balls).delete();
             drawAttempts();
         } else if (dpadDown && baseline != null) {
             attempts.clear();
@@ -111,7 +140,7 @@ public class ShooterShaped extends FourBallOpMode {
     private void drawAttempts() {
         if (attempts.isEmpty()) return;
         rig.drawChart(attempts, attempts.get(attempts.size() - 1),
-                "attempt " + attempts.size(), baseline);
+                ballsText() + ", attempt " + attempts.size(), baseline);
     }
 
     @Override
@@ -128,7 +157,9 @@ public class ShooterShaped extends FourBallOpMode {
 
     @Override
     protected void showResults() {
+        telemetry.addData("Saved for matches", savedForMatches ? "yes" : "no");
         if (plan == null) return;
+        if (lastAttempt != null) telemetry.addLine("D-pad up: use the latest attempt in matches");
         telemetry.addLine("Y: undo last attempt (jam or missed ball)");
         telemetry.addLine("D-pad down: start over from the baseline");
         telemetry.addData("Target", "%.0f ticks/s", baseline.target);

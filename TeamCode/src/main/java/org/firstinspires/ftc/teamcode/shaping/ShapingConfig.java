@@ -15,13 +15,15 @@ public class ShapingConfig {
     public static double STEP_POWER = 1.0;
     public static double STEP_SECONDS = 6.0;
 
-    // Steps 2 and 3: four ball runs. Step 3 reuses the target, gains and feeder power
+    // Steps 2 and 3: firing runs. Step 3 reuses the target, gains and feeder power
     // saved with the baseline, so changing them means recording a new baseline.
     public static double TARGET_VELOCITY = 1500;
     public static double P = Shooter.KP;
     public static double F = Shooter.KF;
     public static double FEEDER_POWER = 1.0;
     public static double LOAD_FEEDER_POWER = 0.2;
+    /** Loading stops once the sensors have seen all balls for this long. */
+    public static double LOAD_SETTLE_SECONDS = 0.5;
     /** Time recorded before the feeder starts. The shaped reference uses it to act early. */
     public static double PRE_FEED_SECONDS = 0.5;
     public static double FEED_SECONDS = 3.5;
