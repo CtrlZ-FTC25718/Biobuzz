@@ -186,7 +186,7 @@ public class Shooter extends Turret{
             steadyVelocity = this.getShooterVelocity();
             steadySince = this.timer.seconds();
         }
-        if (this.isSpinning && this.timer.seconds() - steadySince > 0.5 && Math.abs(this.getShooterVelocity() - 1400) < ShapingConfig.READY_TOLERANCE) {
+        if (this.isSpinning && this.timer.seconds() - steadySince > 0.3 && Math.abs(this.getShooterVelocity() - 1400) < ShapingConfig.READY_TOLERANCE) {
             this.isSpinning = false;
             return true;
         }
