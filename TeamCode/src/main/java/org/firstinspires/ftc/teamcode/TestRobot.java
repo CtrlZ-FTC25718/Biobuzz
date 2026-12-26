@@ -28,7 +28,7 @@ public class TestRobot extends OpMode {
         follower.setPose(startPose);
 
         intake = new Intake(hardwareMap);
-        shooter = new Shooter(hardwareMap, telemetry, follower, 0.0);
+        //shooter = new Shooter(hardwareMap, telemetry, follower, 0.0);
         double[] target = new double[]{-30.0,-24.0};
         turret = new Turret(hardwareMap,telemetry,follower,0.0);
         turret.setTarget(target);

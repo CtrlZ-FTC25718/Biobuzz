@@ -113,8 +113,10 @@ public class ShooterSystemID extends OpMode {
                         + (int) Math.ceil(5 * model.tau) + " and repeat";
                 return;
             }
-            model.save(ShapingRig.MODEL_FILE);
-            ShapingRig.REFERENCE_FILE.delete(); // It was made from the old model
+            model.save(ShapingFiles.MODEL);
+            for (int balls = 1; balls <= ShapingFiles.MAX_BALLS; balls++) {
+                ShapingFiles.deleteLearning(balls); // It was made from the old model
+            }
             message = "Saved. Next: Shooter 2: Baseline";
             timer.reset();
             state = State.REPLAY;

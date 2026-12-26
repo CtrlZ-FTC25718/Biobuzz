@@ -9,9 +9,13 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.Range;
 
+import java.util.Timer;
+
 @TeleOp
 
 public class ShooterTuner extends OpMode {
+
+    public Intake intake;
     public DcMotorEx shooterMotor;
     private static DcMotorEx feederMotor;
     private static DcMotor intakeMotorFront;
@@ -36,6 +40,9 @@ public class ShooterTuner extends OpMode {
     private double shooterPower = 0;
     private double feederPower = 0;
     private int feederDirection = 1;
+    public boolean intakeOn = false;
+    public boolean shooting = false;
+    public Timer waitTime;
 
 
     @Override
@@ -63,6 +70,8 @@ public class ShooterTuner extends OpMode {
         intakeMotorBack.setDirection(DcMotorSimple.Direction.REVERSE);
         intakeMotorBack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotorBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        intake = new Intake(hardwareMap);
     }
 
 
@@ -85,12 +94,14 @@ public class ShooterTuner extends OpMode {
             setFeederPower(1.0);
             //setShooterPower(1.0);
             shooterMotor.setVelocity(curTargetVelocity);
+            shooting = true;
             updateShooter();
         }
 
         if(gamepad1.xWasPressed()){
             setFeederPower(0);
             setShooterPower(0);
+            shooting = false;
             updateShooter();
         }
 
@@ -132,8 +143,10 @@ public class ShooterTuner extends OpMode {
         if(gamepad1.rightBumperWasPressed()){
             intakeMotorFront.setPower(1.0);
             intakeMotorBack.setPower(1.0);
-            setFeederPower(0.25);
+            setFeederPower(0.3);
             updateShooter();
+
+            intakeOn = true;
         }
 
         if(gamepad1.leftBumperWasPressed()){
@@ -141,6 +154,15 @@ public class ShooterTuner extends OpMode {
             intakeMotorBack.setPower(0);
             setFeederPower(0);
             updateShooter();
+
+            intakeOn = false;
+        }
+
+        if (intakeOn && intake.isBall1InSlot()) {
+            setFeederPower(0);
+        }
+        else if (shooting) {
+            setFeederPower(1);
         }
 
 

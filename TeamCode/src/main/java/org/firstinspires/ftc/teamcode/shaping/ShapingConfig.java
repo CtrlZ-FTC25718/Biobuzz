@@ -15,26 +15,28 @@ public class ShapingConfig {
     public static double STEP_POWER = 1.0;
     public static double STEP_SECONDS = 6.0;
 
-    // Steps 2 and 3: four ball runs. Step 3 reuses the target, gains and feeder power
+    // Steps 2 and 3: firing runs. Step 3 reuses the target, gains and feeder power
     // saved with the baseline, so changing them means recording a new baseline.
-    public static double TARGET_VELOCITY = 1500;
+    public static double TARGET_VELOCITY = 1400;
     public static double P = Shooter.KP;
     public static double F = Shooter.KF;
     public static double FEEDER_POWER = 1.0;
     public static double LOAD_FEEDER_POWER = 0.2;
+    /** Loading stops once the sensors have seen all balls for this long. */
+    public static double LOAD_SETTLE_SECONDS = 0.5;
     /** Time recorded before the feeder starts. The shaped reference uses it to act early. */
     public static double PRE_FEED_SECONDS = 0.5;
     public static double FEED_SECONDS = 3.5;
+    /** Baseline runs to average. More runs cancel more encoder noise. */
+    public static int BASELINE_RUNS = 3;
     /** The wheel counts as ready when it is steady and this close to the target. */
-    public static double READY_TOLERANCE = 100;
+    public static double READY_TOLERANCE = 10;
 
     // Step 3: shaping
-    /** Largest speed difference between shots to accept before holding a lower speed. */
-    public static double MAX_SPREAD = 40;
-    /** Lowest speed to hold, as a fraction of the target. 1 always aims for the full target. */
-    public static double MIN_SPEED_FRACTION = 0.8;
-
-    // Analysis
-    /** A drop of at least this much counts as a shot. */
-    public static double SHOT_DROP = 60;
+    /** Share of each new attempt in what the shaper learns from. Higher adapts faster but follows noise. */
+    public static double LEARNING_RATE = 0.3;
+    /** 0 reduces the average error, 1 only the largest errors. */
+    public static double PEAK_WEIGHT = 0.8;
+    /** How many times worse too slow is than too fast. Higher means a bigger boost and smaller dip. */
+    public static double SLOW_WEIGHT = 2;
 }

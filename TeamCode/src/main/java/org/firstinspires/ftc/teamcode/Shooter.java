@@ -9,6 +9,12 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.shaping.ShapingConfig;
+import org.firstinspires.ftc.teamcode.shaping.ShooterRun;
+import org.firstinspires.ftc.teamcode.shaping.ShapingFiles;
+
+import java.io.IOException;
+import java.util.ArrayList;
 
 // Team CTRL+Z 25718
 public class Shooter extends Turret{
@@ -20,18 +26,29 @@ public class Shooter extends Turret{
     private double shooterPower = 0;
     private double feederPower = 0;
     private int feederDirection = 1;
+    private double fireStart = 0;
+    private int fireType = 4;
+    private double fireBias = 0.0;
+    private double fireDuration = 0.0;
+    private double finalWait = 0.0;
+    private double steadyVelocity;
+    private double steadySince;
+    private boolean isSpinning = false;
+    private boolean isWaiting = false;
+
+    private ArrayList<ShooterRun> reference;
 
     private double currentTurretAngle;
 
     private final VoltageSensor batt;
 
-    public double highVelocity = 1500;
-    public double lowVelocity = 1200;
+    public double highVelocity = 1400;
+    public double lowVelocity = 1000;
 
-    public static final double KP = 85, KF = 17;
+    public static final double KP = 86, KF = 17;
 
     // Constructor
-    public Shooter(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry, double startAngle) {
+    public Shooter(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry, double startAngle) throws IOException {
         super(hardwareMap, telemetry, odometry, startAngle);
         // Define shooterMotor
         shooterMotor = hardwareMap.get(DcMotorEx.class,"shooterMotor");
@@ -51,6 +68,17 @@ public class Shooter extends Turret{
         // Shooter and Feeder Motor state
         shooterOn = false;
         feederOn = false;
+
+        // Load Shooter Config
+        this.reference = new ArrayList<ShooterRun>();
+        try {
+            for (int i = 0; i < 4; i++) {
+                this.reference.add(ShooterRun.load(ShapingFiles.reference(i + 1)));
+            }
+        } catch (IOException e) {
+            throw new IOException("Could not load shaped reference. Run Shooter 3: Shaped first.");
+        }
+
     }
 
     public void setShooterState(){
@@ -102,9 +130,66 @@ public class Shooter extends Turret{
 
         // Set feeder Power and Direction
         feederMotor.setPower(feederPower * feederDirection);
+        if(this.checkFireReadiness()) {
+            this.fireStart = this.timer.seconds();
+            this.setFeederPower(1.0);
+        }
+        if(this.isFiring()) {
+            this.updateFire();
+        } else {
+            this.setShooterVelocity(0);
+        }
 
         // Set states
         setShooterState();
         setFeederState();
+    }
+
+    public void startFire(int type, double bias, double duration) {
+        this.fireType = type;
+        this.fireBias = bias;
+        this.fireDuration = duration;
+        this.spinUp(bias);
+    }
+
+    public void updateFire() {
+        if(this.fireType >=1 && this.fireType <=4) {
+            ShooterRun profile = this.reference.get(this.fireType - 1);
+            double ref = profile.referenceAt(this.timer.seconds() - this.fireStart + ShapingConfig.PRE_FEED_SECONDS);
+            this.setShooterVelocity(ref + this.fireBias);
+        }
+    }
+
+    public boolean hasRecentlyFired() {
+        if(Math.abs(this.fireDuration - this.timer.seconds() + this.fireStart) < 0.25){
+            this.setFeederPower(0.2);
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isFiring() {
+        this.hasRecentlyFired();
+        return (this.fireDuration > this.timer.seconds() - this.fireStart);
+    }
+
+    private void spinUp(double bias) {
+        this.setShooterVelocity(1400 + bias);
+        this.steadyVelocity = 0;
+        this.steadySince = 0;
+        timer.reset();
+        this.isSpinning = true;
+    }
+
+    private boolean checkFireReadiness() {
+        if (Math.abs(this.getShooterVelocity() - steadyVelocity) > 20) {
+            steadyVelocity = this.getShooterVelocity();
+            steadySince = this.timer.seconds();
+        }
+        if (this.isSpinning && this.timer.seconds() - steadySince > 0.5 && Math.abs(this.getShooterVelocity() - 1400) < ShapingConfig.READY_TOLERANCE) {
+            this.isSpinning = false;
+            return true;
+        }
+        return false;
     }
 }

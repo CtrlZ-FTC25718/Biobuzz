@@ -18,6 +18,11 @@ public class ShooterRun {
     /** Hub PIDF output that corresponds to full motor power. */
     private static final double FULL_OUTPUT = 32767.0;
 
+    /** Time step (s) used for averaging. */
+    private static final double STEP = 0.01;
+    /** Length of time (s) averaged to smooth out encoder noise. */
+    private static final double WINDOW = 0.1;
+
     public final double target, p, f, feederPower, feedStart;
     private final List<double[]> samples = new ArrayList<>(); // {time, reference, velocity}
 
@@ -29,19 +34,64 @@ public class ShooterRun {
         this.feedStart = feedStart;
     }
 
-    /** One ball: when it touched the wheel, when it left, and the mean wheel speed in between. */
-    public static class Shot {
-        public final double startTime, endTime, velocity;
+    /**
+     * Averages repeated runs. Encoder noise differs between runs and cancels out, while the effect
+     * of the balls repeats and stays. All runs must have the same settings.
+     */
+    public static ShooterRun average(List<ShooterRun> runs) {
+        ShooterRun first = runs.get(0);
+        double duration = first.duration();
+        for (ShooterRun run : runs) duration = Math.min(duration, run.duration());
 
-        Shot(double startTime, double endTime, double velocity) {
-            this.startTime = startTime;
-            this.endTime = endTime;
-            this.velocity = velocity;
+        ShooterRun average = first.copySettings();
+        for (int i = 0; i * STEP <= duration; i++) {
+            double velocity = 0;
+            for (ShooterRun run : runs) velocity += run.velocityAt(i * STEP) / runs.size();
+            average.add(i * STEP, first.referenceAt(i * STEP), velocity);
         }
+        return average;
     }
 
-    /** An empty run with the same settings as this one but another target. */
-    public ShooterRun copySettings(double target) {
+    /**
+     * Blends a newer run into this one. Velocity and power are blended separately, which keeps the
+     * link between them that the shaper relies on even though the runs had different references.
+     * @param weight Share of the newer run, 0 to 1
+     */
+    public ShooterRun blend(ShooterRun newer, double weight) {
+        ShooterRun result = copySettings();
+        double duration = Math.min(duration(), newer.duration());
+        for (int i = 0; i * STEP <= duration; i++) {
+            double t = i * STEP;
+            double velocity = mix(velocityAt(t), newer.velocityAt(t), weight);
+            double power = mix(power(referenceAt(t), velocityAt(t)),
+                    newer.power(newer.referenceAt(t), newer.velocityAt(t)), weight);
+            result.add(t, referenceFor(power, velocity), velocity);
+        }
+        return result;
+    }
+
+    private static double mix(double older, double newer, double weight) {
+        return older + weight * (newer - older);
+    }
+
+    /** Typical (RMS) distance between the smoothed velocity and the target while firing. */
+    public double firingError() {
+        double sum = 0;
+        int count = 0;
+        for (double t = feedStart; t <= duration(); t += STEP) {
+            sum += Math.pow(averageVelocityAt(t) - target, 2);
+            count++;
+        }
+        return count == 0 ? 0 : Math.sqrt(sum / count);
+    }
+
+    public boolean sameSettings(ShooterRun other) {
+        return target == other.target && p == other.p && f == other.f
+                && feederPower == other.feederPower && feedStart == other.feedStart;
+    }
+
+    /** An empty run with the same settings as this one. */
+    public ShooterRun copySettings() {
         return new ShooterRun(target, p, f, feederPower, feedStart);
     }
 
@@ -65,6 +115,14 @@ public class ShooterRun {
         return interpolate(t, 2);
     }
 
+    /** Mean velocity around time t, without most of the encoder noise. */
+    public double averageVelocityAt(double t) {
+        double sum = 0;
+        int half = (int) Math.round(WINDOW / STEP / 2);
+        for (int i = -half; i <= half; i++) sum += velocityAt(t + i * STEP);
+        return sum / (2 * half + 1);
+    }
+
     /** Power the hub's P and F terms ask for, limited to the available range. */
     public double power(double reference, double velocity) {
         double u = (f * reference + p * (reference - velocity)) / FULL_OUTPUT;
@@ -76,61 +134,18 @@ public class ShooterRun {
         return (power * FULL_OUTPUT + p * velocity) / (p + f);
     }
 
-    /** Finds shots as velocity drops of at least minDrop after the feeder starts. */
-    public List<Shot> findShots(double minDrop) {
-        List<Shot> shots = new ArrayList<>();
-        boolean dropping = false;
-        double peak = -1, contactTime = 0;
-        double low = 0, lowTime = 0;
-
-        for (double[] s : samples) {
-            double t = s[0], v = s[2];
-            if (t < feedStart) continue;
-
-            if (!dropping) {
-                peak = Math.max(peak, v);
-                if (v >= peak - 0.35 * minDrop) {
-                    contactTime = t;
-                }
-                if (v <= peak - minDrop) {
-                    dropping = true;
-                    low = v;
-                    lowTime = t;
-                }
-            } else if (v < low) {
-                low = v;
-                lowTime = t;
-            } else if (v >= low + 0.5 * minDrop) {
-                shots.add(newShot(contactTime, lowTime));
-                dropping = false;
-                peak = v;
-                contactTime = t;
-            }
-        }
-        if (dropping) shots.add(newShot(contactTime, lowTime));
-        return shots;
-    }
-
-    private Shot newShot(double start, double end) {
-        double sum = 0;
+    /** Returns {mean, lowest, highest} smoothed velocity from the feeder starting to the end. */
+    public double[] firingVelocity() {
+        double sum = 0, low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
         int count = 0;
-        for (double[] s : samples) {
-            if (s[0] < start || s[0] > end) continue;
-            sum += s[2];
+        for (double t = feedStart; t <= duration(); t += STEP) {
+            double v = averageVelocityAt(t);
+            sum += v;
+            low = Math.min(low, v);
+            high = Math.max(high, v);
             count++;
         }
-        return new Shot(start, end, sum / count);
-    }
-
-    /** Difference between the fastest and slowest shot. */
-    public static double spread(List<Shot> shots) {
-        if (shots.isEmpty()) return 0;
-        double min = Double.MAX_VALUE, max = -Double.MAX_VALUE;
-        for (Shot shot : shots) {
-            min = Math.min(min, shot.velocity);
-            max = Math.max(max, shot.velocity);
-        }
-        return max - min;
+        return new double[]{count == 0 ? 0 : sum / count, low, high};
     }
 
     private double interpolate(double t, int column) {

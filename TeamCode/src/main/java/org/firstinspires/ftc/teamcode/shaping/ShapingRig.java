@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.shaping;
 
-import android.os.Environment;
-
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.hardware.lynx.LynxModule;
@@ -12,17 +10,10 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.Intake;
 
-import java.io.File;
+import java.util.List;
 
-/** Hardware, graphs and result files shared by the shaping OpModes. */
+/** Hardware and graphs shared by the shaping OpModes. */
 class ShapingRig {
-    private static final File FOLDER =
-            new File(Environment.getExternalStorageDirectory(), "FIRST/data");
-    static final File MODEL_FILE = new File(FOLDER, "ShooterModel.txt");
-    static final File BASELINE_FILE = new File(FOLDER, "ShooterBaseline.csv");
-    static final File SHAPED_RUN_FILE = new File(FOLDER, "ShooterShapedRun.csv");
-    static final File REFERENCE_FILE = new File(FOLDER, "ShooterReference.csv");
-
     private final DcMotorEx shooterMotor;
     private final DcMotorEx feederMotor;
     private final Intake intake;
@@ -31,7 +22,7 @@ class ShapingRig {
 
     ShapingRig(HardwareMap hardwareMap) {
         this.hardwareMap = hardwareMap;
-        FOLDER.mkdirs();
+        ShapingFiles.prepare();
 
         // One bulk read per loop instead of one read per sensor, for a faster sample rate
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
@@ -71,10 +62,11 @@ class ShapingRig {
         shooterMotor.setVelocity(velocity);
     }
 
-    /** Runs the feeder and intake together. A feeder power of 0 stops both. */
-    void setFeed(double feederPower) {
+    /** Runs the feeder with the back intake, and optionally the front one. Power 0 stops all three. */
+    void setFeed(double feederPower, boolean frontIntake) {
         feederMotor.setPower(feederPower);
-        intake.setIntakeOn(feederPower != 0);
+        intake.setIntakeFrontState(feederPower != 0 && frontIntake);
+        intake.setIntakeBackState(feederPower != 0);
         intake.updateIntake();
     }
 
@@ -84,12 +76,25 @@ class ShapingRig {
     }
 
     void stop() {
-        setFeed(0);
+        setFeed(0, false);
         setShooterPower(0);
     }
 
     double getBatteryVoltage() {
         return hardwareMap.voltageSensor.iterator().next().getVoltage();
+    }
+
+    /**
+     * Draws a chart on the Dashboard Field view, where it stays until redrawn.
+     * @param runs Drawn in grey
+     * @param main Drawn in blue
+     * @param mainName What to call it in the legend
+     * @param baseline Drawn in orange for comparison, or null
+     */
+    void drawChart(List<ShooterRun> runs, ShooterRun main, String mainName, ShooterRun baseline) {
+        TelemetryPacket packet = new TelemetryPacket(false);
+        RunChart.draw(packet.fieldOverlay(), runs, main, mainName, baseline);
+        dashboard.sendTelemetryPacket(packet);
     }
 
     /** Sends name, value pairs to the Dashboard graphs. */

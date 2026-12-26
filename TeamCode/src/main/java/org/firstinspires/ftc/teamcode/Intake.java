@@ -132,6 +132,11 @@ public class Intake {
         intakeFull = (ballCount >= MAX_BALLS);
     }
 
+    public boolean isBall1InSlot(){ return !breakBeam1.getState();}
+    public boolean isBall2InSlot(){ return !breakBeam2.getState();}
+    public boolean isBall3InSlot(){ return !breakBeam3.getState();}
+    public boolean isBall4InSlot(){ return !breakBeam4.getState();}
+
     public void updateIntake() {
         updateBallCount();
 

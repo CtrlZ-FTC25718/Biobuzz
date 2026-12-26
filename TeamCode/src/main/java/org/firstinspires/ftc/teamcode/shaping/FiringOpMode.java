@@ -3,16 +3,15 @@ package org.firstinspires.ftc.teamcode.shaping;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import java.util.List;
-
 /**
- * Loads four balls, spins up, then feeds them all while recording the wheel velocity.
+ * Loads 1 to 4 balls, spins up, then feeds them all while recording the wheel velocity.
  * Steps 2 and 3 share this so that both runs happen in exactly the same way.
  */
-abstract class FourBallOpMode extends OpMode {
+abstract class FiringOpMode extends OpMode {
     protected enum State { IDLE, LOADING, SPIN_UP, RUN, REPLAY }
 
-    protected static final int BALLS = 4;
+    /** Balls fired per run. Static so that step 3 starts with the count used in step 2. */
+    protected static int balls = ShapingFiles.MAX_BALLS;
 
     protected ShapingRig rig;
     protected State state = State.IDLE;
@@ -22,6 +21,10 @@ abstract class FourBallOpMode extends OpMode {
     private ShooterRun run;
     private double feedSeconds;
     private double steadyVelocity, steadySince;
+    private double notLoadedAt; // Last time too few balls were seen while loading
+
+    /** Loads the results for the new ball count. Also called once during init. */
+    protected abstract void ballsChanged();
 
     /** Empty run holding the settings to use, or null if this step can't run yet. */
     protected abstract ShooterRun newRun();
@@ -35,13 +38,14 @@ abstract class FourBallOpMode extends OpMode {
     protected abstract boolean plotReplay(double t);
 
     /** Handles extra buttons while idle. */
-    protected abstract void updateIdle(boolean y, boolean dpadDown);
+    protected abstract void updateIdle(boolean y, boolean dpadUp, boolean dpadDown);
 
     protected abstract void showResults();
 
     @Override
     public void init() {
         rig = new ShapingRig(hardwareMap);
+        ballsChanged();
     }
 
     @Override
@@ -57,7 +61,10 @@ abstract class FourBallOpMode extends OpMode {
         boolean x = gamepad1.xWasPressed();
         boolean load = gamepad1.rightBumperWasPressed();
         boolean y = gamepad1.yWasPressed();
+        boolean up = gamepad1.dpadUpWasPressed();
         boolean down = gamepad1.dpadDownWasPressed();
+        boolean fewer = gamepad1.dpadLeftWasPressed();
+        boolean more = gamepad1.dpadRightWasPressed();
         double t = timer.seconds();
 
         if (b && state != State.IDLE) {
@@ -69,10 +76,18 @@ abstract class FourBallOpMode extends OpMode {
         String prompt = "";
         switch (state) {
             case IDLE:
-                prompt = "RB: load balls    A: spin up    X: replay graphs";
-                if (load) {
-                    rig.setFeed(ShapingConfig.LOAD_FEEDER_POWER);
+                prompt = "D-pad left/right: ball count    RB: load    A: spin up    X: replay";
+                if (fewer && balls > 1) {
+                    balls--;
+                    ballsChanged();
+                } else if (more && balls < ShapingFiles.MAX_BALLS) {
+                    balls++;
+                    ballsChanged();
+                } else if (load) {
+                    rig.setFeed(ShapingConfig.LOAD_FEEDER_POWER, true);
                     message = "";
+                    timer.reset();
+                    notLoadedAt = 0;
                     state = State.LOADING;
                 } else if (a) {
                     spinUp();
@@ -80,16 +95,18 @@ abstract class FourBallOpMode extends OpMode {
                     timer.reset();
                     state = State.REPLAY;
                 } else {
-                    updateIdle(y, down);
+                    updateIdle(y, up, down);
                 }
                 break;
 
             case LOADING:
-                prompt = "Loading, stops at " + BALLS + " balls    RB: stop loading";
-                int balls = rig.updateBallCount();
-                telemetry.addData("Balls", "%d / %d", balls, BALLS);
-                if (load || balls >= BALLS) {
-                    rig.setFeed(0);
+                prompt = "Loading, stops at " + ballsText() + "    RB: stop loading";
+                int loaded = rig.updateBallCount();
+                telemetry.addData("Loaded", "%d of %d", loaded, balls);
+                if (loaded < balls) notLoadedAt = t;
+                // A ball also blocks sensors on its way through, so wait until it has settled
+                if (load || t - notLoadedAt > ShapingConfig.LOAD_SETTLE_SECONDS) {
+                    rig.setFeed(0, false);
                     state = State.IDLE;
                 }
                 break;
@@ -103,6 +120,10 @@ abstract class FourBallOpMode extends OpMode {
                         && Math.abs(velocity - run.target) < ShapingConfig.READY_TOLERANCE;
                 prompt = ready ? ">>> READY. A: FIRE ALL BALLS <<<    B: stop"
                         : "Spinning up, please wait    B: stop";
+                int seen = rig.updateBallCount();
+                if (seen != balls) {
+                    telemetry.addLine("CHECK: set to " + ballsText() + " but the sensors see " + seen);
+                }
                 rig.plot("reference", run.target, "velocity", velocity);
                 if (a && ready) {
                     feedSeconds = ShapingConfig.FEED_SECONDS;
@@ -122,12 +143,13 @@ abstract class FourBallOpMode extends OpMode {
                 break;
         }
 
+        telemetry.addData("Shot type", ballsText());
         telemetry.addData("State", state);
         telemetry.addLine(prompt);
         telemetry.addLine(message);
         telemetry.addData("Velocity", "%.0f ticks/s", velocity);
         telemetry.addLine();
-        showResults();
+        if (state != State.RUN) showResults(); // Too slow to do while sampling
         telemetry.update();
     }
 
@@ -147,7 +169,7 @@ abstract class FourBallOpMode extends OpMode {
         double reference = referenceAt(run, t);
         rig.setShooterVelocity(reference);
         boolean feeding = t >= run.feedStart;
-        rig.setFeed(feeding ? run.feederPower : 0);
+        rig.setFeed(feeding ? run.feederPower : 0, false); // Front intake off so no new balls enter
 
         run.add(t, reference, velocity);
         rig.plot("reference", reference, "velocity", velocity,
@@ -161,13 +183,14 @@ abstract class FourBallOpMode extends OpMode {
         }
     }
 
-    protected void showShots(String name, ShooterRun shown) {
-        if (shown == null) return;
-        List<ShooterRun.Shot> shots = shown.findShots(ShapingConfig.SHOT_DROP);
-        StringBuilder text = new StringBuilder();
-        for (ShooterRun.Shot shot : shots) text.append(Math.round(shot.velocity)).append("  ");
-        telemetry.addData(name + " shot speeds", text);
-        telemetry.addData(name + " spread", "%.0f ticks/s", ShooterRun.spread(shots));
+    protected static String ballsText() {
+        return balls == 1 ? "1 ball" : balls + " balls";
+    }
+
+    protected void showVelocity(String name, ShooterRun shown) {
+        double[] v = shown.firingVelocity();
+        telemetry.addData(name + " while firing", "average %.0f, lowest %.0f, highest %.0f",
+                v[0], v[1], v[2]);
     }
 
     @Override

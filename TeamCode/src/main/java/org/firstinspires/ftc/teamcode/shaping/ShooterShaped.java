@@ -3,63 +3,90 @@ package org.firstinspires.ftc.teamcode.shaping;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Step 3: fires four balls with a reference shaped from the model and the baseline, then compares.
- * Dashboard graphs: reference, velocity, power_x1000 live, plus baseline and predicted in replay.
+ * Step 3: fires 1 to 4 balls with a shaped reference, and improves the reference after every attempt.
+ *
+ * The first reference is planned from the model and the baseline. Each attempt is then blended into
+ * what was learned so far, and the next reference is planned from that. Progress is saved, so it
+ * continues after a restart. Each ball count is learned separately.
+ *
+ * D-pad up copies the latest attempt's reference to the one matches use (see ShapedShots).
+ *
+ * Dashboard Field view: chart of the latest attempt, earlier attempts and the baseline.
+ * Dashboard graphs: reference, velocity, power_x1000 live, plus baseline in replay.
  */
 @TeleOp(name = "Shooter 3: Shaped", group = "Shooter Shaping")
-public class ShooterShaped extends FourBallOpMode {
+public class ShooterShaped extends FiringOpMode {
+    private final List<ShooterRun> attempts = new ArrayList<>(); // Since this OpMode started
     private ShooterModel model;
     private ShooterRun baseline;
-    private ShooterRun plan;     // Shaped reference and predicted velocity
-    private ShooterRun lastPlan; // The plan that lastRun used
-    private ShooterRun lastRun;
+    private ShooterRun learned;         // Baseline blended with every attempt
+    private ShooterRun previousLearned; // Before the latest attempt, or null if it can't be undone
+    private ShooterRun plan;            // Reference for the next attempt
+    private double peakWeight, slowWeight; // Settings used for the plan
+    private ShooterRun lastAttempt;     // Also from before a restart, unlike attempts
+    private boolean savedForMatches;
 
     @Override
     public void init() {
-        super.init();
         try {
-            model = ShooterModel.load(ShapingRig.MODEL_FILE);
+            model = ShooterModel.load(ShapingFiles.MODEL);
         } catch (IOException e) {
-            message = "Run Shooter 1: System ID first (" + e.getMessage() + ")";
+            model = null;
         }
-        if (model != null) {
-            try {
-                baseline = ShooterRun.load(ShapingRig.BASELINE_FILE);
-            } catch (IOException e) {
-                message = "Run Shooter 2: Baseline first (" + e.getMessage() + ")";
-            }
-        }
-        if (baseline != null) {
-            try {
-                plan = ShooterRun.load(ShapingRig.REFERENCE_FILE);
-                message = "Loaded the saved reference";
-            } catch (IOException e) {
-                shape(baseline, "Reference built from the baseline");
-            }
-        }
-        telemetry.addLine(message);
+        super.init();
+        telemetry.addLine(ballsText() + ": " + message);
         telemetry.update();
     }
 
-    private void shape(ShooterRun source, String success) {
+    @Override
+    protected void ballsChanged() {
+        attempts.clear();
+        baseline = learned = previousLearned = plan = lastAttempt = null;
+        savedForMatches = ShapingFiles.match(balls).exists();
+        if (model == null) {
+            message = "Run Shooter 1: System ID first";
+            return;
+        }
         try {
-            plan = ReferenceShaper.shape(model, source, baseline.target,
-                    baseline.target * Math.min(1, ShapingConfig.MIN_SPEED_FRACTION),
-                    ShapingConfig.SHOT_DROP, ShapingConfig.MAX_SPREAD);
-            message = success;
-            plan.save(ShapingRig.REFERENCE_FILE);
-        } catch (IllegalArgumentException e) {
-            message = "SHAPING FAILED: " + e.getMessage();
+            baseline = ShooterRun.load(ShapingFiles.baseline(balls));
         } catch (IOException e) {
-            message = "Reference made but not saved: " + e.getMessage();
+            message = "Run Shooter 2: Baseline with " + ballsText() + " first";
+            return;
+        }
+        try {
+            lastAttempt = ShooterRun.load(ShapingFiles.shapedRun(balls));
+        } catch (IOException e) {
+            lastAttempt = null; // None fired yet
+        }
+        try {
+            learn(ShooterRun.load(ShapingFiles.learned(balls)), "Continuing from earlier attempts");
+        } catch (IOException e) {
+            learn(baseline, "Reference built from the baseline");
+        }
+    }
+
+    /** Plans the next reference from everything learned so far, and saves both. */
+    private void learn(ShooterRun newLearned, String success) {
+        learned = newLearned;
+        peakWeight = ShapingConfig.PEAK_WEIGHT;
+        slowWeight = ShapingConfig.SLOW_WEIGHT;
+        plan = ReferenceShaper.shape(model, learned, peakWeight, slowWeight);
+        try {
+            learned.save(ShapingFiles.learned(balls));
+            plan.save(ShapingFiles.reference(balls));
+            message = success;
+        } catch (IOException e) {
+            message = "SAVE FAILED: " + e.getMessage();
         }
     }
 
     @Override
     protected ShooterRun newRun() {
-        return plan == null ? null : plan.copySettings(plan.target);
+        return plan == null ? null : plan.copySettings();
     }
 
     @Override
@@ -69,47 +96,86 @@ public class ShooterShaped extends FourBallOpMode {
 
     @Override
     protected void runFinished(ShooterRun run) {
-        lastRun = run;
-        lastPlan = plan;
-        message = "Done. X: compare with baseline    Y: refine using this run";
+        attempts.add(run);
+        lastAttempt = run;
+        drawAttempts();
+        previousLearned = learned;
+        double rate = Math.max(0, Math.min(1, ShapingConfig.LEARNING_RATE));
+        learn(learned.blend(run, rate), "Reference improved. Load " + ballsText()
+                + " and fire again, or D-pad up to use this attempt in matches");
         try {
-            run.save(ShapingRig.SHAPED_RUN_FILE);
+            run.save(ShapingFiles.shapedRun(balls));
         } catch (IOException e) {
             message = "SAVE FAILED: " + e.getMessage();
         }
     }
 
     @Override
-    protected void updateIdle(boolean y, boolean dpadDown) {
-        if (y && lastRun != null) {
-            shape(lastRun, "Reference refined from the last run");
+    protected void updateIdle(boolean y, boolean dpadUp, boolean dpadDown) {
+        if (dpadUp && lastAttempt != null) {
+            try {
+                lastAttempt.save(ShapingFiles.match(balls));
+                savedForMatches = true;
+                message = "Matches will now use this attempt for " + ballsText();
+            } catch (IOException e) {
+                message = "SAVE FAILED: " + e.getMessage();
+            }
+        } else if (y && previousLearned != null) {
+            attempts.remove(attempts.size() - 1);
+            learn(previousLearned, "Last attempt undone");
+            previousLearned = null;
+            lastAttempt = null; // Must not be used in matches
+            ShapingFiles.shapedRun(balls).delete();
+            drawAttempts();
         } else if (dpadDown && baseline != null) {
-            shape(baseline, "Reference rebuilt from the baseline");
+            attempts.clear();
+            previousLearned = null;
+            learn(baseline, "Started over from the baseline");
+        } else if (plan != null && (peakWeight != ShapingConfig.PEAK_WEIGHT
+                || slowWeight != ShapingConfig.SLOW_WEIGHT)) {
+            learn(learned, "Reference replanned with the new weights");
         }
+    }
+
+    private void drawAttempts() {
+        if (attempts.isEmpty()) return;
+        rig.drawChart(attempts, attempts.get(attempts.size() - 1),
+                ballsText() + ", attempt " + attempts.size(), baseline);
     }
 
     @Override
     protected boolean plotReplay(double t) {
-        if (plan == null || t > baseline.duration()) return false;
-        ShooterRun shownPlan = lastRun == null ? plan : lastPlan;
-        rig.plot("baseline", baseline.velocityAt(t), "reference", shownPlan.referenceAt(t),
-                "predicted", shownPlan.velocityAt(t));
-        if (lastRun != null) {
-            rig.plot("velocity", lastRun.velocityAt(t), "power_x1000",
-                    lastRun.power(lastRun.referenceAt(t), lastRun.velocityAt(t)) * 1000);
-        }
+        if (attempts.isEmpty() || t > baseline.duration()) return false;
+        if (t == 0) drawAttempts(); // For browsers opened after the run
+        ShooterRun latest = attempts.get(attempts.size() - 1);
+        double velocity = latest.averageVelocityAt(t);
+        rig.plot("baseline", baseline.averageVelocityAt(t), "reference", latest.referenceAt(t),
+                "velocity", velocity,
+                "power_x1000", latest.power(latest.referenceAt(t), velocity) * 1000);
         return true;
     }
 
     @Override
     protected void showResults() {
+        telemetry.addData("Saved for matches", savedForMatches ? "yes" : "no");
         if (plan == null) return;
-        telemetry.addLine("Y: refine from last run    D-pad down: rebuild from baseline");
-        telemetry.addData("Holding", "%.0f of %.0f ticks/s", plan.target, baseline.target);
-        if (plan.target < baseline.target - 1) {
-            telemetry.addLine("Lowered: the motor can't recover to the full target between balls");
+        if (lastAttempt != null) telemetry.addLine("D-pad up: use the latest attempt in matches");
+        telemetry.addLine("Y: undo last attempt (jam or missed ball)");
+        telemetry.addLine("D-pad down: start over from the baseline");
+        telemetry.addData("Target", "%.0f ticks/s", baseline.target);
+        showVelocity("Baseline", baseline);
+        if (attempts.isEmpty()) return;
+        showVelocity("Attempt " + attempts.size(), attempts.get(attempts.size() - 1));
+
+        StringBuilder errors = new StringBuilder("baseline ");
+        StringBuilder lowest = new StringBuilder("baseline ");
+        errors.append(Math.round(baseline.firingError()));
+        lowest.append(Math.round(baseline.firingVelocity()[1]));
+        for (ShooterRun attempt : attempts) {
+            errors.append(", ").append(Math.round(attempt.firingError()));
+            lowest.append(", ").append(Math.round(attempt.firingVelocity()[1]));
         }
-        showShots("Baseline", baseline);
-        showShots("Shaped", lastRun);
+        telemetry.addData("Average error by attempt", errors);
+        telemetry.addData("Lowest speed by attempt", lowest);
     }
 }
