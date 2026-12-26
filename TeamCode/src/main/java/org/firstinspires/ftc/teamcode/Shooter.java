@@ -97,8 +97,14 @@ public class Shooter extends Turret{
         velocityBuffer[velocityBuffer.length - 1] = shooterMotor.getVelocity();
     }
 
-    @Override
-    public void  
+    public double getShooterVelocity() {
+        this.updateVelocity();
+        double sum = 0;
+        for (int i = 0; i < velocityBuffer.length; i++) {
+            sum += velocityBuffer[i];
+        }
+        return sum / velocityBuffer.length;
+    }
 
     public void setAutoTimeout(double timeout) {
         this.autoTimeout = timeout;
@@ -124,11 +130,6 @@ public class Shooter extends Turret{
         // +1 = Feed to shooterMotor; -1 Keep in tunnel
         feederDirection = newDirection;
     }
-
-    public double getShooterVelocity(){
-        return this.shooterMotor.getVelocity();
-    }
-
 
     public void turnShooterOn(String targetVelocity){
         if (targetVelocity.equalsIgnoreCase("High")){
