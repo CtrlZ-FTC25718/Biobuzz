@@ -19,10 +19,10 @@ public class Robot {
     private double bias = 0;
 
     // Geometric Variables
-    private static final double[] redSouthPos = new double[]{};
-    private static final double[] redNorthPos = new double[]{};
-    private static final double[] blueSouthPos = new double[]{};
-    private static final double[] blueNorthPos = new double[]{};
+    private static final double[] redSouthPos = new double[]{60, 56};
+    private static final double[] redNorthPos = new double[]{60, 88};
+    private static final double[] blueSouthPos = new double[]{84, 56};
+    private static final double[] blueNorthPos = new double[]{84, 88};
 
     // Game Constants
     private final String color;
@@ -92,8 +92,8 @@ public class Robot {
             shooter.setMode("Hold");
             shooter.setHold(180);
         } else {
-            shooter.setMode("Target");
-            if (color.equals("RED")) {
+            shooter.setMode("Track");
+            if (color.equals("Red")) {
                 double[] target = (gameState == GameState.RED_SOUTH) ? redSouthPos : redNorthPos;
                 shooter.setTarget(target);
             } else {

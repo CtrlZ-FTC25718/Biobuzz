@@ -3,10 +3,10 @@ package org.firstinspires.ftc.teamcode;
 import java.util.List;
 
 public enum GameState {
-    RED_SOUTH(List.of(42, 43, 44, 45)),
-    RED_NORTH(List.of(38, 39, 40, 41)),
-    BLUE_SOUTH(List.of(46, 47, 48, 49)),
-    BLUE_NORTH(List.of(50, 51, 52, 53));
+    RED_SOUTH(List.of(34, 35, 36, 37)),
+    RED_NORTH(List.of(30, 31, 32, 33)),
+    BLUE_SOUTH(List.of(38, 39, 40, 41)),
+    BLUE_NORTH(List.of(42, 43, 44, 45));
 
     public final List<Integer> validIDList;
 
