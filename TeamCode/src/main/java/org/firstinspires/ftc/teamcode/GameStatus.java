@@ -67,6 +67,8 @@ public class GameStatus {
                 this.state = GameState.RED_SOUTH;
             } else if (GameState.RED_NORTH.isState(this.detectedList)) {
                 this.state = GameState.RED_NORTH;
+            } else {
+                this.state = null;
             }
 
         } else {
@@ -75,6 +77,8 @@ public class GameStatus {
                 this.state = GameState.BLUE_SOUTH;
             } else if (GameState.BLUE_NORTH.isState(this.detectedList)) {
                 this.state = GameState.BLUE_NORTH;
+            } else {
+                this.state = null;
             }
         }
 

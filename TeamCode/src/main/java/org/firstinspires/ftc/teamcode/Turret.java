@@ -264,7 +264,7 @@ public class Turret {
     }
 
     /** Getter method for current state.
-     * @return X double for current relative turret angle.
+     * @return X double for current absolute turret angle relative to robot.
      */
     public double getState() {
         return this.X;

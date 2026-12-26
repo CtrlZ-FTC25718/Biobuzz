@@ -35,6 +35,10 @@ public class Shooter extends Turret{
     private double steadySince;
     private boolean isSpinning = false;
     private boolean isWaiting = false;
+    private double nominalShootVel = 1400;
+    private boolean isAuto = false;
+    private double autoTimeout = 2.0;
+    private double[] velocityBuffer = new double[5];
 
     private ArrayList<ShooterRun> reference;
 
@@ -48,7 +52,7 @@ public class Shooter extends Turret{
     public static final double KP = 86, KF = 17;
 
     // Constructor
-    public Shooter(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry, double startAngle) throws IOException {
+    public Shooter(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry, double startAngle, double nominalShootVel, boolean isAuto) throws IOException {
         super(hardwareMap, telemetry, odometry, startAngle);
         // Define shooterMotor
         shooterMotor = hardwareMap.get(DcMotorEx.class,"shooterMotor");
@@ -79,6 +83,29 @@ public class Shooter extends Turret{
             throw new IOException("Could not load shaped reference. Run Shooter 3: Shaped first.");
         }
 
+        this.nominalShootVel = nominalShootVel;
+        this.isAuto = isAuto;
+
+        this.velocityBuffer = new double[]{0, 0, 0, 0, 0};
+
+    }
+
+    private void updateVelocity() {
+        for (int i = 0; i < velocityBuffer.length - 1; i++) {
+            velocityBuffer[i] = velocityBuffer[i + 1];
+        }
+        velocityBuffer[velocityBuffer.length - 1] = shooterMotor.getVelocity();
+    }
+
+    @Override
+    public void  
+
+    public void setAutoTimeout(double timeout) {
+        this.autoTimeout = timeout;
+    }
+
+    private boolean isAuto() {
+        return this.isAuto;
     }
 
     public void setShooterState(){
@@ -174,7 +201,7 @@ public class Shooter extends Turret{
     }
 
     private void spinUp(double bias) {
-        this.setShooterVelocity(1400 + bias);
+        this.setShooterVelocity(nominalShootVel + bias);
         this.steadyVelocity = 0;
         this.steadySince = 0;
         timer.reset();
@@ -186,7 +213,11 @@ public class Shooter extends Turret{
             steadyVelocity = this.getShooterVelocity();
             steadySince = this.timer.seconds();
         }
-        if (this.isSpinning && this.timer.seconds() - steadySince > 0.3 && Math.abs(this.getShooterVelocity() - 1400) < ShapingConfig.READY_TOLERANCE) {
+        if (this.isSpinning && this.timer.seconds() - steadySince > 0.3 && Math.abs(this.getShooterVelocity() - nominalShootVel) < ShapingConfig.READY_TOLERANCE) {
+            this.isSpinning = false;
+            return true;
+        }
+        if (this.isAuto() && this.isSpinning && this.timer.seconds() - this.fireStart > this.autoTimeout) {
             this.isSpinning = false;
             return true;
         }
