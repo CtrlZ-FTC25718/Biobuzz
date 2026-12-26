@@ -98,7 +98,6 @@ public class Shooter extends Turret{
     }
 
     public double getShooterVelocity() {
-        this.updateVelocity();
         double sum = 0;
         for (int i = 0; i < velocityBuffer.length; i++) {
             sum += velocityBuffer[i];
@@ -154,7 +153,8 @@ public class Shooter extends Turret{
 
     // Update Shooter State
     public void updateShooter() {
-
+        // Sample once per loop so the average covers 5 loops
+        this.updateVelocity();
 
         // Set feeder Power and Direction
         feederMotor.setPower(feederPower * feederDirection);
