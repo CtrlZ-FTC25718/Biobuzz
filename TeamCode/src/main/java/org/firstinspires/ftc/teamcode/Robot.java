@@ -1,5 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
+import java.io.IOException;
+
 public class Robot {
 
     private final HardwareMap hardwareMap;
@@ -31,7 +40,7 @@ public class Robot {
     private final double startAngle;
     private final double timeout = 2.0;
 
-    public Robot(HardwareMap hardwareMap, Follower follower, String color, double turretStartAngle, int ballCount, boolean isAuto) {
+    public Robot(HardwareMap hardwareMap, Telemetry telemetry, Follower follower, String color, double turretStartAngle, int ballCount, boolean isAuto) {
         this.hardwareMap = hardwareMap;
         this.follower = follower;
         this.color = color;
@@ -42,7 +51,7 @@ public class Robot {
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage());
         }
-        this.situation = new GameStatus();
+        this.situation = new GameStatus(hardwareMap, color);
         this.ballState = ballCount;
         this.startAngle = turretStartAngle;
         this.update();
@@ -70,10 +79,10 @@ public class Robot {
     }
 
     private void computeBias() {
-        Pose pose = follower.getPose();
+        Pose pose = follower.pose();
         double[] target = shooter.getTarget();
-        double dx = target[0] - pose.getX();
-        double dy = target[1] - pose.getY();
+        double dx = target[0] - pose.x();
+        double dy = target[1] - pose.y();
         double distance = Math.sqrt(dx * dx + dy * dy);
         double rel_angle = Math.abs(this.startAngle - shooter.getState());
         double voltage = sparky.getVoltage();
@@ -110,8 +119,8 @@ public class Robot {
             feedBlock = false;
         }
         
-        shooter.update();
-        intake.update();
+        shooter.updateShooter();
+        intake.updateIntake();
         follower.update();
         computeBias();
     }

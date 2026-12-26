@@ -115,6 +115,11 @@ public class Turret {
         }
     }
 
+    /** Getter method for target position */
+    public double[] getTarget() {
+        return this.target;
+    }
+
     /** Setter method for target hold position
      * @param target double Target angle (IN RADIANS)
      * */

@@ -35,11 +35,11 @@ public class ShooterPowerTesting extends OpMode {
 
         intake = new Intake(hardwareMap);
         try {
-            shooter = new Shooter(hardwareMap, telemetry, follower, 0.0);
+            shooter = new Shooter(hardwareMap, telemetry, follower, 0.0, 1400, false);
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage());
         }
-        double[] target = new double[]{-47, 49};
+        double[] target = new double[]{-32 , 44};
         shooter.setTarget(target);
         shooter.setMode("Track");
         shooter.setHold(0);

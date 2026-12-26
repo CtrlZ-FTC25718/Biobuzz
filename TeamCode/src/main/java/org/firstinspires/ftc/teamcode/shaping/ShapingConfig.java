@@ -30,7 +30,7 @@ public class ShapingConfig {
     /** Baseline runs to average. More runs cancel more encoder noise. */
     public static int BASELINE_RUNS = 3;
     /** The wheel counts as ready when it is steady and this close to the target. */
-    public static double READY_TOLERANCE = 20;
+    public static double READY_TOLERANCE = 25;
 
     // Step 3: shaping
     /** Share of each new attempt in what the shaper learns from. Higher adapts faster but follows noise. */
