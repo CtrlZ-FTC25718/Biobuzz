@@ -16,9 +16,9 @@ public class SimpleOpMode extends OpMode {
     private Turret turret;
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();
-    private static final Pose startPose = poseFactory.of(0, 0, 90);
+    private static final Pose startPose = poseFactory.of(0, 0, -90);
 
-    private static final double[] TARGET = {-50, 80};
+    private static final double[] TARGET = {5, 35};
 
     @Override
     public void init() {

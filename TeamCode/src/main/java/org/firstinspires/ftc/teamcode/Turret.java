@@ -34,7 +34,7 @@ public class Turret {
     private static final double turretToEncoder = 1.0 / 3.0; // Turret-to-Encoder Gear Ratio
     private static final double COUNTS_PER_REV = 8192.0; // Encoder Counts per Revolution
 
-    private static final double CLIP_ANGLE = 1.5 * Math.PI; // Clip Line in Radians. Turret range is [CLIP_ANGLE - 2 PI, CLIP_ANGLE)
+    private static final double CLIP_ANGLE = .5 * Math.PI; // Clip Line in Radians. Turret range is [CLIP_ANGLE - 2 PI, CLIP_ANGLE)
 
     // Class Attributes
     private double e_prev = 0.0;

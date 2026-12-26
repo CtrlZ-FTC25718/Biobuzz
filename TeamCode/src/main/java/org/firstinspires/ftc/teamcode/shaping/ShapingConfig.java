@@ -17,7 +17,7 @@ public class ShapingConfig {
 
     // Steps 2 and 3: firing runs. Step 3 reuses the target, gains and feeder power
     // saved with the baseline, so changing them means recording a new baseline.
-    public static double TARGET_VELOCITY = 1500;
+    public static double TARGET_VELOCITY = 1400;
     public static double P = Shooter.KP;
     public static double F = Shooter.KF;
     public static double FEEDER_POWER = 1.0;
