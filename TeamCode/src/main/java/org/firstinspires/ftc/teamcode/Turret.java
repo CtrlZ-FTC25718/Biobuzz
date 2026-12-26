@@ -27,8 +27,8 @@ public class Turret {
     private static final double KP = 0.38;
     private static final double KD = 0.01805;
     private static final double KI = 0;
-    private static final double KF = 0;
-    private static final double feedForwardThreshold = 0.0;
+    private static final double KF = 0.04;
+    private static final double feedForwardThreshold = 0.01;
 
     // Identified Calibration Coefficients
     private static final double turretToEncoder = 1.0 / 3.0; // Turret-to-Encoder Gear Ratio

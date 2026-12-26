@@ -49,7 +49,7 @@ public class Shooter extends Turret{
     public double highVelocity = 1400;
     public double lowVelocity = 1000;
 
-    public static final double KP = 86, KF = 17;
+    public static final double KP = 86, KF = 18;
 
     // Constructor
     public Shooter(HardwareMap hardwareMap, Telemetry telemetry, Follower odometry, double startAngle, double nominalShootVel, boolean isAuto) throws IOException {
@@ -209,7 +209,7 @@ public class Shooter extends Turret{
     }
 
     private boolean checkFireReadiness() {
-        if (Math.abs(this.getShooterVelocity() - steadyVelocity) > 20) {
+        if (Math.abs(this.getShooterVelocity() - steadyVelocity) > 80) {
             steadyVelocity = this.getShooterVelocity();
             steadySince = this.timer.seconds();
         }

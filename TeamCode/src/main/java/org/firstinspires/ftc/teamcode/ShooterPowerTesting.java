@@ -1,6 +1,8 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
@@ -16,6 +18,7 @@ public class ShooterPowerTesting extends OpMode {
     private Follower follower;
     private static final PoseFactory poseFactory = PoseFactory.degrees();
     private static final Pose startPose = poseFactory.of(0, 0, -90);
+    private static final FtcDashboard dash = FtcDashboard.getInstance();
 
     private Intake intake;
     private Shooter shooter;
@@ -36,7 +39,7 @@ public class ShooterPowerTesting extends OpMode {
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage());
         }
-        double[] target = new double[]{-44, 48};
+        double[] target = new double[]{-47, 49};
         shooter.setTarget(target);
         shooter.setMode("Track");
         shooter.setHold(0);
@@ -147,17 +150,16 @@ public class ShooterPowerTesting extends OpMode {
 
         telemetry.addData("Battery Voltage", shooter.getVoltage());
         telemetry.addData("Shooter Bias", targetVelocity);
-        telemetry.addData("Relative shooter Angle",shooter.getState());
-
+        telemetry.addData("Relative shooter Angle", shooter.getState());
+        telemetry.addData("Shooter Angular Velocity", shooter.getShooterVelocity());
         intake.testSensors(telemetry);
         telemetry.addData("Ball Count", intake.getBallCount());
         telemetry.addData("Intake Full", intake.isIntakeFull());
-
-        telemetry.addData("Turret Tics (Raw)", shooter.getEncoderPosTicsRaw());
-        telemetry.addData("Turret Tics (After Gear Ratio)", shooter.getEncoderPosTics());
-        telemetry.addData("Turret Angle (Rad)", "%.2f", shooter.getUnbiasedPosRad());
         //telemetry.addData("KF", "%.4f",shooter.KP);
         telemetry.update();
+        TelemetryPacket packet = new TelemetryPacket(false);
+        packet.put("Shooter Velocity State", shooter.getShooterVelocity());
+        dash.sendTelemetryPacket(packet);
     }
 
     @Override
