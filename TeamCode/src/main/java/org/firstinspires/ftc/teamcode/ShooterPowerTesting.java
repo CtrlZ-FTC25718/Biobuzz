@@ -9,17 +9,21 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+import java.io.IOException;
+
 @TeleOp(name = "Shooter Power")
 public class ShooterPowerTesting extends OpMode {
     private Follower follower;
     private static final PoseFactory poseFactory = PoseFactory.degrees();
-    private static final Pose startPose = poseFactory.of(0, 0, 90);
+    private static final Pose startPose = poseFactory.of(0, 0, -90);
 
     private Intake intake;
     private Shooter shooter;
 
     private double currentTurretAngle = 0;
-    private double targetVelocity = 1750;
+    private double targetVelocity = 0;
+
+    private boolean feedBlock = false;
 
     public void init() {
 
@@ -27,10 +31,14 @@ public class ShooterPowerTesting extends OpMode {
         follower.setPose(startPose);
 
         intake = new Intake(hardwareMap);
-        shooter = new Shooter(hardwareMap, telemetry, follower, 0.0);
-        double[] target = new double[]{-30.0,-24.0};
+        try {
+            shooter = new Shooter(hardwareMap, telemetry, follower, 0.0);
+        } catch (IOException e) {
+            throw new RuntimeException(e.getMessage());
+        }
+        double[] target = new double[]{-44, 48};
         shooter.setTarget(target);
-        shooter.setMode("Hold");
+        shooter.setMode("Track");
         shooter.setHold(0);
 
         //Turret.KP = 0.875; // KU - .475; TU - .38
@@ -90,7 +98,7 @@ public class ShooterPowerTesting extends OpMode {
             this.shooter.setFeederPower((0.0)); // Low power to feed ball in the slot
         }
         else if (gamepad1.x) {
-            this.shooter.turnShooterOn("High");
+            this.shooter.startFire(this.intake.getBallCount(), targetVelocity, 4);
         }
         else if (gamepad1.y) {
             this.shooter.turnShooterOff();
@@ -107,12 +115,10 @@ public class ShooterPowerTesting extends OpMode {
         else if (gamepad1.dpad_left) {shooter.setHold(--currentTurretAngle);}
         else if (gamepad1.dpad_right) {shooter.setHold(++currentTurretAngle);}
         else if(gamepad1.leftBumperWasPressed()){
-            targetVelocity -=250;
-            shooter.setShooterVelocity(targetVelocity);
+            targetVelocity -=10;
         }
         else if(gamepad1.rightBumperWasPressed()){
-            targetVelocity +=250;
-            shooter.setShooterVelocity(targetVelocity);
+            targetVelocity +=10;
         }
 
 //        else{
@@ -128,14 +134,19 @@ public class ShooterPowerTesting extends OpMode {
         } else if (gamepad1.leftBumperWasPressed()) {
             shooter.KP -= .001;
         }*/
-
-
         shooter.updateShooter();
         intake.updateIntake();
+        if (intake.getIntakeBackState() && intake.isBall1InSlot() && !feedBlock){
+            shooter.setFeederPower(0);
+            feedBlock = true;
+
+        } else if (shooter.hasRecentlyFired()) {
+            feedBlock = false;
+        }
 //        this.shooter.moveTurretToAngle(turretAngle);
 
         telemetry.addData("Battery Voltage", shooter.getVoltage());
-        telemetry.addData("Shooter Power", shooter.getShooterVelocity());
+        telemetry.addData("Shooter Bias", targetVelocity);
         telemetry.addData("Relative shooter Angle",shooter.getState());
 
         intake.testSensors(telemetry);

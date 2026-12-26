@@ -5,7 +5,7 @@ import android.os.Environment;
 import java.io.File;
 
 /** Where results are kept on the Control Hub. All but the model are separate for each ball count. */
-class ShapingFiles {
+public class ShapingFiles {
     static final int MAX_BALLS = 4;
     private static final File FOLDER =
             new File(Environment.getExternalStorageDirectory(), "FIRST/data");
@@ -26,7 +26,7 @@ class ShapingFiles {
     }
 
     /** The reference planned for the next attempt. */
-    static File reference(int balls) {
+    public static File reference(int balls) {
         return file("ShooterReference", balls);
     }
 

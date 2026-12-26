@@ -27,7 +27,7 @@ public class Turret {
     private static final double KP = 0.38;
     private static final double KD = 0.01805;
     private static final double KI = 0;
-    private static final double KF = 0.068;
+    private static final double KF = 0;
     private static final double feedForwardThreshold = 0.0;
 
     // Identified Calibration Coefficients
@@ -56,7 +56,7 @@ public class Turret {
     private final Follower odometry;
     private String mode;
     private final Telemetry sys_out;
-    private final ElapsedTime timer;
+    final ElapsedTime timer;
     private final DcMotorEx encoder;
 
     /** Creates and zeros concrete Turret object
