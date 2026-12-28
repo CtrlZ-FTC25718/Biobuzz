@@ -56,7 +56,7 @@ public class Turret {
     private final Follower odometry;
     private String mode;
     private final Telemetry sys_out;
-    final ElapsedTime timer;
+    private final ElapsedTime timer;
     private final DcMotorEx encoder;
 
     /** Creates and zeros concrete Turret object
@@ -91,6 +91,9 @@ public class Turret {
      * @param startAngle Angular start position (Radians)
      */
     public void setStartPosition(double startAngle) {
+        // Same range as the reference, or the turret would make a full turn to reach the same direction
+        startAngle = clip(startAngle, CLIP_ANGLE);
+
         this.turretServoLeft.setPower(0); // VERY IMPORTANT: ALL ANGLE MEASUREMENTS MUST COME AFTER THIS
         this.turretServoRight.setPower(0);
 

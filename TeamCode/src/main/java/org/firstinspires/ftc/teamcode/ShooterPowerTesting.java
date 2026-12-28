@@ -11,7 +11,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-import java.io.IOException;
 
 @TeleOp(name = "Shooter Power")
 public class ShooterPowerTesting extends OpMode {
@@ -34,11 +33,7 @@ public class ShooterPowerTesting extends OpMode {
         follower.setPose(startPose);
 
         intake = new Intake(hardwareMap);
-        try {
-            shooter = new Shooter(hardwareMap, telemetry, follower, 0.0, 1400, false);
-        } catch (IOException e) {
-            throw new RuntimeException(e.getMessage());
-        }
+        shooter = new Shooter(hardwareMap, telemetry, follower, 180, ShooterConfig.TARGET_VELOCITY, false);
         double[] target = new double[]{-32 , 44};
         shooter.setTarget(target);
         shooter.setMode("Track");
@@ -101,7 +96,7 @@ public class ShooterPowerTesting extends OpMode {
             this.shooter.setFeederPower((0.0)); // Low power to feed ball in the slot
         }
         else if (gamepad1.x) {
-            this.shooter.startFire(this.intake.getBallCount(), targetVelocity, 4);
+            this.shooter.startFire(targetVelocity, 4);
         }
         else if (gamepad1.y) {
             this.shooter.turnShooterOff();

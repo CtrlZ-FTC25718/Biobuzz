@@ -26,6 +26,8 @@ public class Intake {
     private int ballCount = 0;
     private static final int MAX_BALLS = 4;
     private boolean intakeFull = false;
+    private int ballPattern = 0; // One bit per sensor that sees a ball
+    private final ElapsedTime settleTimer = new ElapsedTime(); // Time since the pattern last changed
 
     //State
 //    private double power;
@@ -99,6 +101,11 @@ public class Intake {
         setIntakeBackState(newState);
     }
 
+    /** For telemetry: what the front motor is really told to do, below 0 when it is reversed. */
+    public double getFrontMotorPower() {
+        return intakeMotorFront.getPower();
+    }
+
     public int getBallCount(){
         return ballCount;
     }
@@ -115,21 +122,36 @@ public class Intake {
     }
 
     public void updateBallCount(){
-        ballCount = 0;
+        int pattern = 0;
 
         if(!breakBeam1.getState()){
-            ballCount++;
+            pattern |= 1;
         }
         if(!breakBeam2.getState()){
-            ballCount++;
+            pattern |= 2;
         }
         if(!breakBeam3.getState()){
-            ballCount++;
+            pattern |= 4;
         }
         if(!breakBeam4.getState()){
-            ballCount++;
+            pattern |= 8;
         }
+        if (pattern != ballPattern) {
+            ballPattern = pattern;
+            settleTimer.reset();
+        }
+        ballCount = Integer.bitCount(pattern);
         intakeFull = (ballCount >= MAX_BALLS);
+    }
+
+    /** True once no sensor has changed for this long, so the balls are in place and the count is right. */
+    public boolean isSettled(double seconds){
+        return settleTimer.seconds() > seconds;
+    }
+
+    /** Whether breakBeam1 to breakBeam4 saw a ball in the last updateBallCount(). Does not read the sensor again. */
+    public boolean hasBall(int slot){
+        return (ballPattern & (1 << (slot - 1))) != 0;
     }
 
     public boolean isBall1InSlot(){ return !breakBeam1.getState();}
@@ -140,7 +162,7 @@ public class Intake {
     public void updateIntake() {
         updateBallCount();
 
-        if (intakeFrontOn && !intakeFull) {
+        if (intakeFrontOn && (!intakeFull || intakeFrontDirection < 0)) { // Full only stops it from taking in more
             intakeMotorFront.setPower(intakeFrontDirection);
 
         } else {

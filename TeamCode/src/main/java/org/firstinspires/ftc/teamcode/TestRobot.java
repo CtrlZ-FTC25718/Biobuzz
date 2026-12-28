@@ -18,6 +18,7 @@ public class TestRobot extends OpMode {
     private Intake intake;
     private Shooter shooter;
     private Turret turret;
+    private FlowerIntake flower;
 
 
     private double turretAngle = 0.0;
@@ -28,11 +29,12 @@ public class TestRobot extends OpMode {
         follower.setPose(startPose);
 
         intake = new Intake(hardwareMap);
+        shooter = new Shooter(hardwareMap, telemetry, follower, 180, 1412.5, false);
         //shooter = new Shooter(hardwareMap, telemetry, follower, 0.0);
         double[] target = new double[]{-30.0,-24.0};
-        turret = new Turret(hardwareMap,telemetry,follower,0.0);
-        turret.setTarget(target);
-        turret.setMode("Track");
+        flower = new FlowerIntake(hardwareMap);
+        shooter.setTarget(target);
+        shooter.setMode("Track");
 
         //Turret.KP = 0.875; // KU - .475; TU - .38
 
@@ -70,7 +72,7 @@ public class TestRobot extends OpMode {
         follower.update();
 
         // Update turret tracking
-        turret.track();
+        shooter.track();
 
         // Telemetry
 //        telemetry.addData("Target X", TARGET[0]);
@@ -107,10 +109,13 @@ public class TestRobot extends OpMode {
             this.shooter.setFeederPower(-0.8);
         }
         if (gamepad1.dpad_left) {
-            turret.setHold(90);
+//            turret.setHold(90);
+            flower.flowerUp();
+
         }
         else if (gamepad1.dpad_right) {
-            turret.setHold(270);
+//            turret.setHold(270);
+            flower.flowerDown();
         }
 
         if (gamepad1.dpad_up) {
@@ -142,9 +147,9 @@ public class TestRobot extends OpMode {
         telemetry.addData("Ball Count", intake.getBallCount());
         telemetry.addData("Intake Full", intake.isIntakeFull());
 
-        telemetry.addData("Turret Tics (Raw)", turret.getEncoderPosTicsRaw());
-        telemetry.addData("Turret Tics (After Gear Ratio)", turret.getEncoderPosTics());
-        telemetry.addData("Turret Angle (Rad)", "%.2f", turret.getUnbiasedPosRad());
+        telemetry.addData("Turret Tics (Raw)", shooter.getEncoderPosTicsRaw());
+        telemetry.addData("Turret Tics (After Gear Ratio)", shooter.getEncoderPosTics());
+        telemetry.addData("Turret Angle (Rad)", "%.2f", shooter.getUnbiasedPosRad());
         //telemetry.addData("KF", "%.4f",Turret.KP);
         telemetry.addData("ShooterVelocity: ", shooter.getShooterVelocity());
         telemetry.update();
