@@ -11,6 +11,16 @@ import com.acmerobotics.dashboard.config.Config;
 public class ShooterConfig {
     /** Read when the OpMode is initialized. */
     public static double TARGET_VELOCITY = 1450;
+    /**
+     * Wheel velocities by distance, for OpModes that call Robot.setVelocityByDistance(true): one tile closer to the
+     * north hive than the start, in front of the south flower, and in the south flower. TARGET_VELOCITY is for the
+     * start and farther away. Calculated from TARGET_VELOCITY, so tune each on the robot. Too far: lower it.
+     */
+    public static double NEAR_VELOCITY = 1290; //1340 w/ bat buffer, not tested
+    public static double SOUTH_VELOCITY = 1400;
+    public static double FLOWER_VELOCITY = 1415; //1450 w/bat buffer, not tested
+    /** Balls are only shot while collecting if the robot is slower than this, in in/s, as its speed carries over to them. */
+    public static double MAX_COLLECT_SHOT_SPEED = 3;
     /** Added to the target while the driver holds the boost button in TeleOp. */
     public static double BOOST_VELOCITY = 100;
     /**
@@ -39,4 +49,18 @@ public class ShooterConfig {
     public static double LOAD_FEEDER_POWER = 0.4;
     /** Balls count as loaded once the sensors have not changed for this long. */
     public static double LOAD_SETTLE_SECONDS = 0.5;
+
+    /** The velocity for a distance in inches from the odometry center to the middle of the opening of the hive. */
+    static double getVelocity(double distance) {
+        double[] distances = {27.6, 38.7, 47.3, 51.5};
+        double[] velocities = {NEAR_VELOCITY, SOUTH_VELOCITY, FLOWER_VELOCITY, TARGET_VELOCITY};
+        if (distance <= distances[0]) return velocities[0];
+        for (int i = 1; i < distances.length; i++) {
+            if (distance < distances[i]) {
+                double part = (distance - distances[i - 1]) / (distances[i] - distances[i - 1]);
+                return velocities[i - 1] + part * (velocities[i] - velocities[i - 1]);
+            }
+        }
+        return velocities[velocities.length - 1];
+    }
 }

@@ -49,6 +49,7 @@ public class Turret {
 
     private final CRServo turretServoLeft;
     private final CRServo turretServoRight;
+    private double command = 0; // Last power sent to the servos
 
     private double[] target; //only xy
     private double holdReference;
@@ -164,8 +165,14 @@ public class Turret {
 
         u = Range.clip(u, -1.0, 1.0);
 
+        this.command = u;
         turretServoLeft.setPower(u);
         turretServoRight.setPower(u);
+    }
+
+    /** Getter method for the last power sent to both servos */
+    public double getCommand() {
+        return this.command;
     }
 
     /** Helper Method for Clipping Angle to Range [upper - 2 PI, upper)

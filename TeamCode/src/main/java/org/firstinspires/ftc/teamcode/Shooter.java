@@ -36,10 +36,12 @@ public class Shooter extends Turret{
     private double steadySince;
     private boolean isSpinning = false;
     private boolean isWaiting = false;
+    private boolean quickStart = false; // See startQuickFire()
     private boolean ballsSettled = true;
     private double nextPulse = 0; // When the next feeder pulse may start, on the shot timer
     private volatile boolean pulsing = false; // While true, only endPulse() may change the feeder motor
     private boolean preFiring = false;
+    private boolean feedAllowed = true; // While false, no new feeder pulse starts
     private double boost = 0; // Added to every velocity, also during a shot
     private double preFireVelocity = 0;
     private double nominalShootVel = 1400;
@@ -51,6 +53,7 @@ public class Shooter extends Turret{
 
     private final BatteryBuffer batt;
     private double gainScale = 1; // Battery correction in the current motor gains
+    private double targetVelocity = 0; // Last one sent to the motor
 
     public double highVelocity = 1400;
     public double lowVelocity = 1000;
@@ -158,6 +161,7 @@ public class Shooter extends Turret{
     }
 
     public void setShooterVelocity(double targetVelocity){
+        this.targetVelocity = targetVelocity;
         shooterMotor.setVelocity(targetVelocity);
     }
 
@@ -168,7 +172,27 @@ public class Shooter extends Turret{
 
     public void turnShooterOff(){
         this.preFiring = false;
-        shooterMotor.setVelocity(0);
+        this.setShooterVelocity(0);
+    }
+
+    public double getTargetVelocity(){
+        return this.targetVelocity;
+    }
+
+    public double getGainScale(){
+        return this.gainScale;
+    }
+
+    /** Power that the velocity control gives the wheel, calculated from its gains, as the hub does not tell it. */
+    public double getWheelPower(){
+        if (this.targetVelocity <= 0) return 0;
+        double error = this.targetVelocity - this.getLastVelocity();
+        return Range.clip(this.gainScale * (KF * this.targetVelocity + KP * error) / 32767, -1, 1);
+    }
+
+    /** The latest reading, not averaged. */
+    public double getLastVelocity(){
+        return this.velocityBuffer[this.velocityBuffer.length - 1];
     }
 
     public double getVoltage(){
@@ -182,7 +206,7 @@ public class Shooter extends Turret{
 
         if(this.checkFireReadiness()) {
             this.nextPulse = 0;
-            this.fireStart = this.shotTimer.seconds() + ShooterConfig.PRE_FEED_SECONDS;
+            this.fireStart = this.shotTimer.seconds() + (this.quickStart ? 0 : ShooterConfig.PRE_FEED_SECONDS);
         }
         // The end of a shot sets its own low power instead
         if(this.isFeeding() && !this.hasRecentlyFired()) this.feed();
@@ -218,11 +242,32 @@ public class Shooter extends Turret{
         return this.preFiring;
     }
 
+    /** Changes the velocity during a shot. */
+    public void setFireBias(double bias) {
+        this.fireBias = bias;
+    }
+
+    /** While false, a running shot feeds no more balls. */
+    public void setFeedAllowed(boolean allowed) {
+        this.feedAllowed = allowed;
+    }
+
     public void startFire(double bias, double duration) {
+        this.feedAllowed = true;
+        this.quickStart = false;
         this.preFiring = false;
         this.fireBias = bias;
         this.fireDuration = duration;
         this.spinUp(bias);
+    }
+
+    /**
+     * Like startFire(), but feeds as soon as the wheel is within READY_TOLERANCE, without waiting for it to be steady or
+     * for PRE_FEED_SECONDS. Only for a wheel that already runs, see preFire().
+     */
+    public void startQuickFire(double bias, double duration) {
+        this.startFire(bias, duration);
+        this.quickStart = true;
     }
 
     /** Ends any shot or pre-fire and stops the feeder. Also stops the wheel. */
@@ -245,10 +290,11 @@ public class Shooter extends Turret{
      */
     private void feed() {
         if(!ShooterConfig.PULSE_FEEDER) {
-            this.setFeederPower(ShooterConfig.FEEDER_POWER);
+            this.setFeederPower(this.feedAllowed ? ShooterConfig.FEEDER_POWER : 0);
             return;
         }
         this.setFeederPower(ShooterConfig.PULSE_GAP_POWER); // Applies once the pulse has ended
+        if(!this.feedAllowed) return;
         if(this.pulsing || this.shotTimer.seconds() - this.fireStart < this.nextPulse) return;
 
         double length = this.nextPulse == 0 ? ShooterConfig.FIRST_PULSE_SECONDS : ShooterConfig.PULSE_SECONDS;
@@ -309,7 +355,7 @@ public class Shooter extends Turret{
         }
         if (!this.isSpinning) return false;
 
-        boolean ready = this.ballsSettled && now - steadySince > STEADY_SECONDS
+        boolean ready = this.ballsSettled && (this.quickStart || now - steadySince > STEADY_SECONDS)
                 && Math.abs(velocity - (nominalShootVel + fireBias + boost)) < ShooterConfig.READY_TOLERANCE;
         // Start early enough that the feeder still starts at the timeout
         boolean timedOut = this.isAuto() && now > this.autoTimeout - ShooterConfig.PRE_FEED_SECONDS;

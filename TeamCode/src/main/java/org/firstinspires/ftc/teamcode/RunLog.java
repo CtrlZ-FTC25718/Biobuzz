@@ -13,7 +13,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Records a run in FIRST/data/RunLog-(date).csv on the Control Hub. A failed write never stops the robot. */
+/** Records a run in FIRST/data/(kind)-(date).csv on the Control Hub. A failed write never stops the robot. */
 public class RunLog {
     private static final double FLUSH_SECONDS = 0.5; // What is lost at most if the app is killed
 
@@ -21,9 +21,9 @@ public class RunLog {
     private final ElapsedTime flushTimer = new ElapsedTime();
     private BufferedWriter writer;
 
-    public RunLog(String header) {
+    public RunLog(String kind, String header) {
         File folder = new File(Environment.getExternalStorageDirectory(), "FIRST/data");
-        String name = "RunLog-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".csv";
+        String name = kind + "-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".csv";
         try {
             folder.mkdirs();
             writer = new BufferedWriter(new FileWriter(new File(folder, name)));
@@ -31,6 +31,11 @@ public class RunLog {
         } catch (IOException e) {
             fail(e);
         }
+    }
+
+    /** Seconds since this log started, as in its first column. */
+    public double getSeconds() {
+        return time.seconds();
     }
 
     public void write(String row) {

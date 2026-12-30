@@ -5,7 +5,9 @@ import android.os.Environment;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
 
@@ -38,41 +40,60 @@ public class Robot {
     private boolean slotLoaded = false; // Whether the first slot had a ball in the last loop
     private boolean preShootLoaded = false; // Keep the wheel ready for the balls that are loaded
     private boolean preShootByBall = false; // Whether a ball started the wheel, not preShoot()
+    private boolean seesHiveState = false; // Whether the camera could tell the state in the last loop
     private boolean ran = false; // Whether update() was called, so the run was started
     private boolean ended = false;
     private int ballState = 0;
     private boolean preloaded = true; // Use the given ball count until the sensors see a ball or a shot ends
-    private double bias = 0;
+    private double bias = 0; // Added to the nominal wheel velocity
+    private boolean velocityByDistance = false;
+    private final double nominalVelocity = ShooterConfig.TARGET_VELOCITY; // Shooter also only reads it once
     private boolean shooting = false;
+    private boolean collecting = false; // Whether this shot also takes in balls, see shootWhileCollecting()
     private boolean feederReversed = false; // Whether the feeder also runs backward while the back intake does
+    private boolean loadedBefore = false; // Whether the balls had time to get into place before this shot, see shootLoaded()
     private boolean ballsSeen = false; // Whether the sensors saw a ball while feeding this shot
     private final ElapsedTime shotTimer = new ElapsedTime(); // Time since shoot()
     private final ElapsedTime emptyTimer = new ElapsedTime(); // Time since a ball was last seen while feeding
 
     // Logging
     private static final double logSeconds = 0.05;
-    private final RunLog runLog = new RunLog("event,gameState,x,y,heading,turret,balls,intake,shooting,feeding,wheel,volts," + GameStatus.LOG_HEADER);
+    private final RunLog runLog = new RunLog("RunLog", "event,gameState,x,y,heading,turret,balls,intake,shooting,feeding,wheel,volts," + GameStatus.LOG_HEADER);
     private final ElapsedTime logTimer = new ElapsedTime();
     private String lastLogTags = "";
     private GameState lastLogState;
     private int snapshotCount = 0;
+    private final BatteryLog batteryLog; // Null when it is turned off
+    private String task; // The last event from the OpMode
+
+    // Battery model
+    private static final String[] driveNames = {"leftFront", "rightFront", "leftRear", "rightRear"}; // As in BatteryModel.getLoads()
+    private final DcMotorEx[] driveMotors = new DcMotorEx[driveNames.length];
+    private final DcMotorEx feederMotor, intakeFrontMotor, intakeBackMotor;
+    private final VoltageSensor voltageSensor;
+    private final BatteryModel batteryModel;
+    private final ElapsedTime modelTimer = new ElapsedTime(); // Time since the model last saw the voltage
+    private double expectedVoltage = Double.NaN; // By the model, before it saw the reading
 
     // Geometric Variables
     private static final double[] redSouthPos = new double[]{60, 56};
     private static final double[] redNorthPos = new double[]{60, 88};
     private static final double[] blueSouthPos = new double[]{84, 56};
     private static final double[] blueNorthPos = new double[]{84, 88};
+    private static final double southOpeningY = 61.8, northOpeningY = 82.2; // Middle of the opening of a raised cell
 
     // Game Constants
     private final String color;
     private final boolean isAuto;
     private static final double maxSettleTime = 1.5; // A flickering sensor must not hold up a shot for longer
+    private static final double collectShotSeconds = 30; // Longer than it is ever used, as stop() ends it
+    private static final double goneTime = 0.2; // The last ball leaves the wheel within 0.1 s of the sensors
     private static final double emptyTime = 0.5; // Longer than the time from one feeder pulse to the next
     private static final double shootRange = 25; // Degrees the turret may be from the back of the robot for purple lights
     private static final double tile = 24, fieldCenter = 72; // Inches
     // Size of the robot, in inches from its odometry center
     static final double FRONT = 10, BACK = 8, SIDE = 8;
-    static final double FLOWER_REACH = 6; // How far the flower intake sticks out past the front when down. NOT MEASURED YET
+    static final double FLOWER_REACH = 9; // How far the flower intake sticks out past the front when down, about
     private static final double flowerUpTime = 0.5; // Seconds until it is really up
 
     // Sides of the hive that no part of the robot may touch: x, first y, last y
@@ -107,7 +128,18 @@ public class Robot {
         if (isAuto) {
             shooter.setAutoTimeout(timeout);
         }
-        logEvent("init; " + color + "; " + situation.getSetup());
+        this.task = isAuto ? "INIT" : "TELEOP";
+        this.batteryLog = BatteryLog.ENABLED ? new BatteryLog(hardwareMap) : null;
+        if (batteryLog != null) batteryLog.sample(shooter); // The battery at rest
+
+        for (int i = 0; i < driveNames.length; i++) driveMotors[i] = hardwareMap.get(DcMotorEx.class, driveNames[i]);
+        feederMotor = hardwareMap.get(DcMotorEx.class, "feederMotor");
+        intakeFrontMotor = hardwareMap.get(DcMotorEx.class, "intakeMotorFront");
+        intakeBackMotor = hardwareMap.get(DcMotorEx.class, "intakeMotorBack");
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "PenguinHub2");
+        batteryModel = new BatteryModel(voltageSensor.getVoltage());
+        writeBatteryLog();
+        recordEvent("init; " + color + "; " + situation.getSetup());
     }
 
     // "Front End"
@@ -116,18 +148,41 @@ public class Robot {
         intake.setIntakeOn(false); // update() runs the back one when needed
         shotTimer.reset();
         shooting = true;
+        collecting = false;
+        loadedBefore = false;
         ballsSeen = false;
         preShootLoaded = false;
         preShootByBall = false;
+        computeBias();
         shooter.startFire(bias, ShooterConfig.FEED_SECONDS);
-        logEvent("shoot");
+        recordEvent(String.format(Locale.US, "shoot at %.0f", nominalVelocity + bias));
 
+    }
+
+    /** Like shoot(), but does not wait for the balls to settle if one is in the first slot. For after a drive with the intake on. */
+    public void shootLoaded() {
+        shoot("Loaded");
+        loadedBefore = true;
+    }
+
+    /** Whether the balls of this shot are gone. It goes on for a moment, in case the sensors missed one. */
+    public boolean isShotEmpty() {
+        return shooting && !collecting && ballsSeen && emptyTimer.seconds() > goneTime;
+    }
+
+    /** Takes balls in and shoots each one right away, until stop(). Call preShoot() well before, so that the first is not late. */
+    public void shootWhileCollecting() {
+        shoot("Collect");
+        collecting = true;
+        intake.setIntakeFrontDirection(1);
+        intake.setIntakeBackDirection(1);
+        shooter.startQuickFire(bias, collectShotSeconds);
     }
 
     /** Spins the wheel up until shoot() or stopPreShoot(), with or without balls. A ball in the first slot also does this. */
     public void preShoot() {
 
-        shooter.preFire(ShooterConfig.TARGET_VELOCITY);
+        shooter.preFire(ShooterConfig.TARGET_VELOCITY + bias);
         preShootByBall = false;
 
     }
@@ -148,9 +203,19 @@ public class Robot {
         shooter.setBoost(boost ? ShooterConfig.BOOST_VELOCITY : 0);
     }
 
+    /** Takes balls in. Also ends any rejecting or reversing. */
     public void intake() {
         if (shooting) return; // New balls would be fired along with the current ones
+        intake.setIntakeFrontDirection(1);
+        intake.setIntakeBackDirection(1);
         this.intake.setIntakeOn(true); // update() runs the feeder
+    }
+
+    /** Keeps the balls it has and pushes others out: the back intake stops and the front one runs backward. */
+    public void rejectBalls() {
+        if (shooting) return; // The shot needs the back one
+        intake.setIntakeBackState(false);
+        rejectFrontIntake();
     }
 
     /** Runs both intakes backward. Set the directions back to 1 afterwards. Not during a shot, which needs the back one. */
@@ -178,6 +243,7 @@ public class Robot {
     /** Turns off the intake and the flywheel. Does not affect driving or the turret. */
     public void stop() {
         shooting = false;
+        collecting = false;
         intake.setIntakeOn(false);
         preShootLoaded = false;
         preShootByBall = false;
@@ -206,6 +272,16 @@ public class Robot {
     /** The last state seen by the camera or set, or null if there is none yet. */
     public GameState getGameState() {
         return gameState;
+    }
+
+    /** Whether the camera can tell right now which side is up. If not, getGameState() is from earlier. */
+    public boolean seesHiveState() {
+        return seesHiveState;
+    }
+
+    /** Whether the hive seems to have tipped away from the robot, also while driving. See GameStatus.seesTip(). */
+    public boolean seesTip() {
+        return situation.seesTip();
     }
 
     public boolean isCameraConnected() {
@@ -254,8 +330,13 @@ public class Robot {
         this.tracking = tracking;
     }
 
-    /** Adds a row to the run log, and saves what the camera sees at that moment. */
+    /** Adds a row to the run log, and saves what the camera sees at that moment. Also names the task in the battery log. */
     public void logEvent(String event) {
+        task = event;
+        recordEvent(event);
+    }
+
+    private void recordEvent(String event) {
         writeLog(event);
         situation.saveSnapshot("run" + (snapshotCount++) + "_" + event.replaceAll("[^A-Za-z0-9]+", "_").substring(0, Math.min(12, event.replaceAll("[^A-Za-z0-9]+", "_").length())));
     }
@@ -269,11 +350,39 @@ public class Robot {
                 shooter.getShooterVelocity(), shooter.getVoltage(), situation.getLogRow(pose)));
     }
 
+    /** Compares the model with the voltage under the commands of the last loop. Call before any new command. */
+    private void updateBatteryModel() {
+        double voltage = batteryLog != null ? batteryLog.getVoltage() : voltageSensor.getVoltage();
+        double[] loads = getLoads();
+        expectedVoltage = batteryModel.predict(loads);
+        batteryModel.updateBase(voltage, loads, modelTimer.seconds());
+        modelTimer.reset();
+        BatteryBuffer.setPrediction(batteryModel.predict(loads));
+    }
+
+    /** What the motors do right now, for the battery model. The powers are the last ones sent, which the SDK remembers. */
+    private double[] getLoads() {
+        double[] drive = new double[driveMotors.length];
+        for (int i = 0; i < drive.length; i++) drive[i] = driveMotors[i].getPower();
+        Velocity speed = follower.velocity();
+        double cos = Math.cos(follower.pose().heading()), sin = Math.sin(follower.pose().heading());
+        return BatteryModel.getLoads(drive, speed.vx * cos + speed.vy * sin, speed.vy * cos - speed.vx * sin, speed.omega,
+                shooter.getWheelPower(), shooter.getLastVelocity(),
+                feederMotor.getPower(), intakeFrontMotor.getPower(), intakeBackMotor.getPower(), shooter.getCommand());
+    }
+
+    private void writeBatteryLog() {
+        if (batteryLog == null) return;
+        batteryLog.write(follower.velocity(), follower.pose().heading(), shooter.getState(), flowerIntake.getPosition(),
+                intake.getBallCount(), shooting, shooter.isFeeding(), task,
+                expectedVoltage, batteryModel.getBase());
+    }
+
     /** Logs regularly, and right away when the tags or the game state change. */
     private void updateLog() {
         String tags = situation.getDetected().toString();
         if (gameState != lastLogState) {
-            logEvent("state " + lastLogState + " to " + gameState);
+            recordEvent("state " + lastLogState + " to " + gameState);
         } else if (!tags.equals(lastLogTags) || logTimer.seconds() > logSeconds) {
             writeLog("");
         }
@@ -281,30 +390,39 @@ public class Robot {
         lastLogState = gameState;
     }
 
+    /** A place the robot will check for a tip from without having been there before. */
+    public void expectTagsAt(Pose pose) {
+        situation.expectTagsAt(pose);
+    }
+
     /** Call from the OpMode's stop(). */
     public void close() {
         runLog.close();
+        if (batteryLog != null) batteryLog.close();
         situation.close();
     }
 
+    /** Sets the wheel velocity by the distance to the hive, see ShooterConfig.getVelocity(). Off by default. */
+    public void setVelocityByDistance(boolean on) {
+        velocityByDistance = on;
+        computeBias();
+    }
+
     private void computeBias() {
-        Pose pose = follower.pose();
-        double[] target = shooter.getTarget();
-        double dx = target[0] - pose.x();
-        double dy = target[1] - pose.y();
-        double distance = Math.sqrt(dx * dx + dy * dy);
-        double rel_angle = Math.abs(this.startAngle - shooter.getState());
-        double voltage = shooter.getVoltage();
-
-        // Apply Formula:
-
         bias = 0.0;
+        if (!velocityByDistance || gameState == null) return;
+
+        boolean south = gameState == GameState.RED_SOUTH || gameState == GameState.BLUE_SOUTH;
+        double x = color.equals("Red") ? redSouthPos[0] : blueSouthPos[0];
+        Pose pose = follower.pose();
+        double distance = Math.hypot(x - pose.x(), (south ? southOpeningY : northOpeningY) - pose.y());
+        if (Double.isFinite(distance)) bias = ShooterConfig.getVelocity(distance) - nominalVelocity;
     }
 
     // "Back End"
 
     /**
-     * Runs the back intake during a shot. The front one stays off.
+     * Runs the back intake during a shot. The front one stays off, except in shootWhileCollecting().
      * Spin-up: moves the balls into place while the wheel speeds up, so it rarely costs extra time.
      * Feeding: runs until the balls are gone.
      */
@@ -312,10 +430,20 @@ public class Robot {
         if (!shooting) return;
         if (!shooter.isFiring()) {
             shooting = false;
+            collecting = false;
             intake.setIntakeOn(false);
+        } else if (collecting) {
+            shooter.setFireBias(bias); // The robot moves
+            Velocity speed = follower.velocity();
+            shooter.setFeedAllowed(Math.hypot(speed.vx, speed.vy) < ShooterConfig.MAX_COLLECT_SHOT_SPEED);
+            shooter.setBallsSettled(true); // Nothing to wait for, as more balls keep coming
+            intake.setIntakeFrontState(true);
+            // Until the feeder starts, never push a ball that is already in the slot into the wheel
+            intake.setIntakeBackState(shooter.isFeeding() || !intake.isBall1InSlot());
         } else if (shooter.isSpinningUp()) {
             boolean settled = intake.isSettled(ShooterConfig.LOAD_SETTLE_SECONDS)
-                    || shotTimer.seconds() > maxSettleTime;
+                    || shotTimer.seconds() > maxSettleTime
+                    || loadedBefore && intake.isBall1InSlot();
             shooter.setBallsSettled(settled);
             intake.setIntakeBackState(!settled);
             // The wheel is spinning, so never push a ball that is already in the slot
@@ -372,7 +500,10 @@ public class Robot {
 
     public void update() {
         ran = true;
+        if (batteryLog != null) batteryLog.sample(shooter); // Before any new command
+        updateBatteryModel();
         follower.update();
+        writeBatteryLog();
         updateShot();
         intake.updateIntake();
         updatePreShoot();
@@ -380,6 +511,7 @@ public class Robot {
 
         // Keep the last known state while the camera can't tell
         GameState detected = situation.update(follower.pose(), shooter.getState());
+        seesHiveState = detected != null;
         if (detected != null) {
             gameState = detected;
         }
@@ -417,9 +549,11 @@ public class Robot {
             else shooter.setFeederPower(0);
         }
 
+        BatteryBuffer.setPrediction(batteryModel.predict(getLoads())); // With the new drive powers, before the voltage shows them
         shooter.updateShooter();
         updateLog();
         computeBias();
+        if (velocityByDistance && shooter.isPreFiring()) shooter.preFire(nominalVelocity + bias); // The robot moves
     }
 
     /** Inches from the odometry center to the front, with the flower intake if it is down. */
