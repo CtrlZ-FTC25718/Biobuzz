@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
- * Red alliance driving, on gamepad 1:
+ * Red alliance driving, on gamepad 1. BlueTeleOp is the same for blue, so changes here also change that one.
  * right stick: forward, backward, strafe. Left stick: turn.
  * Driving slows down before it would touch the sides of the hive (Robot.drive()).
  * Right bumper: intake on or off. Dpad down: flower intake up or down.
@@ -23,14 +23,19 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
  * Left trigger, held: faster flywheel (ShooterConfig.BOOST_VELOCITY).
  * The flywheel spins up by itself once a ball is in the first slot and the flower intake is up. Y: flywheel on or off by hand.
  * A: turret tracks the hive, or holds at the back of the robot.
- * Before init, place the robot at the START position below with the turret facing the back of the robot (180 degrees).
+ * PS button, between the sticks: tells the robot that it is at the START position below. Drive there first. Also works
+ * during init.
+ * It starts where the last auto ended, or at START if no auto ended in the last MAX_AUTO_AGE seconds. The telemetry shows
+ * which. Before init, the turret must face the back of the robot (180 degrees).
  */
 @Config
 @TeleOp(name = "Red TeleOp")
 public class RedTeleOp extends OpMode {
-    // Where the robot starts: its center in inches from the south west corner, and where its front points in degrees
+    // The fixed start: the center of the robot in inches from the south west corner, and where its front points in degrees
     // (0 east, 90 north, 180 west, -90 south). Set here or in FTC Dashboard, then press INIT.
-    public static double START_X = 56, START_Y = 10.5, START_HEADING = -90;
+    public static double START_X = 8.625, START_Y = 10.5, START_HEADING = -90;
+
+    public static double MAX_AUTO_AGE = 300; // Seconds. An older position is probably from another match
 
     private static final double STICK_MOVED = 0.1, TRIGGER_HELD = 0.3;
 
@@ -42,22 +47,43 @@ public class RedTeleOp extends OpMode {
     private boolean autoDriving = false; // Driving to a place, or holding it after arriving
     private boolean emptying = false; // Shooting until the balls are gone
     private String message = "";
+    private String startedFrom; // For telemetry
+
+    /** The hive to track. BlueTeleOp changes this and getFirstState(). */
+    protected String getColor() {
+        return "Red";
+    }
+
+    /** The side that is up at the start of a match. Used until the camera can tell. */
+    protected GameState getFirstState() {
+        return GameState.RED_SOUTH;
+    }
 
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(START_X, START_Y, Math.toRadians(START_HEADING)));
-        robot = new Robot(hardwareMap, telemetry, follower, "Red", 180, 0, false);
-        robot.setGameState(GameState.RED_SOUTH); // Up at the start of a match. Changes once the camera can tell.
+        Pose autoEnd = Robot.loadAutoEndPose(MAX_AUTO_AGE);
+        if (autoEnd != null) {
+            follower.setPose(autoEnd);
+            startedFrom = "END OF THE LAST AUTO";
+        } else {
+            resetToStart();
+        }
+        robot = new Robot(hardwareMap, telemetry, follower, getColor(), 180, 0, false);
+        robot.setGameState(getFirstState());
     }
 
     @Override
     public void init_loop() {
+        if (gamepad1.psWasPressed()) resetToStart();
         follower.update();
         robot.checkCamera();
         robot.showBalls();
         telemetry.addLine("TURRET MUST FACE THE BACK OF THE ROBOT");
-        telemetry.addData("Start position", "x %.1f, y %.1f, heading %.0f", START_X, START_Y, START_HEADING);
+        telemetry.addData("Position from", startedFrom);
+        Pose pose = follower.pose();
+        telemetry.addData("Position", "x %.1f, y %.1f, heading %.0f", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
+        telemetry.addData("PS button sets", "x %.1f, y %.1f, heading %.0f", START_X, START_Y, START_HEADING);
         for (int slot = 1; slot <= 4; slot++) {
             telemetry.addData("Light " + slot, robot.intake.hasBall(slot) ? "GREEN, ball" : "RED, no ball");
         }
@@ -95,6 +121,7 @@ public class RedTeleOp extends OpMode {
         telemetry.addData("Feeder", robot.shooter.getFeederStatus());
         telemetry.addData("Flower intake", flowerDown ? "DOWN" : "up");
         telemetry.addData("Tags", robot.getVisibleTags());
+        telemetry.addData("Position from", startedFrom);
         telemetry.addData("Pose", follower.pose());
         if (robot.isSlowedByHive()) telemetry.addLine("SLOWED BY THE HIVE");
         telemetry.addLine(message);
@@ -108,7 +135,17 @@ public class RedTeleOp extends OpMode {
         robot.close();
     }
 
+    /** For when the robot stands at the fixed start, as the position is wrong if it was carried or has slipped. */
+    private void resetToStart() {
+        follower.setPose(new Pose(START_X, START_Y, Math.toRadians(START_HEADING)));
+        startedFrom = "FIXED START";
+    }
+
     private void updateDriving() {
+        if (gamepad1.psWasPressed()) {
+            resetToStart();
+            autoDriving = false; // Its path would start somewhere else now
+        }
         if (gamepad1.xWasPressed()) driveTo(FieldRoute.nearestFlower(follower.pose()));
 
         boolean sticksMoved = Math.abs(gamepad1.right_stick_y) > STICK_MOVED

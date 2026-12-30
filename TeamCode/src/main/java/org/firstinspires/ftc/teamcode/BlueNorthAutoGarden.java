@@ -17,12 +17,14 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
  * Fires the four preloads from the north wall and collects the four pollen of the blue garden, in the north east corner,
- * by driving along the north wall. Then it checks from NORTH_NEAR whether the hive has tipped. If not, it shoots there.
- * If so, it goes south under the hive, shoots in front of the south flower, and collects from that flower and shoots at
- * the same time. Collects from the east flower and shoots at the north again when there is time for that, which is
+ * by sliding along the north wall at an angle and turning in the corner. The camera watches for the first tip on the way. If it saw one, the robot goes straight
+ * from there to the south, east of the hive. If not, it comes back to NORTH_NEAR and checks again, and shoots there, or goes
+ * south under the hive if it has tipped by then. In the south it shoots in front of the flower, then drives into it and
+ * shoots what it collects. Collects from the east flower and shoots at the north again when there is time for that, which is
  * mostly while the hive has not tipped. Always leaves in time to park in the blue loading zone.
  * The flower intake stays down from the first flower on, also under the hive and in the loading zone.
- * The shooting spots, velocities, flower positions and the way under the hive are the same as in BlueNorthAuto.
+ * The velocities, flower positions and most shooting spots are the same as in BlueNorthAuto, but NORTH_NEAR is closer to
+ * the hive here.
  * Before init, place the robot at NORTH, as for BlueNorthAuto: with the intake against the north wall and the turret
  * facing the back of the robot (180 degrees).
  */
@@ -36,10 +38,19 @@ public class BlueNorthAutoGarden extends OpMode {
     private static final double CHECK_SECONDS = 1.3; // It takes 0.8 s to see a tip. Shoots at the north if it can't tell
     private static final double TIP_SECONDS = 2.8; // After the north volley. The hive also needs time to turn over
     // Leaves each place after this even if not full
-    private static final double GARDEN_SECONDS = 3.2;
-    private static final double FIRST_FLOWER_SECONDS = 4.3, SECOND_FLOWER_SECONDS = 2.9; // Three and two pushes
-    // Pushes in, then backs off and pushes again. The first push also covers the way there.
-    private static final double FIRST_PUSH_SECONDS = 1.6, BACK_SECONDS = 0.55, PUSH_SECONDS = 0.8;
+    private static final double GARDEN_SECONDS = 4.2; // About 1.3 to get to the corner, 0.6 to turn, and the rest to take in the pollen
+    private static final double FIRST_FLOWER_SECONDS = 4.3, SECOND_FLOWER_SECONDS = 3.4; // Both enough for the ram and the way back in
+    // At a flower, as in BlueNorthAuto: rams it once, waits, backs far out, then drives most of the way back in and stays.
+    // It shoots only from then on.
+    private static final double DRIVE_IN_SECONDS = 0.65, WAIT_SECONDS = 1.5;
+    private static final double BACK_OUT_SECONDS = 1.2; // At most, usually it is there earlier
+    private static final double BACK_INCHES = 8; // From where the flower stopped the robot
+    private static final double RETURN_INCHES = 5; // Forward again. Less than BACK_INCHES, so that it does not go fully in
+    private static final double BACK_SPEED = 0.6; // Compared to normal driving
+    // In the garden: slides to the corner at an angle, then turns to face east, which traps the pollen in front of the intake
+    private static final double SLIDE_SECONDS = 2.2; // Turns after this at the latest, even if it is not in the corner
+    private static final double STOPPED_SPEED = 3; // Slower than this in in/s, the east wall has stopped it
+    private static final double TURN_SECONDS = 0.6; // Slow enough that the left corner stays on the wall, so that no ball gets past it
     private static final double GARDEN_SPEED = 0.5, FLOWER_SPEED = 0.62; // Compared to normal driving
     private static final double DRIVE_SPEED = 1; // Between places. Above 1 the robot takes long to settle if the loop is slow, and may park late
     // Latest times to leave for somewhere else and still shoot there before parking. Later than that it stays in the
@@ -60,25 +71,25 @@ public class BlueNorthAutoGarden extends OpMode {
     // Field coordinates in inches and degrees
     private static final PoseFactory POSES = PoseFactory.degrees();
     private static final Pose NORTH = POSES.of(88, 133.5, 90); // The same start as BlueNorthAuto
-    // The pollen lie in a row along the north wall, from the corner to about x = 133. The robot drives east along that wall,
-    // with its left side GARDEN_Y + 8 from the south wall, so 1.5 in off the north one, and takes them in one after the
-    // other. A larger GARDEN_Y takes them in farther from the edge of the intake, but gets closer to the wall.
-    private static final double GARDEN_Y = 134.5;
-    private static final Pose GARDEN_FRONT = POSES.of(112, 131.5, 0); // Farther from the wall, in case it overshoots
-    private static final Pose GARDEN_ROW = POSES.of(121, GARDEN_Y, 0); // Next to the wall from here on, just before the row
-    private static final Pose GARDEN = POSES.of(132, GARDEN_Y, 0); // 2 in before the front touches the east wall, as it goes a little too far
-    private static final Pose GARDEN_BACK = POSES.of(126, GARDEN_Y, 0);
+    // The pollen lie in a row along the north wall, from the corner to about x = 133. The robot slides east along that wall
+    // with its left front corner touching it, until its right front corner touches the east wall. The intake then closes off
+    // the corner of the field with the pollen in it.
+    private static final double FIELD_SIZE = 144;
+    private static final double GARDEN_ANGLE = 45; // Degrees, while it slides
+    private static final double WALL_PRESS = 0.6; // Aims this far into the walls to stay in touch with them. More presses harder
+    private static final Pose GARDEN_FRONT = POSES.of(112, 129, GARDEN_ANGLE); // Farther from the wall, in case it overshoots
+    private static final Pose GARDEN_CORNER = getCornerPose(GARDEN_ANGLE); // Both front corners touch the walls
+    private static final Pose GARDEN_ROW = new Pose(119, GARDEN_CORNER.y(), GARDEN_CORNER.heading()); // On the wall from here on
+    private static final Pose GARDEN = getCornerPose(0); // Turned east, with the front and the left side on the walls
 
-    // From here to PARK the same as in BlueNorthAuto
+    // From here to PARK the same as in BlueNorthAuto, except for NORTH_NEAR and UNDER_START
     private static final Pose NORTH_NEAR = POSES.of(88, 109.5, 0);
     private static final Pose SOUTH = POSES.of(96, 25, -90);
     private static final Pose SOUTH_PUSH = POSES.of(96, 14.5, -90);
-    private static final Pose SOUTH_BACK = POSES.of(96, 20.5, -90);
     private static final Pose IN_SOUTH_FLOWER = POSES.of(96, 17, -90); // In the middle of the pushes
     private static final Pose SOUTH_CLEAR = POSES.of(96, 29, -90); // Out of the flower, before any turning
     private static final Pose EAST = POSES.of(118, 96, 0);
     private static final Pose EAST_PUSH = POSES.of(127.5, 96, 0);
-    private static final Pose EAST_BACK = POSES.of(121.5, 96, 0);
     private static final Pose EAST_CLEAR = POSES.of(115, 96, 0);
     private static final Pose UNDER_START = POSES.of(80, 99, -90), UNDER_END = POSES.of(80, 52, -90);
     // With the flower intake down it turns here, farther north, as it would hit the hive at UNDER_START
@@ -89,26 +100,32 @@ public class BlueNorthAutoGarden extends OpMode {
     private static final Pose PARK_TURN = POSES.of(113, 94, 0), PARK_TURNED = POSES.of(118, 60, -90);
 
     private static final Path NORTH_TO_GARDEN = path(
-            line(NORTH, POSES.of(94, 124, 0)).linear(Math.toRadians(90), Math.toRadians(0)), // Turns away from the wall
-            curve(POSES.of(94, 124, 0), POSES.of(103, 124, 0), POSES.of(104, 131.5, 0), GARDEN_FRONT).constant(GARDEN));
+            line(NORTH, POSES.of(94, 124, 0)).linear(Math.toRadians(90), Math.toRadians(GARDEN_ANGLE)), // Turns away from the wall
+            curve(POSES.of(94, 124, 0), POSES.of(103, 124, 0), POSES.of(104, 129, 0), GARDEN_FRONT).constant(GARDEN_FRONT));
     private static final Path GARDEN_IN = path(
-            line(GARDEN_FRONT, GARDEN_ROW).constant(GARDEN),
-            line(GARDEN_ROW, GARDEN).constant(GARDEN));
-    private static final Path GARDEN_OUT = line(GARDEN, GARDEN_BACK).constant(GARDEN);
-    private static final Path GARDEN_AGAIN = line(GARDEN_BACK, GARDEN).constant(GARDEN);
+            line(GARDEN_FRONT, GARDEN_ROW).constant(GARDEN_FRONT),
+            line(GARDEN_ROW, GARDEN_CORNER).constant(GARDEN_FRONT));
     private static final Path GARDEN_TO_NORTH_NEAR =
             curve(GARDEN, POSES.of(118, 132, 0), POSES.of(106, 109.5, 0), NORTH_NEAR).constant(GARDEN); // Backward, never turns
     private static final Path NORTH_NEAR_TO_SOUTH = path(
             line(NORTH_NEAR, UNDER_START).linear(Math.toRadians(0), Math.toRadians(-90)),
             line(UNDER_START, UNDER_END).constant(UNDER_END),
-            curve(UNDER_END, POSES.of(80, 36, 0), POSES.of(96, 44, 0), SOUTH).tangent());
+            curve(UNDER_END, POSES.of(80, 34, 0), POSES.of(96, 38, 0), SOUTH).constant(SOUTH)); // Sideways to the flower, without turning
     private static final Path NORTH_NEAR_TO_SOUTH_DOWN = path( // With the flower intake down
             line(NORTH_NEAR, UNDER_TURN).linear(Math.toRadians(0), Math.toRadians(-90)),
             line(UNDER_TURN, UNDER_END).constant(UNDER_END),
-            curve(UNDER_END, POSES.of(80, 36, 0), POSES.of(96, 44, 0), SOUTH).tangent());
+            curve(UNDER_END, POSES.of(80, 34, 0), POSES.of(96, 38, 0), SOUTH).constant(SOUTH)); // Sideways to the flower, without turning
+    // East of the hive to the south after an early tip. Backs away from the wall, turns once, then goes sideways to the flower.
+    private static final Pose GARDEN_CLEAR = POSES.of(117, 116, 0), TURNED_SOUTH = POSES.of(115, 62, -90);
+    private static final Path GARDEN_TO_SOUTH = path(
+            curve(GARDEN, POSES.of(122, 134, 0), POSES.of(117, 128, 0), GARDEN_CLEAR).constant(GARDEN),
+            line(GARDEN_CLEAR, TURNED_SOUTH).linear(Math.toRadians(0), Math.toRadians(-90)),
+            curve(TURNED_SOUTH, POSES.of(115, 34, 0), POSES.of(98, 34, 0), SOUTH).constant(SOUTH));
+    private static final Path EAST_TO_SOUTH = path( // The same as in BlueNorthAuto
+            line(EAST_PUSH, EAST_CLEAR).constant(EAST),
+            line(EAST_CLEAR, TURNED_SOUTH).linear(Math.toRadians(0), Math.toRadians(-90)),
+            curve(TURNED_SOUTH, POSES.of(115, 34, 0), POSES.of(98, 34, 0), SOUTH).constant(SOUTH));
     private static final Path SOUTH_IN = line(SOUTH, SOUTH_PUSH).constant(SOUTH);
-    private static final Path SOUTH_OUT = line(SOUTH_PUSH, SOUTH_BACK).constant(SOUTH);
-    private static final Path SOUTH_AGAIN = line(SOUTH_BACK, SOUTH_PUSH).constant(SOUTH);
     private static final Path SOUTH_TO_NORTH_NEAR = path( // The way back under the hive, with the flower intake down
             line(SOUTH_PUSH, SOUTH_CLEAR).constant(SOUTH),
             curve(SOUTH_CLEAR, POSES.of(96, 44, 0), POSES.of(80, 36, 0), UNDER_END).reverseTangent(),
@@ -120,8 +137,6 @@ public class BlueNorthAutoGarden extends OpMode {
             line(POSES.of(114, 68, 0), EAST).linear(Math.toRadians(-88), Math.toRadians(0)));
     private static final Path NORTH_NEAR_TO_EAST = curve(NORTH_NEAR, POSES.of(106, 109.5, 0), EAST).constant(EAST);
     private static final Path EAST_IN = line(EAST, EAST_PUSH).constant(EAST);
-    private static final Path EAST_OUT = line(EAST_PUSH, EAST_BACK).constant(EAST);
-    private static final Path EAST_AGAIN = line(EAST_BACK, EAST_PUSH).constant(EAST);
     private static final Path EAST_TO_NORTH_NEAR = path(
             line(EAST_PUSH, EAST_CLEAR).constant(EAST),
             curve(EAST_CLEAR, POSES.of(106, 109.5, 0), NORTH_NEAR).constant(EAST)); // Never turns
@@ -133,8 +148,10 @@ public class BlueNorthAutoGarden extends OpMode {
     private State state;
     private GameState shotState; // Which target was up when the shot started
     private final ElapsedTime pushTimer = new ElapsedTime();
-    private double pushSeconds; // How long the current push or back-off takes
     private boolean pushing;
+    private int rams; // How often it has driven into this flower
+    private Pose stopped; // Where the flower stopped the robot
+    private boolean turning; // Whether it is past the slide in the garden
     private boolean flowerDown; // From the first flower on
     private boolean secondFlower; // Whether it has left the first flower
     private final ElapsedTime flowerTimer = new ElapsedTime(); // Time since lowering it
@@ -198,7 +215,11 @@ public class BlueNorthAutoGarden extends OpMode {
 
             case TO_GARDEN:
                 robot.intake();
-                if (arrived) startCollecting(GARDEN_IN, GARDEN_SPEED, State.GARDEN);
+                if (arrived) {
+                    setSpeed(GARDEN_SPEED);
+                    follower.follow(GARDEN_IN);
+                    setState(State.GARDEN);
+                }
                 break;
 
             case GARDEN:
@@ -206,16 +227,23 @@ public class BlueNorthAutoGarden extends OpMode {
                 if (robot.isFull() || stateTimer.seconds() > GARDEN_SECONDS) {
                     robot.rejectBalls();
                     robot.preShoot();
-                    drive(GARDEN_TO_NORTH_NEAR, State.CHECK_HIVE);
+                    // Not by the game state, as the camera often misses the tags from the corner. seesTip() does not count there.
+                    if (robot.seesTip()) {
+                        robot.setGameState(GameState.BLUE_SOUTH);
+                        drive(GARDEN_TO_SOUTH, State.TO_SOUTH);
+                    } else {
+                        drive(GARDEN_TO_NORTH_NEAR, State.CHECK_HIVE);
+                    }
                 } else {
-                    pushAgain(GARDEN_OUT, GARDEN_AGAIN);
+                    trapPollen();
                 }
                 break;
 
             case CHECK_HIVE:
                 if (!arrived) {
                     stateTimer.reset();
-                } else if (southUp) {
+                } else if (southUp || robot.seesTip()) {
+                    robot.setGameState(GameState.BLUE_SOUTH);
                     goUnder(NORTH_NEAR_TO_SOUTH, true, State.TO_SOUTH);
                 } else if (robot.seesHiveState() || stateTimer.seconds() > CHECK_SECONDS) {
                     if (robot.getSeenBalls() > 0) shoot(State.NORTH_VOLLEY);
@@ -256,7 +284,8 @@ public class BlueNorthAutoGarden extends OpMode {
 
             case SOUTH_FLOWER:
                 if (southUp) {
-                    if (!robot.isShooting()) robot.shootWhileCollecting(); // Only shoots while it stands still
+                    if (rams < 2) robot.intake();
+                    else if (!robot.isShooting()) robot.shootWhileCollecting(); // Only shoots while it stands still
                 } else {
                     if (robot.isShooting()) { // Tipped, so it collects for the north from now on
                         robot.stop();
@@ -264,7 +293,7 @@ public class BlueNorthAutoGarden extends OpMode {
                     }
                     robot.intake();
                 }
-                if (!leaveSouthFlower(southUp)) pushAgain(SOUTH_OUT, SOUTH_AGAIN);
+                if (!leaveSouthFlower(southUp)) ramAgain();
                 break;
 
             case TO_EAST_FLOWER:
@@ -279,9 +308,10 @@ public class BlueNorthAutoGarden extends OpMode {
                     secondFlower = true;
                     robot.rejectBalls();
                     robot.preShoot();
-                    drive(EAST_TO_NORTH_NEAR, State.TO_LAST_SHOT);
+                    if (robot.seesTip()) robot.setGameState(GameState.BLUE_SOUTH);
+                    drive(robot.getGameState() == GameState.BLUE_SOUTH ? EAST_TO_SOUTH : EAST_TO_NORTH_NEAR, State.TO_LAST_SHOT);
                 } else {
-                    pushAgain(EAST_OUT, EAST_AGAIN);
+                    ramAgain();
                 }
                 break;
 
@@ -305,6 +335,7 @@ public class BlueNorthAutoGarden extends OpMode {
         telemetry.addData("Game state", robot.getGameState());
         telemetry.addData("Intake", "%s, %d balls", robot.isIntakeOn() ? "ON" : "off", robot.getSeenBalls());
         telemetry.addData("Tags", robot.getVisibleTags());
+        telemetry.addData("Sees tip", robot.seesTip());
         telemetry.addData("Pose", follower.pose());
         telemetry.update();
     }
@@ -367,17 +398,44 @@ public class BlueNorthAutoGarden extends OpMode {
         setSpeed(speed);
         follower.follow(in);
         pushing = true;
-        pushSeconds = FIRST_PUSH_SECONDS;
+        rams = 1;
         pushTimer.reset();
         setState(next);
     }
 
-    /** Switches between pushing in and backing off, to loosen balls that are stuck. */
-    private void pushAgain(Path back, Path in) {
-        if (pushTimer.seconds() < pushSeconds) return;
+    /** In the garden: once the right corner is at the east wall, turns to face east, with both front corners staying on the walls. */
+    private void trapPollen() {
+        if (!turning) {
+            double speed = Math.hypot(follower.velocity().vx, follower.velocity().vy);
+            boolean atWall = follower.pose().x() > GARDEN_CORNER.x() - 2 && speed < STOPPED_SPEED;
+            if (follower.following() && !atWall && stateTimer.seconds() < SLIDE_SECONDS) return;
+            turning = true;
+            pushTimer.reset();
+            robot.logEvent("GARDEN TURN");
+        }
+        double angle = GARDEN_ANGLE * Math.max(0, 1 - pushTimer.seconds() / TURN_SECONDS);
+        follower.hold(getCornerPose(angle)); // Then stays and keeps taking them in
+    }
+
+    /** Where the robot touches the north wall with its left front corner and the east wall with the right one. Angle in degrees, 0 to 45. */
+    private static Pose getCornerPose(double angle) {
+        double cos = Math.cos(Math.toRadians(angle)), sin = Math.sin(Math.toRadians(angle));
+        return POSES.of(FIELD_SIZE + WALL_PRESS - Robot.FRONT * cos - Robot.SIDE * sin,
+                FIELD_SIZE + WALL_PRESS - Robot.FRONT * sin - Robot.SIDE * cos, angle);
+    }
+
+    /** At a flower: backs far out once after the ram, and then goes back in, but not fully. */
+    private void ramAgain() {
+        if (pushing ? rams > 1 || pushTimer.seconds() < DRIVE_IN_SECONDS + WAIT_SECONDS
+                : follower.following() && pushTimer.seconds() < BACK_OUT_SECONDS) return;
         pushing = !pushing;
-        follower.follow(pushing ? in : back);
-        pushSeconds = pushing ? PUSH_SECONDS : BACK_SECONDS;
+        if (pushing) rams++;
+        setSpeed(pushing ? FLOWER_SPEED : BACK_SPEED);
+        if (!pushing) stopped = follower.pose();
+        double out = pushing ? BACK_INCHES - RETURN_INCHES : BACK_INCHES; // From where the flower stopped it
+        Pose target = state == State.EAST_FLOWER ? new Pose(stopped.x() - out, EAST.y(), EAST.heading())
+                : new Pose(SOUTH.x(), stopped.y() + out, SOUTH.heading());
+        follower.follow(line(follower.pose(), target).constant(target));
         pushTimer.reset();
     }
 

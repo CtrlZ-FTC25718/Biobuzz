@@ -16,9 +16,9 @@ public class ShooterConfig {
      * north hive than the start, in front of the south flower, and in the south flower. TARGET_VELOCITY is for the
      * start and farther away. Calculated from TARGET_VELOCITY, so tune each on the robot. Too far: lower it.
      */
-    public static double NEAR_VELOCITY = 1290; //1340 w/ bat buffer, not tested
+    public static double NEAR_VELOCITY = 1340; //1290 before
     public static double SOUTH_VELOCITY = 1400;
-    public static double FLOWER_VELOCITY = 1415; //1450 w/bat buffer, not tested
+    public static double FLOWER_VELOCITY = 1450; //1415 before
     /** Balls are only shot while collecting if the robot is slower than this, in in/s, as its speed carries over to them. */
     public static double MAX_COLLECT_SHOT_SPEED = 3;
     /** Added to the target while the driver holds the boost button in TeleOp. */

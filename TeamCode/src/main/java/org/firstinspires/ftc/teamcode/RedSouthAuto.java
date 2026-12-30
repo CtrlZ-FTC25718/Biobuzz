@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.pedro.BufferedMecanum;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
- * BlueNorthAutoEarlyTip for the red alliance, starting in the south. The field is the same after half a turn, so every
+ * BlueNorthAuto for the red alliance, starting in the south. The field is the same after half a turn, so every
  * position here is that one turned around the middle of the field: x and y are 144 minus the blue ones, and headings are
  * 180 degrees more. Everything else must stay the same as there, so make changes in both.
  * Fires the four preloads from the south wall and goes straight to the west flower. The camera watches for the first tip on
@@ -29,8 +29,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
  * Before init, place the robot at SOUTH with the intake against the south wall and the turret facing the
  * back of the robot (180 degrees).
  */
-@Autonomous(name = "Red South Auto Early Tip", group = "Auto")
-public class RedSouthAutoEarlyTip extends OpMode {
+@Autonomous(name = "Red South Auto", group = "Auto")
+public class RedSouthAuto extends OpMode {
     private enum State { DRIVE_TO_SHOOT, SHOOT, CHECK_TIP, DRIVE_TO_FLOWER, COLLECT, CHECK_SOUTH, PARK }
 
     private static final double CHECK_SECONDS = 2.5; // After the second volley. The hive needs time to turn over, and a tip shows 0.8 s after the tags disappear

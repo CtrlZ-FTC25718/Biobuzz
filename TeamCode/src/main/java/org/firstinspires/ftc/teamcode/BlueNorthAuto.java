@@ -16,9 +16,9 @@ import org.firstinspires.ftc.teamcode.pedro.BufferedMecanum;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
- * Fires the four preloads from the north wall and goes straight to the east flower. Then it comes back north to see
- * whether the hive has tipped: if so it shoots from the south side, otherwise right there. It goes south under the
- * hive, between its two sides (x = 48 and x = 96). On the south side it shoots in front of the flower, then drives
+ * Fires the four preloads from the north wall and goes straight to the east flower. The camera watches for the first tip on
+ * the way there and in it. If it saw one, the robot goes straight from there to the south side, east of the hive. If not, it comes back north and shoots, or goes south from there if the hive has tipped by then. It then goes south
+ * under the hive, between its two sides (x = 48 and x = 96). On the south side it shoots in front of the flower, then drives
  * into it and shoots what it collects, until it is time to park. If the hive tips back to the north before
  * that third volley, it collects instead and shoots from the north. After that it stays and only collects. The flower intake stays down from the first flower on. Without balls it skips the shot and goes on to the next flower. Parks in the blue
  * loading zone.
@@ -30,7 +30,7 @@ public class BlueNorthAuto extends OpMode {
     private enum State { DRIVE_TO_SHOOT, SHOOT, CHECK_TIP, DRIVE_TO_FLOWER, COLLECT, CHECK_NORTH, PARK }
 
     private static final double CHECK_SECONDS = 2.5; // After the second volley. The hive needs time to turn over, and a tip shows 0.8 s after the tags disappear
-    private static final double CHECK_NORTH_SECONDS = 1.3; // Back in the north. It takes 0.8 s to see a tip. Shoots if it can't tell
+    private static final double CHECK_NORTH_SECONDS = 1.3; // Back in the north. Only waits this long if the camera can't tell, and then shoots
     // Leaves the flower after this even if not full. The first is enough for both rams, the second only for one, as it would be too
     // late to shoot in the north otherwise. While the south is up it stays in the second one until it is time to park.
     private static final double FIRST_COLLECT_SECONDS = 4.3, SECOND_COLLECT_SECONDS = 2.4;
@@ -56,7 +56,7 @@ public class BlueNorthAuto extends OpMode {
     // flower, with room to lower the flower intake. They are 46, 22 and 33 in from the target.
     private static final PoseFactory POSES = PoseFactory.degrees();
     private static final Pose NORTH = POSES.of(88, 133.5, 90);
-    private static final Pose NORTH_NEAR = POSES.of(88, 109.5, 0);
+    private static final Pose NORTH_NEAR = POSES.of(88, 125, 0);
     private static final Pose SOUTH = POSES.of(96, 25, -90);
     // In front of each flower, and pushed into it. The flower stops the robot at about x = 127 or
     // y = 18 with the flower intake down.
@@ -166,6 +166,7 @@ public class BlueNorthAuto extends OpMode {
                 break;
 
             case CHECK_NORTH: // Whether the first volley tipped the hive
+                if (robot.seesTip()) robot.setGameState(GameState.BLUE_SOUTH);
                 if (robot.getGameState() == GameState.BLUE_SOUTH && robot.getSeenBalls() > 0) {
                     goUnder(State.DRIVE_TO_SHOOT);
                 } else if (robot.seesHiveState() || stateTimer.seconds() > CHECK_NORTH_SECONDS) {
@@ -233,6 +234,7 @@ public class BlueNorthAuto extends OpMode {
         telemetry.addData("Game state", robot.getGameState());
         telemetry.addData("Intake", "%s, %d balls", robot.isIntakeOn() ? "ON" : "off", robot.getSeenBalls());
         telemetry.addData("Tags", robot.getVisibleTags());
+        telemetry.addData("Sees tip", robot.seesTip());
         telemetry.addData("Pose", follower.pose());
         telemetry.update();
     }
@@ -338,11 +340,13 @@ public class BlueNorthAuto extends OpMode {
 
     /** Goes to the side that is up. Spins the wheel up on the way, and takes in no more balls. */
     private void leaveFlower() {
+        // Only decided here, so that the turret keeps the camera on the tags until then, and tags that show up again count
+        if (atEastFlower() && robot.seesTip()) robot.setGameState(GameState.BLUE_SOUTH);
         boolean north = robot.getGameState() == GameState.BLUE_NORTH;
         setSpeed(1);
         robot.preShoot();
         if (atEastFlower()) follower.follow(north ? EAST_FLOWER_TO_NORTH_NEAR : EAST_FLOWER_TO_SOUTH);
-        else follower.follow(SOUTH_FLOWER_TO_NORTH_NEAR); // For the south it shoots from inside the flower instead
+//        else follower.follow(SOUTH_FLOWER_TO_NORTH_NEAR);
         setState(State.DRIVE_TO_SHOOT);
     }
 
@@ -372,7 +376,7 @@ public class BlueNorthAuto extends OpMode {
         double heading = pose.heading();
         double south = heading + Math.IEEEremainder(PARK.heading() - heading, 2 * Math.PI); // The short way around
         if (pose.y() < 90) return line(pose, PARK).linear(heading, south);
-        if (pose.x() < 105 && Math.cos(heading) > 0.9) { // From NORTH_NEAR: around the hive, driving forward all the way
+        if (pose.x() < 105 && Math.cos(heading) > 0.7) { // From NORTH_NEAR: around the hive, driving forward all the way
             return curve(pose, POSES.of(116, pose.y(), 0), POSES.of(116, 85, 0), POSES.of(116, 50, 0), POSES.of(130, 52, 0), PARK).tangent();
         }
         return path(line(pose, PARK_TURN).constant(pose),

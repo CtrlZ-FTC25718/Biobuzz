@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Scanner;
 
 public class Robot {
 
@@ -92,13 +93,14 @@ public class Robot {
     private static final double shootRange = 25; // Degrees the turret may be from the back of the robot for purple lights
     private static final double tile = 24, fieldCenter = 72; // Inches
     // Size of the robot, in inches from its odometry center
-    static final double FRONT = 10, BACK = 8, SIDE = 8;
+    static final double FRONT = 10, BACK = 8, SIDE = 8.625;
     static final double FLOWER_REACH = 9; // How far the flower intake sticks out past the front when down, about
     private static final double flowerUpTime = 0.5; // Seconds until it is really up
 
     // Sides of the hive that no part of the robot may touch: x, first y, last y
     private static final double[][] hiveLines = {{48, 52, 92}, {96, 52, 92}};
     private static final double lineMargin = 1.5; // Inches kept free, as the position is never exact
+    private static final double cornerMargin = 0; // More inches kept free around the ends of the lines, the four corners of the hive
     private static final double slowDown = 4; // Allowed speed toward a line, in in/s for each inch left
     private static final double maxBraking = 100; // in/s^2, limits the allowed speed farther away
     private static final double lostOverlap = 3; // The robot can't be this far into a line, so the position is wrong
@@ -619,23 +621,23 @@ public class Robot {
             // The closest points of two shapes always include a corner of one of them
             for (double[] end : ends) {
                 double px = Math.max(-BACK, Math.min(front, end[0])), py = Math.max(-SIDE, Math.min(SIDE, end[1]));
-                addGap(limits, px, py, end[0], end[1], moving, wanted);
+                addGap(limits, px, py, end[0], end[1], cornerMargin, moving, wanted);
             }
             double lx = ends[1][0] - ends[0][0], ly = ends[1][1] - ends[0][1];
             for (double px : new double[]{-BACK, front}) {
                 for (double py : new double[]{-SIDE, SIDE}) {
                     double part = ((px - ends[0][0]) * lx + (py - ends[0][1]) * ly) / (lx * lx + ly * ly);
                     part = Math.max(0, Math.min(1, part));
-                    addGap(limits, px, py, ends[0][0] + part * lx, ends[0][1] + part * ly, moving, wanted);
+                    addGap(limits, px, py, ends[0][0] + part * lx, ends[0][1] + part * ly, 0, moving, wanted);
                 }
             }
         }
         return limits;
     }
 
-    private static void addGap(List<double[]> limits, double px, double py, double wallX, double wallY, double[] moving, double[] wanted) {
+    private static void addGap(List<double[]> limits, double px, double py, double wallX, double wallY, double extraMargin, double[] moving, double[] wanted) {
         double gap = Math.hypot(wallX - px, wallY - py);
-        if (gap > 1e-6) addLimit(limits, gap, (wallX - px) / gap, (wallY - py) / gap, px, py, moving, wanted);
+        if (gap > 1e-6) addLimit(limits, gap - extraMargin, (wallX - px) / gap, (wallY - py) / gap, px, py, moving, wanted);
     }
 
     /** Limits how fast the point (px, py) of the robot moves in the direction (nx, ny), where a line is this far away. */
@@ -770,12 +772,31 @@ public class Robot {
     private void savePose() {
         Pose pose = follower.pose();
         if (!Double.isFinite(pose.x()) || !Double.isFinite(pose.y()) || !Double.isFinite(pose.heading())) return;
-        File folder = new File(Environment.getExternalStorageDirectory(), "FIRST/data");
-        folder.mkdirs();
-        try (FileWriter writer = new FileWriter(new File(folder, "AutoEndPose.csv"))) {
+        File file = getPoseFile();
+        file.getParentFile().mkdirs();
+        try (FileWriter writer = new FileWriter(file)) {
             writer.write(String.format(Locale.US, "x,y,heading\n%.2f,%.2f,%.2f\n", pose.x(), pose.y(), Math.toDegrees(pose.heading())));
         } catch (IOException e) {
             RobotLog.ee("Robot", e, "Could not save the position");
         }
+    }
+
+    /** Where the last auto ended, for the start of TeleOp. Null if there is none, or if it ended longer ago than this. */
+    public static Pose loadAutoEndPose(double maxAgeSeconds) {
+        File file = getPoseFile();
+        double age = (System.currentTimeMillis() - file.lastModified()) / 1000.0;
+        if (!file.exists() || age > maxAgeSeconds) return null;
+        try (Scanner scanner = new Scanner(file)) {
+            scanner.nextLine(); // Column names
+            String[] values = scanner.nextLine().split(",");
+            return new Pose(Double.parseDouble(values[0]), Double.parseDouble(values[1]), Math.toRadians(Double.parseDouble(values[2])));
+        } catch (IOException | RuntimeException e) { // Also an incomplete file
+            RobotLog.ee("Robot", e, "Could not read the position");
+            return null;
+        }
+    }
+
+    private static File getPoseFile() {
+        return new File(Environment.getExternalStorageDirectory(), "FIRST/data/AutoEndPose.csv");
     }
 }
