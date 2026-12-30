@@ -19,9 +19,16 @@ public class FlowerIntake {
         flowerServoRight.setDirection(Servo.Direction.REVERSE);
     }
 
+    private double position = Double.NaN; // Last one sent to the servos, not where they really are
+
     public void setFlowerPosition(double position){
+        this.position = position;
         flowerServoRight.setPosition(position);
         flowerServoLeft.setPosition(position);
+    }
+
+    public double getPosition(){
+        return position;
     }
 
     public void flowerUp(){
