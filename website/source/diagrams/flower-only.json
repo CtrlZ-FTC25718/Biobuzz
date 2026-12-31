@@ -1,0 +1,99 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Flower Intake Only",
+  "locale": "en",
+  "output": "flower-only.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "mainPath": [
+  "LOWER",
+  "RAM",
+  "BACK_OUT",
+  "RETURN"
+ ],
+ "states": [
+  {
+   "id": "LOWER",
+   "type": "start",
+   "label": "LOWER",
+   "sublabel": "0.5 s, holds its place",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntakeAuto.java",
+     "line": 50,
+     "end_line": 56,
+     "label": "FlowerIntakeAuto.start()"
+    }
+   ]
+  },
+  {
+   "id": "RAM",
+   "type": "active",
+   "label": "RAM",
+   "sublabel": "0.65 s in, then 1.5 s",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntakeAuto.java",
+     "line": 58,
+     "end_line": 85,
+     "label": "FlowerIntakeAuto.loop()"
+    }
+   ]
+  },
+  {
+   "id": "BACK_OUT",
+   "type": "active",
+   "label": "BACK_OUT",
+   "sublabel": "8 in, at speed 0.6",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntakeAuto.java",
+     "line": 95,
+     "end_line": 97,
+     "label": "FlowerIntakeAuto.lineTo()"
+    }
+   ]
+  },
+  {
+   "id": "RETURN",
+   "type": "success",
+   "label": "RETURN",
+   "sublabel": "5 in, stays there",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntakeAuto.java",
+     "line": 58,
+     "end_line": 85,
+     "label": "FlowerIntakeAuto.loop()"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t0",
+   "from": "LOWER",
+   "to": "RAM",
+   "label": "0.5 s passed"
+  },
+  {
+   "id": "t1",
+   "from": "RAM",
+   "to": "BACK_OUT",
+   "label": "2.15 s passed"
+  },
+  {
+   "id": "t2",
+   "from": "BACK_OUT",
+   "to": "RETURN",
+   "label": "there, or 2.5 s"
+  }
+ ]
+}

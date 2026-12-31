@@ -1,0 +1,220 @@
+{
+ "schema_version": 1,
+ "diagram_type": "dataflow",
+ "meta": {
+  "title": "Battery voltage, from sensor to motor",
+  "locale": "en",
+  "output": "battery.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "stages": [
+  {
+   "label": "Read"
+  },
+  {
+   "label": "Model"
+  },
+  {
+   "label": "Share"
+  },
+  {
+   "label": "Use"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "sensor",
+   "type": "external",
+   "label": "Voltage sensor",
+   "sublabel": "PenguinHub2",
+   "stage": 0,
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
+     "line": 47,
+     "end_line": 55,
+     "label": "BatteryMonitor.read()"
+    }
+   ]
+  },
+  {
+   "id": "loads",
+   "type": "backend",
+   "label": "Motor loads",
+   "sublabel": "powers, speeds",
+   "stage": 0,
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
+     "line": 63,
+     "end_line": 73,
+     "label": "BatteryMonitor.getLoads()"
+    }
+   ]
+  },
+  {
+   "id": "model",
+   "type": "backend",
+   "label": "BatteryModel",
+   "sublabel": "base + loads",
+   "stage": 1,
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryModel.java",
+     "line": 58,
+     "end_line": 62,
+     "label": "BatteryModel.predict()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryModel.java",
+     "line": 65,
+     "end_line": 70,
+     "label": "BatteryModel.updateBase()"
+    }
+   ]
+  },
+  {
+   "id": "buffer",
+   "type": "backend",
+   "label": "BatteryBuffer",
+   "sublabel": "12.5 V / now",
+   "stage": 2,
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryBuffer.java",
+     "line": 65,
+     "end_line": 70,
+     "label": "BatteryBuffer.getScale()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryBuffer.java",
+     "line": 41,
+     "end_line": 46,
+     "label": "BatteryBuffer.setPrediction()"
+    }
+   ]
+  },
+  {
+   "id": "log",
+   "type": "database",
+   "label": "BatteryLog",
+   "sublabel": "one row a loop",
+   "stage": 2,
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryLog.java",
+     "line": 122,
+     "end_line": 135,
+     "label": "BatteryLog.write()"
+    }
+   ]
+  },
+  {
+   "id": "drive",
+   "type": "backend",
+   "label": "Drive",
+   "sublabel": "scale up to 1",
+   "stage": 3,
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BufferedMecanum.java",
+     "line": 42,
+     "end_line": 52,
+     "label": "BufferedMecanum.applyDrive()"
+    }
+   ]
+  },
+  {
+   "id": "wheel",
+   "type": "backend",
+   "label": "Wheel gains",
+   "sublabel": "scale up to 1.15",
+   "stage": 3,
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 247,
+     "end_line": 252,
+     "label": "Shooter.updateGains()"
+    }
+   ]
+  },
+  {
+   "id": "feeder",
+   "type": "backend",
+   "label": "Feeder",
+   "sublabel": "not in pulses",
+   "stage": 3,
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 166,
+     "end_line": 176,
+     "label": "Shooter.updateShooter()"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "f0",
+   "from": "sensor",
+   "to": "model",
+   "label": "voltage",
+   "variant": "emphasis"
+  },
+  {
+   "id": "f1",
+   "from": "loads",
+   "to": "model",
+   "label": "8 loads",
+   "variant": "emphasis"
+  },
+  {
+   "id": "f2",
+   "from": "model",
+   "to": "buffer",
+   "label": "prediction",
+   "variant": "emphasis"
+  },
+  {
+   "id": "f3",
+   "from": "model",
+   "to": "log",
+   "label": "expected volts"
+  },
+  {
+   "id": "f4",
+   "from": "buffer",
+   "to": "drive",
+   "label": "scale",
+   "variant": "emphasis"
+  },
+  {
+   "id": "f5",
+   "from": "buffer",
+   "to": "wheel",
+   "label": "scale"
+  },
+  {
+   "id": "f6",
+   "from": "buffer",
+   "to": "feeder",
+   "label": "scale"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "amber",
+   "title": "Without a prediction",
+   "items": [
+    "If no prediction came for 0.3 s, the buffer uses the measured voltage, smoothed over 0.5 s."
+   ]
+  }
+ ]
+}

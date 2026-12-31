@@ -1,0 +1,178 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "The phases of one shot",
+  "locale": "en",
+  "output": "shot.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "mainPath": [
+  "none",
+  "spin",
+  "wait",
+  "feed",
+  "done"
+ ],
+ "states": [
+  {
+   "id": "none",
+   "type": "start",
+   "label": "NONE",
+   "sublabel": "wheel off or preshooting",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 265,
+     "end_line": 269,
+     "label": "Shooter.getPhase()"
+    }
+   ]
+  },
+  {
+   "id": "spin",
+   "type": "active",
+   "label": "SPIN_UP",
+   "sublabel": "balls move into place",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 147,
+     "end_line": 156,
+     "label": "Robot.loadBalls()"
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "type": "waiting",
+   "label": "WAIT",
+   "sublabel": "0.5 s, feeder off",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 159,
+     "end_line": 162,
+     "label": "Robot.waitForFeeder()"
+    }
+   ]
+  },
+  {
+   "id": "feed",
+   "type": "active",
+   "label": "FEED",
+   "sublabel": "one pulse per ball",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 210,
+     "end_line": 223,
+     "label": "Shooter.feed()"
+    }
+   ]
+  },
+  {
+   "id": "done",
+   "type": "success",
+   "label": "Shot over",
+   "sublabel": "2.0 s after feeding began",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 174,
+     "end_line": 177,
+     "label": "Robot.finishShot()"
+    }
+   ]
+  },
+  {
+   "id": "cancel",
+   "type": "neutral",
+   "label": "Stopped",
+   "sublabel": "stop(): feeder and wheel off",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 120,
+     "end_line": 125,
+     "label": "Shooter.stopFire()"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t0",
+   "from": "none",
+   "to": "spin",
+   "label": "shoot()"
+  },
+  {
+   "id": "t1",
+   "from": "spin",
+   "to": "wait",
+   "label": "ready, or auto timeout"
+  },
+  {
+   "id": "t2",
+   "from": "wait",
+   "to": "feed",
+   "label": "0.5 s passed"
+  },
+  {
+   "id": "t3",
+   "from": "feed",
+   "to": "done",
+   "label": "2.0 s passed"
+  },
+  {
+   "id": "t4",
+   "from": "spin",
+   "to": "feed",
+   "label": "quick fire: no wait",
+   "variant": "dashed"
+  },
+  {
+   "id": "t5",
+   "from": "spin",
+   "to": "cancel",
+   "label": "stop()",
+   "variant": "security"
+  },
+  {
+   "id": "t6",
+   "from": "wait",
+   "to": "cancel",
+   "label": "stop()",
+   "variant": "security"
+  },
+  {
+   "id": "t7",
+   "from": "feed",
+   "to": "cancel",
+   "label": "stop() or tip",
+   "variant": "security"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Ready means",
+   "items": [
+    "Balls settled, and the averaged wheel speed has stayed within 20 for 0.25 s and is within 35 of the target."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Autos never hang",
+   "items": [
+    "After 1.5 s of spin up an auto goes on even if the wheel is not ready, so the feeder starts at 2.0 s."
+   ]
+  }
+ ]
+}

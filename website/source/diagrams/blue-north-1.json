@@ -1,0 +1,234 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Blue North Auto: first half",
+  "locale": "en",
+  "output": "blue-north-1.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "mainPath": [
+  "PRELOADS",
+  "TO_EAST_FLOWER",
+  "EAST_FLOWER",
+  "TO_SOUTH"
+ ],
+ "states": [
+  {
+   "id": "PRELOADS",
+   "type": "start",
+   "label": "PRELOADS",
+   "sublabel": "4 balls from the north wall",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 200,
+     "end_line": 205,
+     "label": "BlueNorthAuto.finishPreloads()"
+    }
+   ]
+  },
+  {
+   "id": "TO_EAST_FLOWER",
+   "type": "active",
+   "label": "TO_EAST_FLOWER",
+   "sublabel": "intake on, lowers it",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 207,
+     "end_line": 213,
+     "label": "BlueNorthAuto.driveToEastFlower()"
+    }
+   ]
+  },
+  {
+   "id": "EAST_FLOWER",
+   "type": "active",
+   "label": "EAST_FLOWER",
+   "sublabel": "rams once, watches the tags",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 216,
+     "end_line": 229,
+     "label": "BlueNorthAuto.collectEast()"
+    }
+   ]
+  },
+  {
+   "id": "TO_SOUTH",
+   "type": "active",
+   "label": "TO_SOUTH",
+   "sublabel": "beside or under the hive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 272,
+     "end_line": 280,
+     "label": "BlueNorthAuto.driveToSouth()"
+    }
+   ]
+  },
+  {
+   "id": "BACK_TO_NORTH",
+   "type": "active",
+   "label": "BACK_TO_NORTH",
+   "sublabel": "strafes, never turns",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 137,
+     "end_line": 189,
+     "label": "BlueNorthAuto.loop()"
+    }
+   ]
+  },
+  {
+   "id": "CHECK_NORTH",
+   "type": "decision",
+   "label": "CHECK_NORTH",
+   "sublabel": "looks again, 1.3 s at most",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 234,
+     "end_line": 246,
+     "label": "BlueNorthAuto.checkNorth()"
+    }
+   ]
+  },
+  {
+   "id": "NORTH_VOLLEY",
+   "type": "active",
+   "label": "NORTH_VOLLEY",
+   "sublabel": "shoots near the hive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 248,
+     "end_line": 255,
+     "label": "BlueNorthAuto.finishNorthVolley()"
+    }
+   ]
+  },
+  {
+   "id": "NORTH_TIP",
+   "type": "waiting",
+   "label": "NORTH_TIP",
+   "sublabel": "waits for a tip",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 258,
+     "end_line": 268,
+     "label": "BlueNorthAuto.goUnder()"
+    }
+   ]
+  },
+  {
+   "id": "TO_SOUTH_FLOWER",
+   "type": "active",
+   "label": "TO_SOUTH_FLOWER",
+   "sublabel": "intake already on",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 293,
+     "end_line": 296,
+     "label": "BlueNorthAuto.startSouthFlower()"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t0",
+   "from": "PRELOADS",
+   "to": "TO_EAST_FLOWER",
+   "label": "shot over, or tipped"
+  },
+  {
+   "id": "t1",
+   "from": "TO_EAST_FLOWER",
+   "to": "EAST_FLOWER",
+   "label": "there, intake down"
+  },
+  {
+   "id": "t2",
+   "from": "EAST_FLOWER",
+   "to": "TO_SOUTH",
+   "label": "done, saw a tip"
+  },
+  {
+   "id": "t3",
+   "from": "EAST_FLOWER",
+   "to": "BACK_TO_NORTH",
+   "label": "done, no tip"
+  },
+  {
+   "id": "t4",
+   "from": "BACK_TO_NORTH",
+   "to": "CHECK_NORTH",
+   "label": "arrived"
+  },
+  {
+   "id": "t5",
+   "from": "CHECK_NORTH",
+   "to": "TO_SOUTH",
+   "label": "tipped, has balls"
+  },
+  {
+   "id": "t6",
+   "from": "CHECK_NORTH",
+   "to": "NORTH_VOLLEY",
+   "label": "no tip, has balls"
+  },
+  {
+   "id": "t7",
+   "from": "CHECK_NORTH",
+   "to": "TO_SOUTH_FLOWER",
+   "label": "no balls"
+  },
+  {
+   "id": "t8",
+   "from": "NORTH_VOLLEY",
+   "to": "NORTH_TIP",
+   "label": "shot over"
+  },
+  {
+   "id": "t9",
+   "from": "NORTH_VOLLEY",
+   "to": "TO_SOUTH_FLOWER",
+   "label": "tips during the shot"
+  },
+  {
+   "id": "t10",
+   "from": "NORTH_TIP",
+   "to": "TO_SOUTH_FLOWER",
+   "label": "tipped, or 2.5 s"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "Parking wins over every step",
+   "items": [
+    "At 26 s in the north half or 27.7 s in the south half it parks from any step, except under the hive.",
+    "After 24 s it parks instead of going under the hive."
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Done at the first flower",
+   "items": [
+    "All four slots full, or 4.3 s."
+   ]
+  }
+ ]
+}

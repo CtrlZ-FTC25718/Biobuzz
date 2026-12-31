@@ -1,0 +1,353 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "What Robot.update() does in each loop",
+  "locale": "en",
+  "output": "robot-update.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  },
+  "legend": {
+   "entries": {
+    "backend": {
+     "label": "Team code"
+    },
+    "external": {
+     "label": "Library, sensor or screen"
+    },
+    "database": {
+     "label": "File on the hub"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "read",
+   "label": "Read first"
+  },
+  {
+   "id": "act",
+   "label": "Balls and aim"
+  },
+  {
+   "id": "out",
+   "label": "Outputs"
+  }
+ ],
+ "mainPath": [
+  "read",
+  "follow",
+  "log",
+  "shot",
+  "intake",
+  "pre",
+  "state",
+  "aim"
+ ],
+ "nodes": [
+  {
+   "id": "read",
+   "lane": "read",
+   "col": 0,
+   "type": "backend",
+   "icon": "chart",
+   "label": "Battery read",
+   "sublabel": "model vs. voltage",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
+     "line": 47,
+     "end_line": 55,
+     "label": "BatteryMonitor.read()"
+    }
+   ]
+  },
+  {
+   "id": "follow",
+   "lane": "read",
+   "col": 1,
+   "type": "external",
+   "icon": "globe",
+   "label": "Follower update",
+   "sublabel": "new pose, drive power",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 104,
+     "end_line": 130,
+     "label": "Robot.update()"
+    }
+   ]
+  },
+  {
+   "id": "log",
+   "lane": "read",
+   "col": 2,
+   "type": "database",
+   "icon": "doc",
+   "label": "Battery row",
+   "sublabel": "with last commands",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
+     "line": 76,
+     "end_line": 80,
+     "label": "BatteryMonitor.writeLog()"
+    }
+   ]
+  },
+  {
+   "id": "shot",
+   "lane": "act",
+   "col": 2,
+   "type": "backend",
+   "icon": "tool",
+   "label": "Shot step",
+   "sublabel": "by shooter phase",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 136,
+     "end_line": 144,
+     "label": "Robot.updateShot()"
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "lane": "act",
+   "col": 3,
+   "type": "backend",
+   "icon": "download",
+   "label": "Intake update",
+   "sublabel": "sensors, motors",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Intake.java",
+     "line": 43,
+     "end_line": 48,
+     "label": "Intake.update()"
+    }
+   ]
+  },
+  {
+   "id": "pre",
+   "lane": "act",
+   "col": 4,
+   "type": "backend",
+   "icon": "clock",
+   "label": "Preshoot",
+   "sublabel": "ball in slot 1",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 193,
+     "end_line": 208,
+     "label": "Robot.updatePreShoot()"
+    }
+   ]
+  },
+  {
+   "id": "state",
+   "lane": "act",
+   "col": 5,
+   "type": "backend",
+   "icon": "eye",
+   "label": "Hive state",
+   "sublabel": "tags, tip",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 211,
+     "end_line": 215,
+     "label": "Robot.updateGameState()"
+    }
+   ]
+  },
+  {
+   "id": "aim",
+   "lane": "out",
+   "col": 5,
+   "type": "backend",
+   "icon": "sync",
+   "label": "Aim turret",
+   "sublabel": "track or hold 180",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 217,
+     "end_line": 226,
+     "label": "Robot.aimTurret()"
+    }
+   ]
+  },
+  {
+   "id": "feeder",
+   "lane": "out",
+   "col": 4,
+   "type": "backend",
+   "icon": "filter",
+   "label": "Feeder",
+   "sublabel": "loads slot 1",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 229,
+     "end_line": 238,
+     "label": "Robot.updateFeeder()"
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "lane": "out",
+   "col": 3,
+   "type": "backend",
+   "icon": "bot",
+   "label": "Predict voltage",
+   "sublabel": "new motor powers",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
+     "line": 58,
+     "end_line": 60,
+     "label": "BatteryMonitor.predict()"
+    }
+   ]
+  },
+  {
+   "id": "wheel",
+   "lane": "out",
+   "col": 2,
+   "type": "backend",
+   "icon": "server",
+   "label": "Wheel, pulses",
+   "sublabel": "last output",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 166,
+     "end_line": 176,
+     "label": "Shooter.updateShooter()"
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "lane": "out",
+   "col": 1,
+   "type": "database",
+   "icon": "bookmark",
+   "label": "Run log, bias",
+   "sublabel": "for the next loop",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/MatchLog.java",
+     "line": 40,
+     "end_line": 48,
+     "label": "MatchLog.update()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 241,
+     "end_line": 248,
+     "label": "Robot.updateBias()"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e0",
+   "from": "read",
+   "to": "follow",
+   "label": "then",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e1",
+   "from": "follow",
+   "to": "log",
+   "label": "then",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e2",
+   "from": "log",
+   "to": "shot",
+   "label": "inputs known",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e3",
+   "from": "shot",
+   "to": "intake",
+   "label": "back intake on/off",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e4",
+   "from": "intake",
+   "to": "pre",
+   "label": "ball count",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e5",
+   "from": "pre",
+   "to": "state",
+   "label": "then",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e6",
+   "from": "state",
+   "to": "aim",
+   "label": "which cell",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e7",
+   "from": "aim",
+   "to": "feeder",
+   "label": "then",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e8",
+   "from": "feeder",
+   "to": "predict",
+   "label": "powers set",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e9",
+   "from": "predict",
+   "to": "wheel",
+   "label": "voltage",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e10",
+   "from": "wheel",
+   "to": "save",
+   "label": "measurements",
+   "variant": "emphasis"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "amber",
+   "title": "Why the order matters",
+   "items": [
+    "Everything is read before any new command, so each battery row pairs a voltage with the commands that caused it.",
+    "The battery is predicted after the drive powers change and before the wheel uses it."
+   ]
+  }
+ ]
+}

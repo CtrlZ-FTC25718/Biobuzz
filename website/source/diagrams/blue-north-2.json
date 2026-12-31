@@ -1,0 +1,193 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Blue North Auto: second half",
+  "locale": "en",
+  "output": "blue-north-2.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "mainPath": [
+  "TO_SOUTH",
+  "SOUTH_VOLLEY",
+  "SOUTH_FLOWER",
+  "PARK"
+ ],
+ "states": [
+  {
+   "id": "TO_SOUTH",
+   "type": "active",
+   "label": "TO_SOUTH",
+   "sublabel": "beside or under the hive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 272,
+     "end_line": 280,
+     "label": "BlueNorthAuto.driveToSouth()"
+    }
+   ]
+  },
+  {
+   "id": "SOUTH_VOLLEY",
+   "type": "active",
+   "label": "SOUTH_VOLLEY",
+   "sublabel": "stands still",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 283,
+     "end_line": 290,
+     "label": "BlueNorthAuto.finishSouthVolley()"
+    }
+   ]
+  },
+  {
+   "id": "SOUTH_FLOWER",
+   "type": "active",
+   "label": "SOUTH_FLOWER",
+   "sublabel": "collects and shoots",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 299,
+     "end_line": 315,
+     "label": "BlueNorthAuto.collectSouth()"
+    }
+   ]
+  },
+  {
+   "id": "PARK",
+   "type": "success",
+   "label": "PARK",
+   "sublabel": "loading zone",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 347,
+     "end_line": 352,
+     "label": "BlueNorthAuto.park()"
+    }
+   ]
+  },
+  {
+   "id": "TO_SOUTH_FLOWER",
+   "type": "active",
+   "label": "TO_SOUTH_FLOWER",
+   "sublabel": "intake already on",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 293,
+     "end_line": 296,
+     "label": "BlueNorthAuto.startSouthFlower()"
+    }
+   ]
+  },
+  {
+   "id": "TO_LAST_SHOT",
+   "type": "decision",
+   "label": "TO_LAST_SHOT",
+   "sublabel": "balls left?",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 327,
+     "end_line": 336,
+     "label": "BlueNorthAuto.startLastVolley()"
+    }
+   ]
+  },
+  {
+   "id": "LAST_VOLLEY",
+   "type": "active",
+   "label": "LAST_VOLLEY",
+   "sublabel": "from the flower",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 283,
+     "end_line": 290,
+     "label": "BlueNorthAuto.finishSouthVolley()"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t0",
+   "from": "TO_SOUTH",
+   "to": "SOUTH_VOLLEY",
+   "label": "has balls"
+  },
+  {
+   "id": "t1",
+   "from": "SOUTH_VOLLEY",
+   "to": "SOUTH_FLOWER",
+   "label": "balls gone"
+  },
+  {
+   "id": "t2",
+   "from": "SOUTH_FLOWER",
+   "to": "PARK",
+   "label": "27.7 s"
+  },
+  {
+   "id": "t3",
+   "from": "TO_SOUTH",
+   "to": "TO_SOUTH_FLOWER",
+   "label": "no balls"
+  },
+  {
+   "id": "t4",
+   "from": "TO_SOUTH_FLOWER",
+   "to": "SOUTH_FLOWER",
+   "label": "arrived"
+  },
+  {
+   "id": "t5",
+   "from": "SOUTH_FLOWER",
+   "to": "TO_LAST_SHOT",
+   "label": "north up: full or 2.4 s"
+  },
+  {
+   "id": "t6",
+   "from": "TO_LAST_SHOT",
+   "to": "LAST_VOLLEY",
+   "label": "has balls"
+  },
+  {
+   "id": "t7",
+   "from": "LAST_VOLLEY",
+   "to": "SOUTH_FLOWER",
+   "label": "balls gone"
+  },
+  {
+   "id": "t8",
+   "from": "TO_LAST_SHOT",
+   "to": "TO_SOUTH_FLOWER",
+   "label": "empty, shot before"
+  },
+  {
+   "id": "t9",
+   "from": "TO_LAST_SHOT",
+   "to": "PARK",
+   "label": "empty, no last shot"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "Parking wins over every step",
+   "items": [
+    "At 26 s in the north half or 27.7 s in the south half it parks from any step, except under the hive.",
+    "After 24 s it parks instead of going under the hive."
+   ]
+  }
+ ]
+}

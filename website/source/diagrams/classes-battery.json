@@ -1,0 +1,215 @@
+{
+ "schema_version": 1,
+ "diagram_type": "class",
+ "meta": {
+  "title": "Battery classes",
+  "locale": "en",
+  "output": "classes-battery.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "types": [
+  {
+   "id": "BatteryMonitor",
+   "label": "BatteryMonitor",
+   "kind": "class",
+   "sublabel": "Connects them to Robot",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
+     "line": 13,
+     "label": "BatteryMonitor"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "expectedVoltage",
+     "type": "double",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "read",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "predict",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "writeLog",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "BatteryModel",
+   "label": "BatteryModel",
+   "kind": "class",
+   "sublabel": "Predicts the voltage",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryModel.java",
+     "line": 13,
+     "label": "BatteryModel"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "base",
+     "type": "double",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "predict",
+     "parameters": "loads",
+     "returns": "double",
+     "visibility": "public"
+    },
+    {
+     "name": "updateBase",
+     "parameters": "voltage, loads, seconds",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "BatteryBuffer",
+   "label": "BatteryBuffer",
+   "kind": "class",
+   "sublabel": "Scales powers",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryBuffer.java",
+     "line": 15,
+     "label": "BatteryBuffer"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "prediction",
+     "type": "double",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "getScale",
+     "parameters": "maxScale",
+     "returns": "double",
+     "visibility": "public"
+    },
+    {
+     "name": "getVoltage",
+     "returns": "double",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "BatteryLog",
+   "label": "BatteryLog",
+   "kind": "class",
+   "sublabel": "A row per loop",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryLog.java",
+     "line": 23,
+     "label": "BatteryLog"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "voltage",
+     "type": "double",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "sample",
+     "parameters": "shooter",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "write",
+     "parameters": "...",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "RunLog",
+   "label": "RunLog",
+   "kind": "class",
+   "sublabel": "Writes a CSV file",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RunLog.java",
+     "line": 17,
+     "label": "RunLog"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "writer",
+     "type": "BufferedWriter",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "write",
+     "parameters": "row",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "close",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "r0",
+   "from": "BatteryMonitor",
+   "to": "BatteryModel",
+   "kind": "composition"
+  },
+  {
+   "id": "r1",
+   "from": "BatteryMonitor",
+   "to": "BatteryLog",
+   "kind": "composition"
+  },
+  {
+   "id": "r2",
+   "from": "BatteryMonitor",
+   "to": "BatteryBuffer",
+   "kind": "dependency",
+   "label": "setPrediction()"
+  },
+  {
+   "id": "r3",
+   "from": "BatteryLog",
+   "to": "RunLog",
+   "kind": "composition"
+  }
+ ]
+}

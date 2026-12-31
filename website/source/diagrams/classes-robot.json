@@ -1,0 +1,439 @@
+{
+ "schema_version": 1,
+ "diagram_type": "class",
+ "meta": {
+  "title": "Robot and its parts",
+  "locale": "en",
+  "output": "classes-robot.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "types": [
+  {
+   "id": "Robot",
+   "label": "Robot",
+   "kind": "class",
+   "sublabel": "The whole robot",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 18,
+     "label": "Robot"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "shot",
+     "type": "Shot",
+     "visibility": "private"
+    },
+    {
+     "name": "gameState",
+     "type": "GameState",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "update",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "shoot",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "intake",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "drive",
+     "parameters": "forward, strafe, turn",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "end",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "Turret",
+   "label": "Turret",
+   "kind": "class",
+   "sublabel": "Aims",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Turret.java",
+     "line": 19,
+     "label": "Turret"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "angle",
+     "type": "double",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "track",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "setTarget",
+     "parameters": "target",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "setHold",
+     "parameters": "degrees",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "Shooter",
+   "label": "Shooter",
+   "kind": "class",
+   "sublabel": "Wheel and feeder",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 25,
+     "label": "Shooter"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "targetVelocity",
+     "type": "double",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "startFire",
+     "parameters": "bias, duration",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "updateShooter",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "getPhase",
+     "returns": "Phase",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "Intake",
+   "label": "Intake",
+   "kind": "class",
+   "sublabel": "Two motors, four sensors",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Intake.java",
+     "line": 12,
+     "label": "Intake"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "ballPattern",
+     "type": "int",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "update",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "hasBall",
+     "parameters": "slot",
+     "returns": "boolean",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "FlowerIntake",
+   "label": "FlowerIntake",
+   "kind": "class",
+   "sublabel": "Two servos",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntake.java",
+     "line": 7,
+     "label": "FlowerIntake"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "position",
+     "type": "double",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "flowerUp",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "flowerDown",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "RGBIndicators",
+   "label": "RGBIndicators",
+   "kind": "class",
+   "sublabel": "Five lights",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RGBIndicators.java",
+     "line": 10,
+     "label": "RGBIndicators"
+    }
+   ],
+   "attributes": [],
+   "methods": [
+    {
+     "name": "update",
+     "parameters": "canShoot",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "GameStatus",
+   "label": "GameStatus",
+   "kind": "class",
+   "sublabel": "Which cell is up",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/GameStatus.java",
+     "line": 28,
+     "label": "GameStatus"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "tipped",
+     "type": "boolean",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "update",
+     "parameters": "pose, angle",
+     "returns": "GameState",
+     "visibility": "public"
+    },
+    {
+     "name": "seesTip",
+     "returns": "boolean",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "EarlyTipDetector",
+   "label": "EarlyTipDetector",
+   "kind": "class",
+   "sublabel": "Faster, less certain",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/EarlyTipDetector.java",
+     "line": 15,
+     "label": "EarlyTipDetector"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "missingSeconds",
+     "type": "double",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "seesTip",
+     "returns": "boolean",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "HiveGuard",
+   "label": "HiveGuard",
+   "kind": "class",
+   "sublabel": "Keeps off the hive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 21,
+     "label": "HiveGuard"
+    }
+   ],
+   "attributes": [
+    {
+     "name": "limits",
+     "type": "List",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "drive",
+     "parameters": "...",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "BatteryMonitor",
+   "label": "BatteryMonitor",
+   "kind": "class",
+   "sublabel": "Battery",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
+     "line": 13,
+     "label": "BatteryMonitor"
+    }
+   ],
+   "attributes": [],
+   "methods": [
+    {
+     "name": "read",
+     "returns": "void",
+     "visibility": "public"
+    },
+    {
+     "name": "predict",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "MatchLog",
+   "label": "MatchLog",
+   "kind": "class",
+   "sublabel": "Run log",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/MatchLog.java",
+     "line": 12,
+     "label": "MatchLog"
+    }
+   ],
+   "attributes": [],
+   "methods": [
+    {
+     "name": "recordEvent",
+     "parameters": "event",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "r0",
+   "from": "Shooter",
+   "to": "Turret",
+   "kind": "inheritance"
+  },
+  {
+   "id": "r1",
+   "from": "Robot",
+   "to": "Shooter",
+   "kind": "composition"
+  },
+  {
+   "id": "r2",
+   "from": "Robot",
+   "to": "Intake",
+   "kind": "composition"
+  },
+  {
+   "id": "r3",
+   "from": "Robot",
+   "to": "FlowerIntake",
+   "kind": "composition"
+  },
+  {
+   "id": "r4",
+   "from": "Robot",
+   "to": "RGBIndicators",
+   "kind": "composition"
+  },
+  {
+   "id": "r5",
+   "from": "Robot",
+   "to": "GameStatus",
+   "kind": "composition"
+  },
+  {
+   "id": "r6",
+   "from": "Robot",
+   "to": "HiveGuard",
+   "kind": "composition"
+  },
+  {
+   "id": "r7",
+   "from": "Robot",
+   "to": "BatteryMonitor",
+   "kind": "composition"
+  },
+  {
+   "id": "r8",
+   "from": "Robot",
+   "to": "MatchLog",
+   "kind": "composition"
+  },
+  {
+   "id": "r9",
+   "from": "GameStatus",
+   "to": "EarlyTipDetector",
+   "kind": "composition"
+  },
+  {
+   "id": "r10",
+   "from": "RGBIndicators",
+   "to": "Intake",
+   "kind": "dependency",
+   "label": "ball slots"
+  }
+ ]
+}

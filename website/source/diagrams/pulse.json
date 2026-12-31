@@ -1,0 +1,157 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "One feeder pulse, without blocking",
+  "locale": "en",
+  "output": "pulse.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "participants": [
+  {
+   "id": "loop",
+   "type": "frontend",
+   "label": "Robot loop",
+   "sublabel": "30 to 70 ms, uneven",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 104,
+     "end_line": 130,
+     "label": "Robot.update()"
+    }
+   ]
+  },
+  {
+   "id": "shooter",
+   "type": "backend",
+   "label": "Shooter",
+   "sublabel": "feed()",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 210,
+     "end_line": 223,
+     "label": "Shooter.feed()"
+    }
+   ]
+  },
+  {
+   "id": "task",
+   "type": "messagebus",
+   "label": "Background task",
+   "sublabel": "SDK scheduler",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 226,
+     "end_line": 232,
+     "label": "Shooter.endPulse()"
+    }
+   ]
+  },
+  {
+   "id": "motor",
+   "type": "external",
+   "label": "Feeder motor",
+   "sublabel": "brakes at 0",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 166,
+     "end_line": 176,
+     "label": "Shooter.updateShooter()"
+    }
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "loop",
+   "to": "shooter",
+   "y": 180,
+   "label": "updateShooter()",
+   "variant": "default"
+  },
+  {
+   "id": "m1",
+   "from": "shooter",
+   "to": "motor",
+   "y": 215,
+   "label": "power 1",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "shooter",
+   "to": "task",
+   "y": 250,
+   "label": "end it in 70 ms",
+   "variant": "dashed"
+  },
+  {
+   "id": "m3",
+   "from": "shooter",
+   "to": "loop",
+   "y": 285,
+   "label": "returns at once",
+   "variant": "return"
+  },
+  {
+   "id": "m4",
+   "from": "task",
+   "to": "motor",
+   "y": 340,
+   "label": "power 0",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m5",
+   "from": "loop",
+   "to": "shooter",
+   "y": 400,
+   "label": "next loops: gap not over",
+   "variant": "default"
+  },
+  {
+   "id": "m6",
+   "from": "shooter",
+   "to": "motor",
+   "y": 435,
+   "label": "power 0 between pulses",
+   "variant": "default"
+  },
+  {
+   "id": "m7",
+   "from": "loop",
+   "to": "shooter",
+   "y": 490,
+   "label": "0.25 s after the pulse",
+   "variant": "default"
+  },
+  {
+   "id": "m8",
+   "from": "shooter",
+   "to": "motor",
+   "y": 525,
+   "label": "next pulse",
+   "variant": "emphasis"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Numbers",
+   "items": [
+    "First pulse 50 ms, later ones 70 ms, at least 250 ms from the end of one to the next.",
+    "No pulse starts in the last 0.25 s of a shot."
+   ]
+  }
+ ]
+}

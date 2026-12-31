@@ -1,0 +1,219 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Garden auto: first half",
+  "locale": "en",
+  "output": "garden-1.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "mainPath": [
+  "PRELOADS",
+  "TO_GARDEN",
+  "GARDEN",
+  "TO_SOUTH"
+ ],
+ "states": [
+  {
+   "id": "PRELOADS",
+   "type": "start",
+   "label": "PRELOADS",
+   "sublabel": "4 balls from the north wall",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 244,
+     "end_line": 248,
+     "label": "BlueNorthAutoGarden.finishPreloads()"
+    }
+   ]
+  },
+  {
+   "id": "TO_GARDEN",
+   "type": "active",
+   "label": "TO_GARDEN",
+   "sublabel": "turns to 45 degrees",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 250,
+     "end_line": 256,
+     "label": "BlueNorthAutoGarden.driveToGarden()"
+    }
+   ]
+  },
+  {
+   "id": "GARDEN",
+   "type": "active",
+   "label": "GARDEN",
+   "sublabel": "slides, then traps the pollen",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 258,
+     "end_line": 274,
+     "label": "BlueNorthAutoGarden.collectGarden()"
+    }
+   ]
+  },
+  {
+   "id": "TO_SOUTH",
+   "type": "active",
+   "label": "TO_SOUTH",
+   "sublabel": "beside or under the hive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 326,
+     "end_line": 335,
+     "label": "BlueNorthAutoGarden.driveToSouth()"
+    }
+   ]
+  },
+  {
+   "id": "CHECK_HIVE",
+   "type": "decision",
+   "label": "CHECK_HIVE",
+   "sublabel": "at NORTH_NEAR, 1.3 s at most",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 303,
+     "end_line": 313,
+     "label": "BlueNorthAutoGarden.checkHive()"
+    }
+   ]
+  },
+  {
+   "id": "NORTH_VOLLEY",
+   "type": "active",
+   "label": "NORTH_VOLLEY",
+   "sublabel": "near the hive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 315,
+     "end_line": 322,
+     "label": "BlueNorthAutoGarden.finishNorthVolley()"
+    }
+   ]
+  },
+  {
+   "id": "NORTH_TIP",
+   "type": "waiting",
+   "label": "NORTH_TIP",
+   "sublabel": "waits for a tip",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 179,
+     "end_line": 233,
+     "label": "BlueNorthAutoGarden.loop()"
+    }
+   ]
+  },
+  {
+   "id": "TO_EAST_FLOWER",
+   "type": "active",
+   "label": "TO_EAST_FLOWER",
+   "sublabel": "lowers the intake",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 400,
+     "end_line": 404,
+     "label": "BlueNorthAutoGarden.driveToEastFlower()"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t0",
+   "from": "PRELOADS",
+   "to": "TO_GARDEN",
+   "label": "shot over, or tipped"
+  },
+  {
+   "id": "t1",
+   "from": "TO_GARDEN",
+   "to": "GARDEN",
+   "label": "arrived"
+  },
+  {
+   "id": "t2",
+   "from": "GARDEN",
+   "to": "TO_SOUTH",
+   "label": "done, saw a tip"
+  },
+  {
+   "id": "t3",
+   "from": "GARDEN",
+   "to": "CHECK_HIVE",
+   "label": "done, no tip"
+  },
+  {
+   "id": "t4",
+   "from": "CHECK_HIVE",
+   "to": "TO_SOUTH",
+   "label": "tipped"
+  },
+  {
+   "id": "t5",
+   "from": "CHECK_HIVE",
+   "to": "NORTH_VOLLEY",
+   "label": "no tip, has balls"
+  },
+  {
+   "id": "t6",
+   "from": "CHECK_HIVE",
+   "to": "TO_EAST_FLOWER",
+   "label": "no balls"
+  },
+  {
+   "id": "t7",
+   "from": "NORTH_VOLLEY",
+   "to": "NORTH_TIP",
+   "label": "shot over"
+  },
+  {
+   "id": "t8",
+   "from": "NORTH_VOLLEY",
+   "to": "TO_SOUTH",
+   "label": "tips during the shot"
+  },
+  {
+   "id": "t9",
+   "from": "NORTH_TIP",
+   "to": "TO_SOUTH",
+   "label": "tipped"
+  },
+  {
+   "id": "t10",
+   "from": "NORTH_TIP",
+   "to": "TO_EAST_FLOWER",
+   "label": "2.8 s, no tip"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "Parking time",
+   "items": [
+    "It leaves when the way to the parking spot at 40 in/s, plus 0.5 s, would end at 29 s. It parks from any step except under the hive."
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Done in the garden",
+   "items": [
+    "All four slots full, or 4.2 s."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Garden auto: second half",
+  "locale": "en",
+  "output": "garden-2.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "mainPath": [
+  "TO_SOUTH",
+  "SOUTH_VOLLEY",
+  "SOUTH_FLOWER",
+  "PARK"
+ ],
+ "states": [
+  {
+   "id": "TO_SOUTH",
+   "type": "active",
+   "label": "TO_SOUTH",
+   "sublabel": "beside or under the hive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 326,
+     "end_line": 335,
+     "label": "BlueNorthAutoGarden.driveToSouth()"
+    }
+   ]
+  },
+  {
+   "id": "SOUTH_VOLLEY",
+   "type": "active",
+   "label": "SOUTH_VOLLEY",
+   "sublabel": "stands still",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 338,
+     "end_line": 342,
+     "label": "BlueNorthAutoGarden.finishSouthVolley()"
+    }
+   ]
+  },
+  {
+   "id": "SOUTH_FLOWER",
+   "type": "active",
+   "label": "SOUTH_FLOWER",
+   "sublabel": "collects and shoots",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 344,
+     "end_line": 360,
+     "label": "BlueNorthAutoGarden.collectSouth()"
+    }
+   ]
+  },
+  {
+   "id": "PARK",
+   "type": "success",
+   "label": "PARK",
+   "sublabel": "as late as the way allows",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 447,
+     "end_line": 452,
+     "label": "BlueNorthAutoGarden.park()"
+    }
+   ]
+  },
+  {
+   "id": "TO_EAST_FLOWER",
+   "type": "active",
+   "label": "TO_EAST_FLOWER",
+   "sublabel": "lowers the intake",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 400,
+     "end_line": 404,
+     "label": "BlueNorthAutoGarden.driveToEastFlower()"
+    }
+   ]
+  },
+  {
+   "id": "EAST_FLOWER",
+   "type": "active",
+   "label": "EAST_FLOWER",
+   "sublabel": "collects",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 406,
+     "end_line": 418,
+     "label": "BlueNorthAutoGarden.collectEast()"
+    }
+   ]
+  },
+  {
+   "id": "TO_LAST_SHOT",
+   "type": "decision",
+   "label": "TO_LAST_SHOT",
+   "sublabel": "balls, right side?",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 420,
+     "end_line": 427,
+     "label": "BlueNorthAutoGarden.driveToLastShot()"
+    }
+   ]
+  },
+  {
+   "id": "LAST_VOLLEY",
+   "type": "active",
+   "label": "LAST_VOLLEY",
+   "sublabel": "last shot",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAutoGarden.java",
+     "line": 179,
+     "end_line": 233,
+     "label": "BlueNorthAutoGarden.loop()"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t0",
+   "from": "TO_SOUTH",
+   "to": "SOUTH_VOLLEY",
+   "label": "has balls"
+  },
+  {
+   "id": "t1",
+   "from": "SOUTH_VOLLEY",
+   "to": "SOUTH_FLOWER",
+   "label": "shot over"
+  },
+  {
+   "id": "t2",
+   "from": "SOUTH_FLOWER",
+   "to": "PARK",
+   "label": "parking time"
+  },
+  {
+   "id": "t3",
+   "from": "TO_SOUTH",
+   "to": "SOUTH_FLOWER",
+   "label": "no balls"
+  },
+  {
+   "id": "t4",
+   "from": "SOUTH_FLOWER",
+   "to": "TO_EAST_FLOWER",
+   "label": "done before 16.5 s"
+  },
+  {
+   "id": "t5",
+   "from": "SOUTH_FLOWER",
+   "to": "TO_LAST_SHOT",
+   "label": "north up, before 20.5 s"
+  },
+  {
+   "id": "t6",
+   "from": "TO_EAST_FLOWER",
+   "to": "EAST_FLOWER",
+   "label": "there, intake down"
+  },
+  {
+   "id": "t7",
+   "from": "EAST_FLOWER",
+   "to": "TO_LAST_SHOT",
+   "label": "full, timed out, or 22 s"
+  },
+  {
+   "id": "t8",
+   "from": "TO_LAST_SHOT",
+   "to": "LAST_VOLLEY",
+   "label": "has balls, right side"
+  },
+  {
+   "id": "t9",
+   "from": "TO_LAST_SHOT",
+   "to": "PARK",
+   "label": "no balls, or too late"
+  },
+  {
+   "id": "t10",
+   "from": "LAST_VOLLEY",
+   "to": "PARK",
+   "label": "over, or tipped"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "Parking time",
+   "items": [
+    "It leaves when the way to the parking spot at 40 in/s, plus 0.5 s, would end at 29 s. It parks from any step except under the hive."
+   ]
+  }
+ ]
+}

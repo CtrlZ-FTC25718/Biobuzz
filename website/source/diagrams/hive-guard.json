@@ -1,0 +1,297 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "HiveGuard: one call to drive()",
+  "locale": "en",
+  "output": "hive-guard.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "OpMode or driver"
+    },
+    "backend": {
+     "label": "Team code"
+    },
+    "external": {
+     "label": "Library, sensor or screen"
+    },
+    "security": {
+     "label": "Fallback or no route"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "in",
+   "label": "Input"
+  },
+  {
+   "id": "lim",
+   "label": "Limits"
+  },
+  {
+   "id": "sol",
+   "label": "Speeds"
+  },
+  {
+   "id": "EX",
+   "label": "Exceptions",
+   "variant": "exception"
+  }
+ ],
+ "mainPath": [
+  "want",
+  "ahead",
+  "sides",
+  "gap",
+  "max",
+  "ok"
+ ],
+ "nodes": [
+  {
+   "id": "want",
+   "lane": "in",
+   "col": 0,
+   "type": "frontend",
+   "icon": "person",
+   "label": "Wanted speeds",
+   "sublabel": "69, 54 in/s, 6 rad/s",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 71,
+     "end_line": 85,
+     "label": "HiveGuard.drive()"
+    }
+   ]
+  },
+  {
+   "id": "ahead",
+   "lane": "in",
+   "col": 1,
+   "type": "backend",
+   "icon": "clock",
+   "label": "Look 0.08 s ahead",
+   "sublabel": "where commands act",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 89,
+     "end_line": 108,
+     "label": "HiveGuard.findLimits()"
+    }
+   ]
+  },
+  {
+   "id": "sides",
+   "lane": "lim",
+   "col": 1,
+   "type": "backend",
+   "icon": "search",
+   "label": "Both hive sides",
+   "sublabel": "x = 48 and 96",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 110,
+     "end_line": 121,
+     "label": "HiveGuard.addSide()"
+    }
+   ]
+  },
+  {
+   "id": "gap",
+   "lane": "lim",
+   "col": 2,
+   "type": "backend",
+   "icon": "filter",
+   "label": "6 gaps per side",
+   "sublabel": "corners and ends",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 125,
+     "end_line": 131,
+     "label": "HiveGuard.addSideEnds()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 133,
+     "end_line": 143,
+     "label": "HiveGuard.addRobotCorners()"
+    }
+   ]
+  },
+  {
+   "id": "max",
+   "lane": "lim",
+   "col": 3,
+   "type": "backend",
+   "icon": "lock",
+   "label": "Speed limit",
+   "sublabel": "4 in/s per inch",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 153,
+     "end_line": 170,
+     "label": "HiveGuard.addLimit()"
+    }
+   ]
+  },
+  {
+   "id": "ok",
+   "lane": "sol",
+   "col": 3,
+   "type": "backend",
+   "icon": "eye",
+   "label": "All limits kept?",
+   "sublabel": "within wanted",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 290,
+     "end_line": 295,
+     "label": "HiveGuard.isAllowed()"
+    }
+   ]
+  },
+  {
+   "id": "pass",
+   "lane": "sol",
+   "col": 5,
+   "type": "external",
+   "icon": "globe",
+   "label": "follower.manual",
+   "sublabel": "to the motors",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 71,
+     "end_line": 85,
+     "label": "HiveGuard.drive()"
+    }
+   ]
+  },
+  {
+   "id": "near",
+   "lane": "sol",
+   "col": 4,
+   "type": "backend",
+   "icon": "tool",
+   "label": "Closest speeds",
+   "sublabel": "slides along",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 248,
+     "end_line": 270,
+     "label": "HiveGuard.limitMove()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 230,
+     "end_line": 245,
+     "label": "HiveGuard.limitTurn()"
+    }
+   ]
+  },
+  {
+   "id": "lost",
+   "lane": "EX",
+   "col": 1,
+   "type": "security",
+   "icon": "failure",
+   "label": "Over 3 in inside",
+   "sublabel": "no limit: pose wrong",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 110,
+     "end_line": 121,
+     "label": "HiveGuard.addSide()"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e0",
+   "from": "want",
+   "to": "ahead",
+   "label": "sticks",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e1",
+   "from": "ahead",
+   "to": "sides",
+   "label": "pose",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e2",
+   "from": "sides",
+   "to": "gap",
+   "label": "no overlap",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e3",
+   "from": "gap",
+   "to": "max",
+   "label": "distance",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e4",
+   "from": "max",
+   "to": "ok",
+   "label": "limits",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e5",
+   "from": "ok",
+   "to": "near",
+   "label": "no"
+  },
+  {
+   "id": "e6",
+   "from": "ok",
+   "to": "pass",
+   "label": "yes: unchanged"
+  },
+  {
+   "id": "e7",
+   "from": "near",
+   "to": "pass",
+   "label": "changed"
+  },
+  {
+   "id": "e8",
+   "from": "sides",
+   "to": "lost",
+   "label": "body overlaps",
+   "variant": "security",
+   "role": "error"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "It trusts the pose",
+   "items": [
+    "A wrong position moves the protected lines too. Paths and autos do not go through HiveGuard."
+   ]
+  }
+ ]
+}

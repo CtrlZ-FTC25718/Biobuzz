@@ -1,0 +1,359 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "How the robot code fits together",
+  "locale": "en",
+  "output": "system.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "OpMode or driver"
+    },
+    "backend": {
+     "label": "Team code"
+    },
+    "external": {
+     "label": "Library, sensor or screen"
+    },
+    "database": {
+     "label": "File on the hub"
+    }
+   }
+  }
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "components": [
+  {
+   "id": "autos",
+   "type": "frontend",
+   "icon": "flag",
+   "label": "Autos",
+   "sublabel": "6 OpModes, one state machine each",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
+     "line": 137,
+     "end_line": 189,
+     "label": "BlueNorthAuto.loop()"
+    }
+   ],
+   "row": 0,
+   "col": 0
+  },
+  {
+   "id": "tele",
+   "type": "frontend",
+   "icon": "person",
+   "label": "TeleOp",
+   "sublabel": "RedTeleOp, BlueTeleOp",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 93,
+     "end_line": 102,
+     "label": "RedTeleOp.loop()"
+    }
+   ],
+   "row": 2,
+   "col": 0
+  },
+  {
+   "id": "robot",
+   "type": "backend",
+   "icon": "brain",
+   "label": "Robot",
+   "sublabel": "runs every part once per loop",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 104,
+     "end_line": 130,
+     "label": "Robot.update()"
+    }
+   ],
+   "row": 1,
+   "col": 1
+  },
+  {
+   "id": "route",
+   "type": "backend",
+   "icon": "search",
+   "label": "FieldRoute",
+   "sublabel": "paths around the hive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FieldRoute.java",
+     "line": 40,
+     "end_line": 47,
+     "label": "FieldRoute.to()"
+    }
+   ],
+   "row": 3,
+   "col": 1
+  },
+  {
+   "id": "guard",
+   "type": "backend",
+   "icon": "lock",
+   "label": "HiveGuard",
+   "sublabel": "slows driving near the hive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 71,
+     "end_line": 85,
+     "label": "HiveGuard.drive()"
+    }
+   ],
+   "row": 2,
+   "col": 2
+  },
+  {
+   "id": "shooter",
+   "type": "backend",
+   "icon": "tool",
+   "label": "Shooter + Turret",
+   "sublabel": "wheel, feeder, aiming",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
+     "line": 166,
+     "end_line": 176,
+     "label": "Shooter.updateShooter()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Turret.java",
+     "line": 139,
+     "end_line": 166,
+     "label": "Turret.track()"
+    }
+   ],
+   "row": 0,
+   "col": 2
+  },
+  {
+   "id": "intake",
+   "type": "backend",
+   "icon": "download",
+   "label": "Intake",
+   "sublabel": "motors, 4 ball sensors",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Intake.java",
+     "line": 43,
+     "end_line": 48,
+     "label": "Intake.update()"
+    }
+   ],
+   "row": 0,
+   "col": 3
+  },
+  {
+   "id": "status",
+   "type": "backend",
+   "icon": "eye",
+   "label": "GameStatus",
+   "sublabel": "which cell is up",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/GameStatus.java",
+     "line": 77,
+     "end_line": 93,
+     "label": "GameStatus.update()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/EarlyTipDetector.java",
+     "line": 53,
+     "end_line": 55,
+     "label": "EarlyTipDetector.seesTip()"
+    }
+   ],
+   "row": 0,
+   "col": 1
+  },
+  {
+   "id": "battery",
+   "type": "backend",
+   "icon": "chart",
+   "label": "BatteryMonitor",
+   "sublabel": "voltage model",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
+     "line": 47,
+     "end_line": 55,
+     "label": "BatteryMonitor.read()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryModel.java",
+     "line": 58,
+     "end_line": 62,
+     "label": "BatteryModel.predict()"
+    }
+   ],
+   "row": 1,
+   "col": 2
+  },
+  {
+   "id": "follower",
+   "type": "external",
+   "icon": "globe",
+   "label": "Pedro Follower",
+   "sublabel": "pose and path following",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java",
+     "line": 19,
+     "end_line": 25,
+     "label": "Constants.create()"
+    }
+   ],
+   "row": 3,
+   "col": 2
+  },
+  {
+   "id": "drive",
+   "type": "backend",
+   "icon": "server",
+   "label": "BufferedMecanum",
+   "sublabel": "wheel powers",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BufferedMecanum.java",
+     "line": 42,
+     "end_line": 52,
+     "label": "BufferedMecanum.applyDrive()"
+    }
+   ],
+   "row": 2,
+   "col": 3
+  },
+  {
+   "id": "log",
+   "type": "database",
+   "icon": "doc",
+   "label": "Logs on the hub",
+   "sublabel": "RunLog, BatteryLog, AutoEndPose",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RunLog.java",
+     "line": 41,
+     "end_line": 52,
+     "label": "RunLog.write()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/AutoEndPose.java",
+     "line": 17,
+     "end_line": 26,
+     "label": "AutoEndPose.save()"
+    }
+   ],
+   "row": 1,
+   "col": 3
+  }
+ ],
+ "connections": [
+  {
+   "id": "c0",
+   "from": "autos",
+   "to": "robot",
+   "label": "shoot, intake, end",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c1",
+   "from": "tele",
+   "to": "robot",
+   "label": "same actions",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c2",
+   "from": "tele",
+   "to": "route",
+   "label": "X button"
+  },
+  {
+   "id": "c3",
+   "from": "route",
+   "to": "follower",
+   "label": "path"
+  },
+  {
+   "id": "c4",
+   "from": "robot",
+   "to": "status",
+   "label": "pose, turret angle"
+  },
+  {
+   "id": "c5",
+   "from": "robot",
+   "to": "shooter",
+   "label": "phase, aim",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c6",
+   "from": "robot",
+   "to": "intake",
+   "label": "on, off, direction"
+  },
+  {
+   "id": "c7",
+   "from": "robot",
+   "to": "battery",
+   "label": "loads"
+  },
+  {
+   "id": "c8",
+   "from": "robot",
+   "to": "guard",
+   "label": "stick powers"
+  },
+  {
+   "id": "c9",
+   "from": "guard",
+   "to": "follower",
+   "label": "manual()"
+  },
+  {
+   "id": "c10",
+   "from": "follower",
+   "to": "drive",
+   "label": "drive powers",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c11",
+   "from": "battery",
+   "to": "log",
+   "label": "every loop",
+   "variant": "dashed"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "One rule for OpModes",
+   "items": [
+    "An OpMode only tells Robot what to do. Robot.update() does all of it, once per loop, in a fixed order."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Also used",
+   "items": [
+    "The autos send their own paths straight to the Pedro Follower."
+   ]
+  }
+ ]
+}

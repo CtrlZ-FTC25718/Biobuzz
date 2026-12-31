@@ -77,6 +77,12 @@ FTC team 25718 (CTRL+Z) robot code for the BIOBUZZ (2026-2027) season, built on 
 
 Hardware names passed to `hardwareMap.get` / Pedro config must match the robot configuration on the Control Hub, which is not in this repo.
 
+## Website
+
+`website/` is the team website, which documents this code: `site/` is the finished site and `source/` makes it. The same pages are the claude.ai artifact "CTRL+Z 25718" (slug `09aa88f7-a4a4-482a-ab50-718a668625a1`).
+
+**After every change to the robot code, update the website in the same piece of work, without being asked.** The steps are in `website/README.md`: correct the texts, numbers, calculators and diagrams that the change made wrong, build, check, and republish the changed files to the artifact if its tools are available and it belongs to the user. Commit the website together with the code when the user asks for a commit. On the team's computer, Node and Archify are in `website/.tools/` (gitignored).
+
 ## Git history
 
 Recent commits titled "Merge remote-tracking branch 'upstream/master'" are ordinary single-parent commits containing the team's own work. Use `git show --stat` or `git log -- <path>` to find changes rather than relying on the messages.

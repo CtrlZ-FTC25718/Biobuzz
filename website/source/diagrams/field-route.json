@@ -1,0 +1,232 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "FieldRoute: a path around the hive",
+  "locale": "en",
+  "output": "field-route.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "OpMode or driver"
+    },
+    "backend": {
+     "label": "Team code"
+    },
+    "security": {
+     "label": "Fallback or no route"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "in",
+   "label": "Start"
+  },
+  {
+   "id": "calc",
+   "label": "Search"
+  },
+  {
+   "id": "EX",
+   "label": "No route",
+   "variant": "exception"
+  }
+ ],
+ "mainPath": [
+  "press",
+  "flower",
+  "exit",
+  "ways",
+  "best",
+  "heading"
+ ],
+ "nodes": [
+  {
+   "id": "press",
+   "lane": "in",
+   "col": 0,
+   "type": "frontend",
+   "icon": "person",
+   "label": "X button",
+   "sublabel": "TeleOp",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 133,
+     "end_line": 147,
+     "label": "RedTeleOp.driveTo()"
+    }
+   ]
+  },
+  {
+   "id": "flower",
+   "lane": "in",
+   "col": 1,
+   "type": "backend",
+   "icon": "search",
+   "label": "Nearest flower",
+   "sublabel": "of four",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FieldRoute.java",
+     "line": 24,
+     "end_line": 30,
+     "label": "FieldRoute.nearestFlower()"
+    }
+   ]
+  },
+  {
+   "id": "exit",
+   "lane": "in",
+   "col": 2,
+   "type": "backend",
+   "icon": "upload",
+   "label": "Get clear first",
+   "sublabel": "to turn freely",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FieldRoute.java",
+     "line": 104,
+     "end_line": 119,
+     "label": "FieldRoute.exit()"
+    }
+   ]
+  },
+  {
+   "id": "ways",
+   "lane": "calc",
+   "col": 2,
+   "type": "backend",
+   "icon": "globe",
+   "label": "Try 17 ways",
+   "sublabel": "0, 1 or 2 corners",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FieldRoute.java",
+     "line": 50,
+     "end_line": 73,
+     "label": "FieldRoute.findWay()"
+    }
+   ]
+  },
+  {
+   "id": "best",
+   "lane": "calc",
+   "col": 3,
+   "type": "backend",
+   "icon": "filter",
+   "label": "Shortest clear one",
+   "sublabel": "margin kept",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FieldRoute.java",
+     "line": 76,
+     "end_line": 83,
+     "label": "FieldRoute.getLength()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FieldRoute.java",
+     "line": 122,
+     "end_line": 136,
+     "label": "FieldRoute.isClear()"
+    }
+   ]
+  },
+  {
+   "id": "heading",
+   "lane": "calc",
+   "col": 4,
+   "type": "backend",
+   "icon": "sync",
+   "label": "Turn evenly",
+   "sublabel": "by length",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FieldRoute.java",
+     "line": 86,
+     "end_line": 101,
+     "label": "FieldRoute.makePath()"
+    }
+   ]
+  },
+  {
+   "id": "under",
+   "lane": "EX",
+   "col": 2,
+   "type": "security",
+   "icon": "failure",
+   "label": "Under the hive",
+   "sublabel": "message, no path",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 133,
+     "end_line": 147,
+     "label": "RedTeleOp.driveTo()"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e0",
+   "from": "press",
+   "to": "flower",
+   "label": "pose",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e1",
+   "from": "flower",
+   "to": "exit",
+   "label": "target",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e2",
+   "from": "exit",
+   "to": "ways",
+   "label": "start",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e3",
+   "from": "ways",
+   "to": "best",
+   "label": "lengths",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e4",
+   "from": "best",
+   "to": "heading",
+   "label": "way",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e5",
+   "from": "exit",
+   "to": "under",
+   "label": "closer than 8 in",
+   "variant": "security",
+   "role": "error"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "The margin",
+   "items": [
+    "From the center to the farthest front corner, plus 1.2 in: 14.4 in, or 22.1 in with the flower intake down."
+   ]
+  }
+ ]
+}

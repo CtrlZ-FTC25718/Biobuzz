@@ -1,0 +1,276 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Two ways to notice a tip",
+  "locale": "en",
+  "output": "tip.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  },
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Library, sensor or screen"
+    },
+    "backend": {
+     "label": "Team code"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "cam",
+   "label": "Camera"
+  },
+  {
+   "id": "sure",
+   "label": "update(): certain"
+  },
+  {
+   "id": "early",
+   "label": "seesTip(): early"
+  },
+  {
+   "id": "use",
+   "label": "Robot and autos"
+  }
+ ],
+ "mainPath": [
+  "read",
+  "far",
+  "seen"
+ ],
+ "nodes": [
+  {
+   "id": "read",
+   "lane": "cam",
+   "col": 0,
+   "type": "external",
+   "icon": "eye",
+   "label": "Read the tags",
+   "sublabel": "Limelight, pipeline 0",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/GameStatus.java",
+     "line": 95,
+     "end_line": 103,
+     "label": "GameStatus.readCamera()"
+    }
+   ]
+  },
+  {
+   "id": "far",
+   "lane": "sure",
+   "col": 1,
+   "type": "backend",
+   "icon": "filter",
+   "label": "36 in from y = 72?",
+   "sublabel": "else: can't tell",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/GameStatus.java",
+     "line": 77,
+     "end_line": 93,
+     "label": "GameStatus.update()"
+    }
+   ]
+  },
+  {
+   "id": "seen",
+   "lane": "sure",
+   "col": 2,
+   "type": "backend",
+   "icon": "search",
+   "label": "Any own tag?",
+   "sublabel": "yes: near cell is up",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/GameStatus.java",
+     "line": 105,
+     "end_line": 127,
+     "label": "GameStatus.getState()"
+    }
+   ]
+  },
+  {
+   "id": "miss",
+   "lane": "sure",
+   "col": 3,
+   "type": "backend",
+   "icon": "clock",
+   "label": "Missing 0.8 s",
+   "sublabel": "where tags were seen",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/GameStatus.java",
+     "line": 137,
+     "end_line": 139,
+     "label": "GameStatus.shouldSeeTags()"
+    }
+   ]
+  },
+  {
+   "id": "state",
+   "lane": "use",
+   "col": 4,
+   "type": "backend",
+   "icon": "flag",
+   "label": "Game state",
+   "sublabel": "turret and wheel",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 211,
+     "end_line": 215,
+     "label": "Robot.updateGameState()"
+    }
+   ]
+  },
+  {
+   "id": "place",
+   "lane": "early",
+   "col": 1,
+   "type": "backend",
+   "icon": "globe",
+   "label": "At the first flower?",
+   "sublabel": "x 108-132, y 90-108",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/EarlyTipDetector.java",
+     "line": 68,
+     "end_line": 72,
+     "label": "EarlyTipDetector.isAtFirstFlower()"
+    }
+   ]
+  },
+  {
+   "id": "low",
+   "lane": "early",
+   "col": 2,
+   "type": "backend",
+   "icon": "chart",
+   "label": "Tags too low",
+   "sublabel": "0.2 s",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/EarlyTipDetector.java",
+     "line": 75,
+     "end_line": 84,
+     "label": "EarlyTipDetector.watchLowTags()"
+    }
+   ]
+  },
+  {
+   "id": "gone",
+   "lane": "early",
+   "col": 3,
+   "type": "backend",
+   "icon": "bell",
+   "label": "Tags missing",
+   "sublabel": "0.4 s, in view",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/EarlyTipDetector.java",
+     "line": 104,
+     "end_line": 113,
+     "label": "EarlyTipDetector.watchMissingTags()"
+    }
+   ]
+  },
+  {
+   "id": "auto",
+   "lane": "use",
+   "col": 5,
+   "type": "backend",
+   "icon": "brain",
+   "label": "Auto decides",
+   "sublabel": "which side next",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/GameStatus.java",
+     "line": 152,
+     "end_line": 154,
+     "label": "GameStatus.seesTip()"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e0",
+   "from": "read",
+   "to": "far",
+   "label": "pose, angle",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e1",
+   "from": "read",
+   "to": "place",
+   "label": "same tags"
+  },
+  {
+   "id": "e2",
+   "from": "far",
+   "to": "seen",
+   "label": "yes",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e3",
+   "from": "seen",
+   "to": "state",
+   "label": "yes"
+  },
+  {
+   "id": "e4",
+   "from": "seen",
+   "to": "miss",
+   "label": "no"
+  },
+  {
+   "id": "e5",
+   "from": "miss",
+   "to": "state",
+   "label": "far cell is up"
+  },
+  {
+   "id": "e6",
+   "from": "place",
+   "to": "low",
+   "label": "yes"
+  },
+  {
+   "id": "e7",
+   "from": "place",
+   "to": "gone",
+   "label": "no"
+  },
+  {
+   "id": "e8",
+   "from": "low",
+   "to": "auto",
+   "label": "tip"
+  },
+  {
+   "id": "e9",
+   "from": "gone",
+   "to": "auto",
+   "label": "tip"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Why two",
+   "items": [
+    "update() may move the turret to the other cell, so it must be right. seesTip() only helps an auto to choose its next way, so it may be faster and less certain."
+   ]
+  }
+ ]
+}

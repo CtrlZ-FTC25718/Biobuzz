@@ -1,0 +1,364 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "One TeleOp loop",
+  "locale": "en",
+  "output": "teleop.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "OpMode or driver"
+    },
+    "backend": {
+     "label": "Team code"
+    },
+    "external": {
+     "label": "Library, sensor or screen"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "pad",
+   "label": "Gamepad 1"
+  },
+  {
+   "id": "op",
+   "label": "RedTeleOp"
+  },
+  {
+   "id": "bot",
+   "label": "Robot"
+  }
+ ],
+ "mainPath": [
+  "sticks",
+  "drive",
+  "shoot",
+  "fly",
+  "intake",
+  "turret",
+  "update",
+  "tel"
+ ],
+ "nodes": [
+  {
+   "id": "sticks",
+   "lane": "pad",
+   "col": 0,
+   "type": "frontend",
+   "icon": "person",
+   "label": "Sticks, X, PS",
+   "sublabel": "driving",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 113,
+     "end_line": 125,
+     "label": "RedTeleOp.updateDriving()"
+    }
+   ]
+  },
+  {
+   "id": "lb",
+   "lane": "pad",
+   "col": 1,
+   "type": "frontend",
+   "icon": "flag",
+   "label": "Left bumper",
+   "sublabel": "shoot, stop",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 156,
+     "end_line": 166,
+     "label": "RedTeleOp.updateShooting()"
+    }
+   ]
+  },
+  {
+   "id": "yb",
+   "lane": "pad",
+   "col": 2,
+   "type": "frontend",
+   "icon": "star",
+   "label": "Y, left trigger",
+   "sublabel": "wheel, boost",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 168,
+     "end_line": 174,
+     "label": "RedTeleOp.updateFlywheel()"
+    }
+   ]
+  },
+  {
+   "id": "rb",
+   "lane": "pad",
+   "col": 3,
+   "type": "frontend",
+   "icon": "download",
+   "label": "RB, dpad",
+   "sublabel": "intakes",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 188,
+     "end_line": 199,
+     "label": "RedTeleOp.updateIntake()"
+    }
+   ]
+  },
+  {
+   "id": "ab",
+   "lane": "pad",
+   "col": 4,
+   "type": "frontend",
+   "icon": "sync",
+   "label": "A",
+   "sublabel": "track, hold",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 180,
+     "end_line": 184,
+     "label": "RedTeleOp.updateTurret()"
+    }
+   ]
+  },
+  {
+   "id": "drive",
+   "lane": "op",
+   "col": 0,
+   "type": "backend",
+   "icon": "globe",
+   "label": "updateDriving",
+   "sublabel": "sticks end a path",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 113,
+     "end_line": 125,
+     "label": "RedTeleOp.updateDriving()"
+    }
+   ]
+  },
+  {
+   "id": "shoot",
+   "lane": "op",
+   "col": 1,
+   "type": "backend",
+   "icon": "tool",
+   "label": "updateShooting",
+   "sublabel": "until empty",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 156,
+     "end_line": 166,
+     "label": "RedTeleOp.updateShooting()"
+    }
+   ]
+  },
+  {
+   "id": "fly",
+   "lane": "op",
+   "col": 2,
+   "type": "backend",
+   "icon": "clock",
+   "label": "updateFlywheel",
+   "sublabel": "preshoot, +100",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 168,
+     "end_line": 174,
+     "label": "RedTeleOp.updateFlywheel()"
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "lane": "op",
+   "col": 3,
+   "type": "backend",
+   "icon": "filter",
+   "label": "updateIntake",
+   "sublabel": "full: reject",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 202,
+     "end_line": 216,
+     "label": "RedTeleOp.runIntake()"
+    }
+   ]
+  },
+  {
+   "id": "turret",
+   "lane": "op",
+   "col": 4,
+   "type": "backend",
+   "icon": "search",
+   "label": "updateTurret",
+   "sublabel": "toggle",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 180,
+     "end_line": 184,
+     "label": "RedTeleOp.updateTurret()"
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "lane": "bot",
+   "col": 0,
+   "type": "backend",
+   "icon": "lock",
+   "label": "HiveGuard",
+   "sublabel": "limits stick drive",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
+     "line": 71,
+     "end_line": 85,
+     "label": "HiveGuard.drive()"
+    }
+   ]
+  },
+  {
+   "id": "update",
+   "lane": "bot",
+   "col": 4,
+   "type": "backend",
+   "icon": "brain",
+   "label": "robot.update",
+   "sublabel": "does all of it",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+     "line": 104,
+     "end_line": 130,
+     "label": "Robot.update()"
+    }
+   ]
+  },
+  {
+   "id": "tel",
+   "lane": "bot",
+   "col": 5,
+   "type": "external",
+   "icon": "eye",
+   "label": "Telemetry",
+   "sublabel": "state, lights",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+     "line": 234,
+     "end_line": 248,
+     "label": "RedTeleOp.showTelemetry()"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e0",
+   "from": "sticks",
+   "to": "drive",
+   "label": "stick or button"
+  },
+  {
+   "id": "e1",
+   "from": "lb",
+   "to": "shoot",
+   "label": "press"
+  },
+  {
+   "id": "e2",
+   "from": "yb",
+   "to": "fly",
+   "label": "press, hold"
+  },
+  {
+   "id": "e3",
+   "from": "rb",
+   "to": "intake",
+   "label": "press, hold"
+  },
+  {
+   "id": "e4",
+   "from": "ab",
+   "to": "turret",
+   "label": "press"
+  },
+  {
+   "id": "e5",
+   "from": "drive",
+   "to": "guard",
+   "label": "no path running"
+  },
+  {
+   "id": "e6",
+   "from": "drive",
+   "to": "shoot",
+   "label": "then",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e7",
+   "from": "shoot",
+   "to": "fly",
+   "label": "then",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e8",
+   "from": "fly",
+   "to": "intake",
+   "label": "then",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e9",
+   "from": "intake",
+   "to": "turret",
+   "label": "then",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e10",
+   "from": "turret",
+   "to": "update",
+   "label": "then",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e11",
+   "from": "update",
+   "to": "tel",
+   "label": "then",
+   "variant": "emphasis"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Same for both alliances",
+   "items": [
+    "BlueTeleOp extends RedTeleOp and only changes the hive and the first game state."
+   ]
+  }
+ ]
+}

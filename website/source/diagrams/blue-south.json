@@ -1,0 +1,142 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Blue South Auto",
+  "locale": "en",
+  "output": "blue-south.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "mainPath": [
+  "LINE_UP",
+  "WAIT_FOR_TIP",
+  "SHOOT",
+  "COLLECT",
+  "PARK"
+ ],
+ "states": [
+  {
+   "id": "LINE_UP",
+   "type": "start",
+   "label": "LINE_UP",
+   "sublabel": "to the front of the flower",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
+     "line": 134,
+     "end_line": 138,
+     "label": "BlueSouthAuto.lineUp()"
+    }
+   ]
+  },
+  {
+   "id": "WAIT_FOR_TIP",
+   "type": "waiting",
+   "label": "WAIT_FOR_TIP",
+   "sublabel": "intake down, wheel ready",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
+     "line": 140,
+     "end_line": 145,
+     "label": "BlueSouthAuto.waitForTip()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
+     "line": 125,
+     "end_line": 132,
+     "label": "BlueSouthAuto.watchForTip()"
+    }
+   ]
+  },
+  {
+   "id": "SHOOT",
+   "type": "active",
+   "label": "SHOOT",
+   "sublabel": "the four preloads",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
+     "line": 148,
+     "end_line": 155,
+     "label": "BlueSouthAuto.shootPreloads()"
+    }
+   ]
+  },
+  {
+   "id": "COLLECT",
+   "type": "active",
+   "label": "COLLECT",
+   "sublabel": "shoots what it collects",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
+     "line": 157,
+     "end_line": 165,
+     "label": "BlueSouthAuto.collect()"
+    }
+   ]
+  },
+  {
+   "id": "PARK",
+   "type": "success",
+   "label": "PARK",
+   "sublabel": "loading zone",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
+     "line": 168,
+     "end_line": 176,
+     "label": "BlueSouthAuto.park()"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t0",
+   "from": "LINE_UP",
+   "to": "WAIT_FOR_TIP",
+   "label": "arrived"
+  },
+  {
+   "id": "t1",
+   "from": "WAIT_FOR_TIP",
+   "to": "SHOOT",
+   "label": "south tag seen, then 2 s"
+  },
+  {
+   "id": "t2",
+   "from": "SHOOT",
+   "to": "COLLECT",
+   "label": "balls gone, intake down"
+  },
+  {
+   "id": "t3",
+   "from": "COLLECT",
+   "to": "PARK",
+   "label": "27.7 s"
+  },
+  {
+   "id": "t4",
+   "from": "WAIT_FOR_TIP",
+   "to": "PARK",
+   "label": "27.7 s, never tipped",
+   "variant": "security"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "Needs a partner",
+   "items": [
+    "The partner tips the hive from the north. Without a tip, or without the camera, it never shoots and parks with the preloads."
+   ]
+  }
+ ]
+}

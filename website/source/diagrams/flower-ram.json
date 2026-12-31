@@ -1,0 +1,93 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "FlowerRam: one ram, then stay",
+  "locale": "en",
+  "output": "flower-ram.html",
+  "quality_profile": "standard",
+  "repository": {
+   "url": "https://github.com/CtrlZ-FTC25718/Biobuzz",
+   "revision": "bcdefc7f88dec10ecf3d8aac544414d82c1aeef5",
+   "link_mode": "local-only"
+  }
+ },
+ "mainPath": [
+  "RAM_AND_WAIT",
+  "BACK_OUT",
+  "STAY"
+ ],
+ "states": [
+  {
+   "id": "RAM_AND_WAIT",
+   "type": "start",
+   "label": "RAM_AND_WAIT",
+   "sublabel": "0.65 s in, then 1.5 s",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerRam.java",
+     "line": 39,
+     "end_line": 42,
+     "label": "FlowerRam.start()"
+    },
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerRam.java",
+     "line": 44,
+     "end_line": 60,
+     "label": "FlowerRam.update()"
+    }
+   ]
+  },
+  {
+   "id": "BACK_OUT",
+   "type": "active",
+   "label": "BACK_OUT",
+   "sublabel": "8 in, at speed 0.6",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerRam.java",
+     "line": 75,
+     "end_line": 81,
+     "label": "FlowerRam.lineOut()"
+    }
+   ]
+  },
+  {
+   "id": "STAY",
+   "type": "success",
+   "label": "STAY",
+   "sublabel": "5 in forward again",
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerRam.java",
+     "line": 63,
+     "end_line": 65,
+     "label": "FlowerRam.isBackIn()"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t0",
+   "from": "RAM_AND_WAIT",
+   "to": "BACK_OUT",
+   "label": "2.15 s passed"
+  },
+  {
+   "id": "t1",
+   "from": "BACK_OUT",
+   "to": "STAY",
+   "label": "there, or 1.2 s"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Shooting",
+   "items": [
+    "The autos only shoot from STAY on. It ends 3 in from where the flower stopped the robot."
+   ]
+  }
+ ]
+}
