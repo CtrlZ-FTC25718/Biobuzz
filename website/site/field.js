@@ -15,7 +15,7 @@ function drawField(host,opt={}){
  if(opt.names!==false){const t=(x,y,m,a='middle',c='var(--soft)')=>el('text',{x,y:fy(y),'font-size':4.4,'text-anchor':a,fill:c},s,m);t(72,70.3,'hive');t(72,138,'north');t(72,3,'south');t(141,85.5,'flower','end','var(--blue)');t(3,37,'flower','start','var(--red)');t(105,3,'flower','start','var(--blue)');t(38.5,138,'flower','end','var(--red)')}
  return s}
 function drawPath(svg,pts,at){return el('path',Object.assign({d:'M'+pts.map(p=>p[0]+' '+fy(p[1])).join('L'),fill:'none','stroke-width':1.2,'stroke-linejoin':'round','stroke-linecap':'round'},at),svg)}
-function robotShape(svg,c){const g=el('g',{},svg);g.flower=el('rect',{x:10,y:-7,width:9,height:14,fill:c,'fill-opacity':.22,stroke:c,'stroke-width':.5,'stroke-dasharray':'1.4 1'},g);el('rect',{x:-8,y:-8.625,width:18,height:17.25,fill:'var(--panel)','fill-opacity':.75,stroke:c,'stroke-width':1},g);el('path',{d:'M3 -4L8 0L3 4',fill:'none',stroke:c,'stroke-width':1.4},g);el('circle',{r:1,fill:c},g);g.set=(p,down)=>{g.setAttribute('transform',`translate(${p[0]} ${fy(p[1])}) rotate(${-p[2]})`);g.flower.style.display=down?'':'none'};return g}
+function robotShape(svg,c){const g=el('g',{},svg);g.flower=el('rect',{x:10,y:-7,width:7,height:14,fill:c,'fill-opacity':.22,stroke:c,'stroke-width':.5,'stroke-dasharray':'1.4 1'},g);el('rect',{x:-8,y:-8.625,width:18,height:17.25,fill:'var(--panel)','fill-opacity':.75,stroke:c,'stroke-width':1},g);el('path',{d:'M3 -4L8 0L3 4',fill:'none',stroke:c,'stroke-width':1.4},g);el('circle',{r:1,fill:c},g);g.set=(p,down)=>{g.setAttribute('transform',`translate(${p[0]} ${fy(p[1])}) rotate(${-p[2]})`);g.flower.style.display=down?'':'none'};return g}
 function near(p){return p.map((v,i)=>i<2?v.toFixed(1):Math.round(180-((180-v)%360+360)%360))}
 // Path explorer. host has data-auto="BlueNorthAuto"
 function explorer(host){const D=window.DATA.routes, name=host.dataset.auto, A=D[name], c=name.startsWith('Red')?'var(--red)':'var(--blue)';
@@ -26,7 +26,7 @@ function explorer(host){const D=window.DATA.routes, name=host.dataset.auto, A=D[
  const hot=drawPath(svg,paths[0][1],{stroke:'var(--purple)','stroke-width':2});const bot=robotShape(svg,c);
  const list=document.createElement('div');list.className='paths';const range=document.createElement('input');range.type='range';range.min=0;range.max=60;range.value=30;
  const lab=document.createElement('label');lab.textContent='Move the robot along the path';lab.append(range);const out=document.createElement('div');out.className='read';out.setAttribute('aria-live','polite');
- const down=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';down.append(cb,' Flower intake down (19 in reach)');let cur=0;
+ const down=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';down.append(cb,' Flower intake down (17 in reach)');let cur=0;
  function show(){const p=paths[cur][1][+range.value],n=near(p);hot.setAttribute('d','M'+paths[cur][1].map(q=>q[0]+' '+fy(q[1])).join('L'));bot.set(p,cb.checked);out.textContent=`x ${n[0]}  y ${n[1]}  heading ${n[2]}°`;[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur))}
  paths.forEach(([k],i)=>{const b=document.createElement('button');b.type='button';const t=document.createElement('code');t.textContent=k;b.append(t);b.onclick=()=>{cur=i;show()};list.append(b)});
  range.oninput=show;cb.onchange=show;ctl.append(list,lab,out,down);show()}

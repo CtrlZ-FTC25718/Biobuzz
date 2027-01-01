@@ -1,7 +1,7 @@
 // Opens every page in headless Chrome at desktop and phone size, and prints errors, broken links and overflow.
 // node check.mjs <empty folder for screenshots> [part of a page name]
 import {spawn} from 'child_process'; import http from 'http'; import fs from 'fs'; import path from 'path'; import {fileURLToPath} from 'url';
-const W=path.join(path.dirname(fileURLToPath(import.meta.url)),'../site'), OUT=process.argv[2], only=process.argv[3]; const T={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml'};
+const W=path.join(path.dirname(fileURLToPath(import.meta.url)),'../site'), OUT=process.argv[2], only=process.argv[3]; const T={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',png:'image/png'};
 const srv=http.createServer((q,r)=>{const p=path.join(W,decodeURIComponent(q.url.split('?')[0].replace('favicon.ico','site.css')));if(!fs.existsSync(p)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[p.split('.').pop()]||'text/plain'});fs.createReadStream(p).pipe(r)}).listen(0,'127.0.0.1');
 await new Promise(r=>srv.on('listening',r)); const port=srv.address().port;
 const ch=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+path.resolve(OUT,'chrome'),'about:blank'],{stdio:['ignore','ignore','pipe']});

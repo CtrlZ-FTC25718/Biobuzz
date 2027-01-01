@@ -66,9 +66,9 @@ public class BlueNorthAuto extends AutoOpMode {
 
     // In front of the flowers, and pushed into them. They stop the robot at about x = 127 or y = 18.
     private static final Pose EAST = POSES.of(118, 96, 0);
-    private static final Pose EAST_PUSH = POSES.of(127.5, 96, 0);
+    private static final Pose EAST_PUSH = POSES.of(125.5, 96, 0);
     private static final Pose EAST_CLEAR = POSES.of(115, 96, 0); // Out of the flower, before any turning
-    private static final Pose SOUTH_PUSH = POSES.of(96, 14.5, -90);
+    private static final Pose SOUTH_PUSH = POSES.of(94, 14.5, -90);
     private static final Pose IN_SOUTH_FLOWER = POSES.of(96, 17, -90); // In the middle of the pushes
 
     private static final Pose BESIDE_HIVE = POSES.of(115, 62, -90);
@@ -282,12 +282,8 @@ public class BlueNorthAuto extends AutoOpMode {
         if (robot.isShooting()) robot.stop();
         if (!isTipped() && shootAgain()) return;
         if (isSouthUp()) robot.preShoot(); // Ready for the balls from the flower
-        if (state == State.LAST_VOLLEY) { // Shot from the flower, with the flower intake down
-            lastVolleyDone = true;
-            startSouthFlower();
-        } else {
-            backUp();
-        }
+        if (state == State.LAST_VOLLEY) lastVolleyDone = true;
+        backUp(); // The flower intake is up, and needs room to go down
     }
 
     private void backUp() {
@@ -311,10 +307,11 @@ public class BlueNorthAuto extends AutoOpMode {
         setState(State.SOUTH_FLOWER);
     }
 
-    /** While the south is up, shoots what it collects until it is time to park. */
+    /** While the south is up, collects and shoots in turns until it is time to park. */
     private void collectSouth() {
         if (isSouthUp()) {
             shootFromFlower();
+            if (state == State.LAST_VOLLEY) return;
         } else {
             if (robot.isShooting()) robot.stop(); // Tipped, so the balls would miss
             robot.intake();
@@ -330,19 +327,20 @@ public class BlueNorthAuto extends AutoOpMode {
         flowerRam.update();
     }
 
+    /** Collects, and raises the flower intake for the volley. finishSouthVolley() then goes back for more. */
     private void shootFromFlower() {
-        if (!flowerRam.isBackIn()) {
-            robot.intake();
-        } else if (!robot.isShooting()) {
-            robot.shootWhileCollecting();
-            shotInFlower = true;
-        }
+        robot.intake();
+        if (!flowerRam.hasReturned() || !robot.hasBalls()) return;
+        robot.flowerUp();
+        shotInFlower = true;
+        shootSecondSide(State.LAST_VOLLEY);
     }
 
     /** Stays at the flower, which is near enough to SECOND_SHOOT_POSE to shoot from. */
     private void startLastVolley() {
         if (follower.following()) return;
         if (robot.getSeenBalls() > 0) {
+            robot.flowerUp();
             shootSecondSide(State.LAST_VOLLEY);
             return;
         }

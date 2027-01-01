@@ -23,8 +23,8 @@ import org.firstinspires.ftc.teamcode.field.GameState;
  *    TO_NORTH_FLOWER.</li>
  * <li>The flower intake goes up on the way. NORTH_VOLLEY, if it still has its balls in the north: right at the flower, with the
  *    flower intake up. Then TO_NORTH_FLOWER backs up to lower it.</li>
- * <li>NORTH_FLOWER: while the north is up, it stays there and shoots what it collects. If not, it collects, and shoots once
- *    more: TO_LAST_SHOT, LAST_VOLLEY and back to NORTH_FLOWER.</li>
+ * <li>NORTH_FLOWER: collects. LAST_VOLLEY shoots from there with the flower intake up, if the north is not up after
+ *    TO_LAST_SHOT. Then TO_NORTH_FLOWER backs up to lower it, and it goes on until it is time to park.</li>
  * <li>PARK in the red loading zone, at PARK_FROM_SOUTH or PARK_FROM_NORTH, from any step.</li></ol>
  * It never takes balls to a flower that it could shoot first: if some are left after a volley, it shoots once more.
  * Without balls it skips a shot. The flower intake stays down from the first flower until about halfway to the north.
@@ -265,12 +265,8 @@ public class RedSouthAuto extends AutoOpMode {
         if (robot.isShooting()) robot.stop();
         if (!isTipped() && shootAgain()) return;
         if (isNorthUp()) robot.preShoot(); // Ready for the balls from the flower
-        if (state == State.LAST_VOLLEY) { // Shot from the flower, with the flower intake down
-            lastVolleyDone = true;
-            startNorthFlower();
-        } else {
-            backUp();
-        }
+        if (state == State.LAST_VOLLEY) lastVolleyDone = true;
+        backUp(); // The flower intake is up, and needs room to go down
     }
 
     private void backUp() {
@@ -294,10 +290,11 @@ public class RedSouthAuto extends AutoOpMode {
         setState(State.NORTH_FLOWER);
     }
 
-    /** While the north is up, shoots what it collects until it is time to park. */
+    /** While the north is up, collects and shoots in turns until it is time to park. */
     private void collectNorth() {
         if (isNorthUp()) {
             shootFromFlower();
+            if (state == State.LAST_VOLLEY) return;
         } else {
             if (robot.isShooting()) robot.stop(); // Tipped, so the balls would miss
             robot.intake();
@@ -313,20 +310,28 @@ public class RedSouthAuto extends AutoOpMode {
         flowerRam.update();
     }
 
+    /** Collects, and raises the flower intake for the volley. finishNorthVolley() then goes back for more. */
     private void shootFromFlower() {
-        if (!flowerRam.isBackIn()) {
-            robot.intake();
-        } else if (!robot.isShooting()) {
-            robot.shootWhileCollecting();
-            shotInFlower = true;
-        }
+        robot.intake();
+        boolean full = robot.isFull() && robot.getSpeed() < STOPPED; // No need to wait for more
+        if (!full && !(flowerRam.hasReturned() && robot.hasBalls())) return;
+        shotInFlower = true;
+        shootAtFlower();
+    }
+
+    /** With the flower intake up. Stops pushing, as the robot would slide into the flower then. */
+    private void shootAtFlower() {
+        follower.hold(follower.pose());
+        robot.setPathSpeed(1);
+        robot.flowerUp();
+        shootSecondSide(State.LAST_VOLLEY);
     }
 
     /** Stays at the flower, which is near enough to SECOND_SHOOT_POSE to shoot from. */
     private void startLastVolley() {
-        if (follower.following()) return;
+        if (robot.getSpeed() > STOPPED) return; // Not by the path, as it never ends while the flower is in the way
         if (robot.getSeenBalls() > 0) {
-            shootSecondSide(State.LAST_VOLLEY);
+            shootAtFlower();
             return;
         }
         robot.stopPreShoot();

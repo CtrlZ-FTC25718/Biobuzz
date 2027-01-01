@@ -20,3 +20,5 @@ Open `site/index.html` in a browser. It works without a server. The fonts come f
 6. `node source/check.mjs <empty folder>` opens every page in Chrome, at desktop and phone size. It prints errors, broken links and overflow, and saves pictures.
 
 `source/data/lab.json` holds the recorded shots, spin-ups and battery readings that the charts show.
+
+The page "Engineering portfolio" shows `source/static/portfolio-*.png` and offers `portfolio.pdf`. These are copies from the team's Portfolio folder, which is not in this repository. Replace them when the portfolio changes. The published site does not serve Word files to the public, so the Word version is only in that folder.

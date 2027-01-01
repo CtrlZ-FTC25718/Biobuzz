@@ -95,8 +95,8 @@ loadScripts(document, 'script');</script>
     TO_NORTH_FLOWER.</li>
  <li>The flower intake goes up on the way. NORTH_VOLLEY, if it still has its balls in the north: right at the flower, with the
     flower intake up. Then TO_NORTH_FLOWER backs up to lower it.</li>
- <li>NORTH_FLOWER: while the north is up, it stays there and shoots what it collects. If not, it collects, and shoots once
-    more: TO_LAST_SHOT, LAST_VOLLEY and back to NORTH_FLOWER.</li>
+ <li>NORTH_FLOWER: collects. LAST_VOLLEY shoots from there with the flower intake up, if the north is not up after
+    TO_LAST_SHOT. Then TO_NORTH_FLOWER backs up to lower it, and it goes on until it is time to park.</li>
  <li>PARK in the red loading zone, at PARK_FROM_SOUTH or PARK_FROM_NORTH, from any step.</li></ol>
  It never takes balls to a flower that it could shoot first: if some are left after a volley, it shoots once more.
  Without balls it skips a shot. The flower intake stays down from the first flower until about halfway to the north.

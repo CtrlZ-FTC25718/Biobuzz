@@ -73,6 +73,11 @@ class FlowerRam {
         return step == Step.STAY;
     }
 
+    /** Whether it stands in the flower again after backing out. */
+    boolean hasReturned() {
+        return step == Step.STAY && (!follower.following() || stepTimer.seconds() > DRIVE_IN_SECONDS);
+    }
+
     private void drive(Path path, double speed, Step next) {
         robot.setPathSpeed(speed);
         follower.follow(path);

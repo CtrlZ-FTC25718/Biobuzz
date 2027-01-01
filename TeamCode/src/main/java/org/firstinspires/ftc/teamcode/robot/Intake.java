@@ -18,6 +18,9 @@ public class Intake {
 
     private boolean frontOn;
     private boolean backOn;
+    private boolean backingUp;
+    private boolean clearing;
+    private boolean rejectsWhenFull;
     private int frontDirection = 1; // 1 takes balls in, -1 pushes them out
     private int backDirection = 1;
 
@@ -44,9 +47,13 @@ public class Intake {
     /** Call once per loop. Reads the sensors and runs the motors as set below. */
     public void update() {
         updateBallCount();
-        boolean blocked = isFull() && frontDirection > 0; // Full only stops it from taking in more
-        frontMotor.setPower(frontOn && !blocked ? frontDirection : 0.0);
-        backMotor.setPower(backOn ? backDirection : 0.0);
+        boolean full = isFull() && frontOn && frontDirection > 0; // Full only stops it from taking in more
+        boolean rejecting = full && rejectsWhenFull;
+        double front = frontOn ? frontDirection : 0;
+        if (full) front = rejecting ? -1 : 0;
+        double back = backOn && !(rejecting && backDirection > 0) ? backDirection : 0;
+        frontMotor.setPower(clearing ? -1 : front);
+        backMotor.setPower(clearing || backingUp ? -1 : back);
     }
 
     /** Only reads the sensors. */
@@ -78,6 +85,27 @@ public class Intake {
     /** Turns only the back motor on or off. */
     public void setBackOn(boolean on) {
         backOn = on;
+    }
+
+    /** While true, the back motor pushes out, whatever else it is told. For a ball that is stuck in the feeder. */
+    public void setBackingUp(boolean backingUp) {
+        this.backingUp = backingUp;
+    }
+
+    /** While true, both motors push out, whatever else they are told. */
+    public void setClearing(boolean clearing) {
+        this.clearing = clearing;
+    }
+
+    /** Whether the front motor pushes balls out and the back one stops while it is told to take in, but is full. Else the front one stops. */
+    public void setRejectsWhenFull(boolean rejects) {
+        rejectsWhenFull = rejects;
+    }
+
+    /** Of both motors. @param direction 1 to take balls in, -1 to push them out */
+    public void setDirection(int direction) {
+        setFrontDirection(direction);
+        setBackDirection(direction);
     }
 
     /** @param direction 1 to take balls in, -1 to push them out */

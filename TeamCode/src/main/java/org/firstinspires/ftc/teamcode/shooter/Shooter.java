@@ -20,7 +20,8 @@ import java.util.concurrent.TimeUnit;
  * The flywheel and the feeder, on top of the turret. A shot goes through these steps, see updateShooter():
  * <ol><li>startFire(): the wheel spins up until it is ready, or until {@link ShooterConfig}.AUTO_TIMEOUT in an auto.</li>
  * <li>After ShooterConfig.PRE_FEED_SECONDS the feeder pulses, one ball per pulse.</li>
- * <li>The shot ends after the duration given to startFire(). If a pulse released no ball, there are extra ones, see expectBalls().</li></ol>
+ * <li>The shot ends after the duration given to startFire(). If a pulse released no ball, there are extra ones, and if the last ball is
+ * stuck, the feeder backs up first, see expectBalls() and setBallsSeen().</li></ol>
  * All settings are in ShooterConfig.
  * @author CTRL+Z 25718
  */
@@ -58,13 +59,13 @@ public class Shooter extends Turret {
     private double feederPower = 0;
     private boolean feedAllowed = true; // While false, no new pulse starts
     private double nextPulse = 0; // When the next pulse may start, in seconds after fireStart
+    private boolean backingUp = false; // To get the last ball unstuck
+    private boolean pushLong = false; // The next pulse, as it comes after backing up
+    private double tryEnd = 0; // When backing up and the pulse after it are over. This and backUpEnd are in seconds after fireStart
+    private double backUpEnd = 0;
     private volatile boolean pulsing = false; // While true, only endPulse() may change the feeder motor
-
-    // Extra pulses
     private static final double DECIDE_SECONDS = 0.12; // Before the end of a shot: longer than a loop, and the last ball is out
-    private final BallCounter counter = new BallCounter();
-    private int expectedBalls = 0; // 0 if not known
-    private int extraPulses = 0; // In this shot
+    private final BallTracker balls = new BallTracker(); // Decides on long and extra pulses
 
     /**
      * @param startAngle Where the turret points right now, in degrees
@@ -105,8 +106,10 @@ public class Shooter extends Turret {
         shotTimer.reset();
         fireStart = 0;
         ballsSettled = true;
-        expectedBalls = 0;
-        extraPulses = 0;
+        balls.startShot();
+        backingUp = false;
+        pushLong = false;
+        tryEnd = 0;
         setFeederPower(0);
         isSpinning = true;
     }
@@ -159,8 +162,16 @@ public class Shooter extends Turret {
      * Tells the present shot how many balls it has to fire. If the wheel has lost speed fewer times by the end of the shot, it goes
      * on for up to MAX_EXTRA_PULSES.
      */
-    public void expectBalls(int balls) {
-        expectedBalls = balls;
+    public void expectBalls(int count) {
+        balls.expectBalls(count);
+    }
+
+    /**
+     * Tells in every loop whether the sensors see any ball. Without one, pulses are LAST_PULSE_SECONDS long, and a shot does not end
+     * before the wheel has lost speed to the last ball, or one such pulse is over. Not needed if that is not known.
+     */
+    public void setBallsSeen(boolean seen) {
+        balls.setBallsSeen(seen);
     }
 
     /** While false, a running shot feeds no more balls. */
@@ -191,8 +202,14 @@ public class Shooter extends Turret {
         readVelocity();
         updateSteadiness();
         if (isSpinning && isReadyToFeed()) startFeeding();
-        if (isFeeding()) addPulseIfNeeded();
-        if (isNearShotEnd()) setFeederPower(ShooterConfig.LOAD_FEEDER_POWER); // No more pulses
+        if (isFeeding()) {
+            addPulseIfNeeded();
+            updateBackUp();
+        } else {
+            backingUp = false;
+        }
+        if (backingUp) setFeederPower(-ShooterConfig.FEEDER_POWER);
+        else if (isNearShotEnd() && (isFiring() || feederPower >= 0)) setFeederPower(ShooterConfig.LOAD_FEEDER_POWER); // No more pulses
         else if (isFeeding()) feed();
         if (!pulsing) feederMotor.setPower(feederPower * battery.getScale(1));
         // Not while balls are fed, as a change then would disturb the shot
@@ -225,7 +242,7 @@ public class Shooter extends Turret {
     private void startFeeding() {
         isSpinning = false;
         nextPulse = 0;
-        counter.reset();
+        balls.startFeeding();
         fireStart = shotTimer.seconds() + (quickStart ? 0 : ShooterConfig.PRE_FEED_SECONDS);
     }
 
@@ -241,20 +258,58 @@ public class Shooter extends Turret {
         setFeederPower(ShooterConfig.PULSE_GAP_POWER); // Applies once the pulse has ended
         if (!feedAllowed || pulsing || getFeedingTime() < nextPulse) return;
 
-        double length = nextPulse == 0 ? ShooterConfig.FIRST_PULSE_SECONDS : ShooterConfig.PULSE_SECONDS;
+        double length = getPulseLength();
         pulsing = true;
         feederMotor.setPower(ShooterConfig.FEEDER_POWER); // Tuned without battery correction
         ThreadPool.getDefaultScheduler().schedule(this::endPulse, Math.round(length * 1000), TimeUnit.MILLISECONDS);
         nextPulse = getFeedingTime() + length + ShooterConfig.PULSE_GAP_SECONDS;
     }
 
+    private double getPulseLength() {
+        boolean isLast = balls.isLastBall();
+        if (isLast || pushLong) {
+            balls.countLastPulse();
+            pushLong = false;
+            return ShooterConfig.LAST_PULSE_SECONDS;
+        }
+        return nextPulse == 0 ? ShooterConfig.FIRST_PULSE_SECONDS : ShooterConfig.PULSE_SECONDS;
+    }
+
+    /**
+     * If even a long pulse left the last ball between the sensors and the wheel, runs the feeder backward until a sensor sees it. A long
+     * pulse follows, and the shot lasts long enough for it. If no sensor sees a ball, there is none, and the shot ends.
+     */
+    private void updateBackUp() {
+        double now = getFeedingTime();
+        boolean pulseOver = !pulsing && now > nextPulse - ShooterConfig.PULSE_GAP_SECONDS + DECIDE_SECONDS;
+        boolean enabled = ShooterConfig.PULSE_FEEDER && ShooterConfig.BACK_UP_SECONDS > 0 && feedAllowed;
+        if (!backingUp && !pushLong && enabled && pulseOver && balls.isLastBallStuck()) {
+            backingUp = true;
+            balls.countBackUp();
+            backUpEnd = now + ShooterConfig.BACK_UP_SECONDS;
+            tryEnd = backUpEnd + ShooterConfig.LAST_PULSE_SECONDS + 2 * DECIDE_SECONDS;
+            fireDuration = Math.max(fireDuration, tryEnd + ShooterConfig.SHOT_END_SECONDS);
+        } else if (backingUp && balls.isBallSeenNow()) {
+            backingUp = false;
+            pushLong = true;
+            nextPulse = now;
+        } else if (backingUp && now > backUpEnd) {
+            backingUp = false;
+            balls.setDeadZoneEmpty();
+            tryEnd = now;
+            fireDuration = now + ShooterConfig.SHOT_END_SECONDS;
+            nextPulse = fireDuration;
+        }
+    }
+
     /** At the end of a shot: makes it long enough for one more pulse if a ball is still missing. */
     private void addPulseIfNeeded() {
-        counter.update(getLastVelocity(), targetVelocity);
+        balls.update(getLastVelocity(), targetVelocity);
         if (fireDuration - getFeedingTime() > DECIDE_SECONDS || !isMissingBalls()) return;
-        extraPulses++;
+        balls.countExtraPulse();
         double start = Math.max(nextPulse, getFeedingTime());
-        fireDuration = start + DECIDE_SECONDS + ShooterConfig.SHOT_END_SECONDS;
+        // Long enough to see after the pulse whether the ball is stuck, see updateBackUp()
+        fireDuration = start + 2 * DECIDE_SECONDS + Math.max(ShooterConfig.SHOT_END_SECONDS, ShooterConfig.LAST_PULSE_SECONDS);
     }
 
     /** Runs on a background thread. */
@@ -309,19 +364,34 @@ public class Shooter extends Turret {
         return getPhase() == Phase.FEED;
     }
 
-    /** Whether fewer balls were fired than expected, and there can still be an extra pulse. */
+    /** Whether a ball seems to be left that the sensors do not see, and there can still be an extra pulse. */
     public boolean isMissingBalls() {
-        return counter.getCount() < expectedBalls && extraPulses < ShooterConfig.MAX_EXTRA_PULSES;
+        return isFeeding() && getFeedingTime() < tryEnd || balls.isMissingBalls();
+    }
+
+    /** Whether the feeder runs backward to get the last ball unstuck. The back intake should too. */
+    public boolean isBackingUp() {
+        return backingUp;
+    }
+
+    /** Whether a ball seems to be between the sensors and the wheel: the sensors are empty, but the wheel has not lost speed since. */
+    public boolean isBallInDeadZone() {
+        return balls.isInDeadZone();
+    }
+
+    /** How many times the feeder backed up in the present or last shot. */
+    public int getBackUps() {
+        return balls.getBackUps();
     }
 
     /** How many balls the present or last shot has fired, by the speed of the wheel. */
     public int getFiredBalls() {
-        return counter.getCount();
+        return balls.getFiredBalls();
     }
 
     /** How many extra pulses the present or last shot needed. */
     public int getExtraPulses() {
-        return extraPulses;
+        return balls.getExtraPulses();
     }
 
     /** From SHOT_END_SECONDS before the end of a shot until as long after it. */

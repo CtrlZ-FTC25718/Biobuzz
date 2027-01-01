@@ -12,13 +12,14 @@ export function hype({SRC,FILES,classes}){
  ['sysid','We turned it into a formula','Push the wheel, record it, and find the two numbers that describe it. They helped us choose how long to wait between balls.','sysid','How we measured it'],
  ['shape','The idea we threw out','We taught the wheel to speed up before the balls arrive. It cut the misses by about half. Then something simpler beat it.','shaping','Reference shaping']];
  return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>CTRL+Z 25718</title>
+<html lang="en"><head><meta charset="utf-8"><title>CTRL+Z 25718</title><link rel="icon" href="icon.png">
 <meta name="claude:search" content="Front page of FTC team CTRL+Z, number 25718, for the BIOBUZZ season: lines of robot code, estimated points per match, and the most unusual features of the robot, with links to the full code documentation.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="hype.css"></head><body class="hype">
 <main>
 <section class="hero"><div class="name">
+<img class="logo" src="logo.png" alt="Team logo: a penguin with a crown in front of blue flames" width="480" height="480">
 <h1><button type="button" id="undo" aria-label="CTRL+Z. Rewind the robot"><span class="key ctrl">CTRL</span><span class="plus">+</span><span class="key z">Z</span></button></h1>
 <p class="num">25718</p>
 <p class="say">Our robot shoots, collects and changes sides on its own. Press <b>Ctrl+Z</b> and it takes it all back.</p>

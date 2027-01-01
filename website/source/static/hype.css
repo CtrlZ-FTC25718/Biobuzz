@@ -2,6 +2,7 @@
 body.hype{display:block;color-scheme:dark;--bg:#07050c;color:var(--ink)}
 .hype main{max-width:1320px;margin:0 auto;padding:0 clamp(18px,4vw,56px) 80px}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:min(100vh,860px);padding:28px 0}
+.logo{display:block;width:clamp(120px,15vw,190px);height:auto;margin:0 0 18px -8px}
 .hype h1{margin:0;font-size:clamp(64px,10.6vw,148px);line-height:1}
 #undo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.09em;font:inherit;color:#fff}
 #undo:focus-visible{outline:3px solid var(--gold);outline-offset:10px;border-radius:12px}

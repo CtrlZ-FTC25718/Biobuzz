@@ -30,7 +30,7 @@ public class Robot {
 
     /** Size of the robot, in inches from its odometry center. SIDE counts for both sides. */
     public static final double FRONT = 10, BACK = 8, SIDE = 8.625;
-    static final double FLOWER_REACH = 9; // How far the flower intake sticks out past the front when down, about
+    static final double FLOWER_REACH = 7.25; // How far the flower intake sticks out past the front when down, about
     private static final double FLOWER_MOVE_SECONDS = 0.5; // Until it is really up or down
 
     // The field, in inches. The turret aims at the middle of the opening of the raised cell, and the velocity is for its distance
@@ -62,6 +62,7 @@ public class Robot {
     private final TurretAim aim;
     private final PositionFinder position;
     private final HiveGuard hiveGuard;
+    private boolean hiveGuardOn = true; // For drive(). The paths of autos are always guarded
     private final boolean isRed;
     private final boolean isAuto;
 
@@ -79,6 +80,11 @@ public class Robot {
     private boolean ballsSeen = false; // Whether the sensors saw a ball while feeding
     private final ElapsedTime shotTimer = new ElapsedTime(); // Time since shoot()
     private final ElapsedTime emptyTimer = new ElapsedTime(); // Time since a ball was last seen while feeding
+
+    // After a volley in an auto: runs everything backward, in case a ball is left before the wheel
+    private boolean clearing = false;
+    private boolean ballReturned = false; // Whether a sensor saw a ball in the last loop
+    private final ElapsedTime clearTimer = new ElapsedTime(); // Time since it started
 
     // Spinning the wheel up early
     private boolean slot1Loaded = false; // In the last loop
@@ -129,28 +135,38 @@ public class Robot {
     public void update() {
         // Read everything before any new command
         battery.read();
+        turretZero.watchSwitch();
         follower.update();
+        turretZero.watchSwitch();
         battery.writeLog();
         if (isAuto) LastAuto.save(follower.pose(), isRed, gameState);
         else LastAuto.clear(); // Wrong from now on, as the robot drives
 
         // Balls
         updateShot();
+        updateClearing();
+        intake.setBackingUp(shooter.isBackingUp());
+        intake.setClearing(clearing);
+        intake.setRejectsWhenFull(isAuto && !isShooting()); // TeleOp does this itself
         intake.update();
         updatePreShoot();
+        turretZero.watchSwitch();
         if (!alarm.updateLights()) indicators.update(canShoot());
 
         // Aim
         updateGameState();
         matchLog.updateBallCount();
         aimTurret();
+        turretZero.watchSwitch();
 
         // Feeder and wheel
         updateFeeder();
         battery.predict(); // With the new drive powers
+        shooter.setBallsSeen(shot == Shot.COLLECTING || intake.getBallCount() > 0); // While collecting, more may come any time
         shooter.updateShooter();
 
         matchLog.update();
+        turretZero.watchSwitch();
         updateBias();
         if (shooter.isPreFiring()) shooter.preFire(nominalVelocity + bias); // The robot moves
     }
@@ -183,7 +199,7 @@ public class Robot {
         boolean settled = intake.isSettled(ShooterConfig.LOAD_SETTLE_SECONDS)
                 || shotTimer.seconds() > MAX_SETTLE_SECONDS
                 || shot == Shot.LOADED && intake.readSlot1();
-        shooter.setBallsSettled(settled && !aim.isComingBack());
+        shooter.setBallsSettled(settled);
         intake.setBackOn(!settled);
         // The wheel is spinning, so never push a ball that is already in the slot
         boolean slotFree = !intake.readSlot1();
@@ -208,14 +224,34 @@ public class Robot {
 
     private void finishShot() {
         if (shot != Shot.COLLECTING) {
-            matchLog.recordEvent(String.format(Locale.US, "fired %d of %d; %d extra pulses", shooter.getFiredBalls(), loadedBalls, shooter.getExtraPulses()));
+            matchLog.recordEvent(String.format(Locale.US, "fired %d of %d; %d extra pulses; %d back-ups%s", shooter.getFiredBalls(), loadedBalls,
+                    shooter.getExtraPulses(), shooter.getBackUps(), shooter.isBallInDeadZone() ? "; last ball stuck" : ""));
         }
         shot = Shot.NONE;
         intake.setOn(false);
+        startClearing();
+    }
+
+    /** Not with balls in the sensors, as the front intake would push them out. */
+    private void startClearing() {
+        if (!isAuto || ended || ShooterConfig.CLEAR_SECONDS <= 0 || hasBalls()) return;
+        clearing = true;
+        ballReturned = false;
+        clearTimer.reset();
+    }
+
+    /** Ends once two readings in a row show a ball, as one can be a flicker. */
+    private void updateClearing() {
+        if (!clearing) return;
+        boolean seen = intake.getBallCount() > 0;
+        boolean found = seen && ballReturned;
+        ballReturned = seen;
+        if (found) matchLog.recordEvent("ball came back after the volley");
+        if (found || clearTimer.seconds() > ShooterConfig.CLEAR_SECONDS) clearing = false;
     }
 
     private void updateCollectingShot() {
-        shooter.setFeedAllowed(getSpeed() < ShooterConfig.MAX_COLLECT_SHOT_SPEED && !aim.isComingBack());
+        shooter.setFeedAllowed(getSpeed() < ShooterConfig.MAX_COLLECT_SHOT_SPEED);
         shooter.setBallsSettled(true); // Nothing to wait for, as more balls keep coming
         intake.setFrontOn(true);
         // Until the feeder starts, never push a ball that is already in the slot into the wheel
@@ -254,7 +290,7 @@ public class Robot {
             if (detected != null) gameState = detected;
         }
         if (turretZero.isTurning() || !position.update()) return;
-        aim.resetBias();
+        aim.usePosition(wasUnknown);
         GameState state = position.getState(isRed);
         if (wasUnknown && state != null) gameState = state;
     }
@@ -263,10 +299,14 @@ public class Robot {
         if (turretZero.update(!isPositionUnknown(), position.isMeasuring())) {
             aim.release();
             if (turretZero.isTurningBack()) finishZeroing();
-        } else if (gameState == null || !tracking || isZeroing() || isPositionUnknown()) {
+        } else if (!tracking || isZeroing()) {
+            aim.hold();
+        } else if (isPositionUnknown()) {
+            aim.aimAtTags();
+        } else if (gameState == null) {
             aim.hold();
         } else {
-            aim.track(getTargetY(), isSouthUp(), getSpeed(), isShooting());
+            aim.track(getTargetY(), getSpeed());
         }
     }
 
@@ -274,7 +314,9 @@ public class Robot {
     private void updateFeeder() {
         if (shooter.isFiring()) return;
         double power = 0;
-        if (intake.isBackOn()) {
+        if (clearing) {
+            power = -ShooterConfig.FEEDER_POWER;
+        } else if (intake.isBackOn()) {
             boolean backward = intake.getBackDirection() < 0;
             if (backward && feederReversed) power = -ShooterConfig.FEEDER_POWER;
             else if (!backward && !intake.readSlot1()) power = ShooterConfig.LOAD_FEEDER_POWER;
@@ -304,6 +346,7 @@ public class Robot {
     /** Shoots the balls that are loaded, in {@link ShooterConfig}.FEED_SECONDS. */
     public void shoot() {
         intake.setOn(false); // update() runs the back one when needed
+        clearing = false;
         shotTimer.reset();
         shot = Shot.NORMAL;
         loadedBalls = 0;
@@ -325,13 +368,13 @@ public class Robot {
     public void shootWhileCollecting() {
         shoot();
         shot = Shot.COLLECTING;
-        intake.setFrontDirection(1);
-        intake.setBackDirection(1);
+        intake.setDirection(1);
         shooter.startQuickFire(bias, COLLECT_SHOT_SECONDS);
     }
 
     /** Turns off the intake and the flywheel. Does not affect driving or the turret. */
     public void stop() {
+        if (isShooting()) startClearing();
         shot = Shot.NONE;
         ballsWaiting = false;
         startedByBall = false;
@@ -378,8 +421,7 @@ public class Robot {
     /** Takes balls in. Also ends any rejecting or reversing. */
     public void intake() {
         if (isShooting()) return;
-        intake.setFrontDirection(1);
-        intake.setBackDirection(1);
+        intake.setDirection(1);
         intake.setOn(true); // update() runs the feeder
     }
 
@@ -399,8 +441,7 @@ public class Robot {
     /** Runs both intakes backward. Set the directions back to 1 afterwards. */
     public void reverseIntake() {
         if (isShooting()) return;
-        intake.setFrontDirection(-1);
-        intake.setBackDirection(-1);
+        intake.setDirection(-1);
         intake.setOn(true);
         feederReversed = false;
     }
@@ -440,8 +481,7 @@ public class Robot {
 
     /** Moves the balls without update() and without the wheel, for init. @param direction 1 for in, -1 for out, 0 to stop */
     public void wiggleIntake(int direction) {
-        intake.setFrontDirection(direction < 0 ? -1 : 1);
-        intake.setBackDirection(direction < 0 ? -1 : 1);
+        intake.setDirection(direction < 0 ? -1 : 1);
         intake.setOn(direction != 0);
         intake.update();
         updateFeeder();
@@ -482,10 +522,24 @@ public class Robot {
         ((BufferedMecanum) follower.drivetrain).setAutoSpeed(speed);
     }
 
-    /** Drives by hand, with powers from -1 to 1 (forward, left and counterclockwise are positive), without touching the hive. */
+    /**
+     * Drives by hand, with powers from -1 to 1 (forward, left and counterclockwise are positive), without touching the hive unless
+     * the protection is off.
+     */
     public void drive(double forward, double strafe, double turn) {
-        if (isPositionUnknown()) follower.manual(forward, strafe, turn); // It would slow down in the wrong places
+        boolean guarded = hiveGuardOn && !isPositionUnknown(); // Without the position it would slow down in the wrong places
+        if (!guarded) follower.manual(forward, strafe, turn);
         else hiveGuard.drive(forward, strafe, turn, getFrontLength());
+    }
+
+    /** Turns the protection of the hive in {@link #drive} off, or on again. It is on at init. */
+    public void toggleHiveGuard() {
+        hiveGuardOn = !hiveGuardOn;
+    }
+
+    /** Whether {@link #drive} keeps the robot off the hive once its position is known. */
+    public boolean isHiveGuardOn() {
+        return hiveGuardOn;
     }
 
     /** How fast the robot moves, in in/s. */
@@ -496,7 +550,7 @@ public class Robot {
 
     /** Whether the robot was just slowed down to stay off the hive. */
     public boolean isSlowedByHive() {
-        return !isPositionUnknown() && hiveGuard.isSlowing();
+        return hiveGuardOn && !isPositionUnknown() && hiveGuard.isSlowing();
     }
 
     /** Inches from the odometry center to the front, with the flower intake if it is down. */
@@ -513,7 +567,7 @@ public class Robot {
      * what the camera sees. After that, it turns the alarm on if the two do not match any more.
      *
      * <p>Without an auto (see {@link LastAuto}), the position is unknown until the camera sees the tags. Until then the turret
-     * stays at 180 degrees, the wheel uses its normal velocity, and nothing slows the robot down near the hive. The position
+     * looks for them, the wheel uses its normal velocity, and nothing slows the robot down near the hive. The position
      * of the follower means nothing until then.
      */
     public void findPosition() {
@@ -563,11 +617,23 @@ public class Robot {
         aim.resetBias();
         if (turretZero.isZeroed()) position.correctTurret(turretZero.getCorrection());
         matchLog.recordEvent("turret " + turretZero.getStatus());
+        if (!turretZero.isZeroed()) alarm.start();
+        if (isPositionUnknown() && tracking) turretZero.skipTurningBack(); // Turns to the tags that it saw, if any
     }
 
     /** Whether the switch at the clip angle is on, which it never is with the turret at the back. */
     public boolean isTurretSwitchOn() {
         return turretZero.isSwitchOn();
+    }
+
+    /** What is wrong with the connection of that switch, or empty, see {@link TurretZero#getSwitchProblem()}. */
+    public String getTurretSwitchProblem() {
+        return turretZero.getSwitchProblem();
+    }
+
+    /** Whether that switch was on since the robot was turned on. */
+    public boolean isTurretSwitchSeen() {
+        return turretZero.isSwitchSeen();
     }
 
     /** Whether zeroTurret() is still at work, so the turret does not aim. */
@@ -580,7 +646,7 @@ public class Robot {
         return turretZero.getStatus();
     }
 
-    /** For telemetry: by how much the camera corrects the aim, or that the turret looks for tags. */
+    /** For telemetry: by how much the camera corrects the aim. */
     public String getAimStatus() {
         return aim.getStatus();
     }
@@ -588,11 +654,6 @@ public class Robot {
     /** For telemetry: what the limit switch found wrong with the turret angle, or empty. */
     public String getClipStatus() {
         return aim.getClipStatus();
-    }
-
-    /** False keeps the turret from looking for tags, for while it is normal that there are none. */
-    public void setSweepAllowed(boolean allowed) {
-        aim.setSweepAllowed(allowed);
     }
 
     /** False holds the turret at 180 degrees, the back of the robot. */
@@ -666,6 +727,7 @@ public class Robot {
      */
     public void end() {
         ended = true;
+        clearing = false;
         setTracking(false);
         stop();
     }

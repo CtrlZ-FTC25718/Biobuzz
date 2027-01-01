@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
  * <pre>
  * Driving
  *   Right stick: forward, backward, strafe. Left stick: turn. Slows down before it would touch the sides of the hive.
+ *   Right stick, pressed down: hive protection off. Again: on.
  *   X: line up in front of the nearest flower. Moving a stick ends it.
  *   PS button, between the sticks: tells the robot that it is at the START position below. Drive there first. Also during init.
  * Shooting
@@ -33,8 +34,8 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
  *   feeder reversed. The last two not during a shot.
  * </pre>
  * It starts where the last auto ended. The first time that the robot stands still where the camera sees the tags of the hives, the
- * camera corrects the position. Without an auto before it, the robot does not know where it is until then: the turret stays at
- * the back, X does nothing and the hive protection is off.
+ * camera corrects the position. Without an auto before it, the robot does not know where it is until then: the turret turns until the
+ * camera sees a hive, X does nothing and the hive protection is off. The lights flash red once it is found.
  * The lights blink red and orange for 4 seconds, and the gamepads rumble, if the last auto was for the other alliance (also
  * during init), or if the camera later sees the robot somewhere else than the odometry. Then drive to the START position and
  * press PS.
@@ -124,6 +125,7 @@ public class RedTeleOp extends OpMode {
             resetToStart();
             autoDriving = false; // Its path would start somewhere else now
         }
+        if (gamepad1.rightStickButtonWasPressed()) robot.toggleHiveGuard();
         if (gamepad1.xWasPressed()) driveTo(FieldRoute.nearestFlower(follower.pose()));
 
         boolean sticksMoved = isMoved(gamepad1.right_stick_y) || isMoved(gamepad1.right_stick_x) || isMoved(gamepad1.left_stick_x);
@@ -265,6 +267,7 @@ public class RedTeleOp extends OpMode {
         telemetry.addData("Flower intake", robot.isFlowerDown() ? "DOWN" : "up");
         telemetry.addData("Tags", robot.getVisibleTags());
         telemetry.addData("Pose", follower.pose());
+        if (!robot.isHiveGuardOn()) telemetry.addLine("HIVE PROTECTION IS OFF. Press the right stick to turn it on");
         if (robot.isSlowedByHive()) telemetry.addLine("SLOWED BY THE HIVE");
         telemetry.addLine(message);
         telemetry.update();

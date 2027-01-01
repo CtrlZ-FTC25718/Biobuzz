@@ -81,7 +81,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Points the turret at the hive, also when the odometry or the turret angle is wrong:
  <ul><li><a href="../vision/AimBias.html" title="class in org.firstinspires.ftc.teamcode.vision"><code>AimBias</code></a> measures how far the tags are from where they should be, and the turret turns by that much more. The lights
  flash blue for a small correction and red for a large one.</li>
- <li>If the camera sees no tags for a while where it should, <a href="../shooter/TagSweep.html" title="class in org.firstinspires.ftc.teamcode.shooter"><code>TagSweep</code></a> looks for them.</li>
+ <li>While the position of the robot is unknown, it points at the tags that the camera sees, so that it can measure the position.</li>
  <li><a href="../shooter/ClipGuard.html" title="class in org.firstinspires.ftc.teamcode.shooter"><code>ClipGuard</code></a> stops the turret at the limit switch.</li></ul></div>
 </section>
 <section class="summary">
@@ -116,35 +116,35 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getBias()" class="member-name-link">getBias</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#aimAtTags()" class="member-name-link">aimAtTags</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">For while the position of the robot is not known: points at the tags that the camera sees, or else to the back.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getBias()" class="member-name-link">getBias</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">By how many degrees the camera corrects the aim.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getClipStatus()" class="member-name-link">getClipStatus</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getClipStatus()" class="member-name-link">getClipStatus</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">For telemetry: what the limit switch found wrong with the turret angle, or empty.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCorrectedAngle()" class="member-name-link">getCorrectedAngle</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCorrectedAngle()" class="member-name-link">getCorrectedAngle</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The turret angle as if the odometry were right, in radians.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStatus()" class="member-name-link">getStatus</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStatus()" class="member-name-link">getStatus</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">For telemetry: how the camera corrects the aim.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hold()" class="member-name-link">hold</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Turns the turret to the back of the robot.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isComingBack()" class="member-name-link">isComingBack</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hold()" class="member-name-link">hold</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Whether the turret still turns back after a sweep, so nothing should be fired yet.</div>
+<div class="block">Turns the turret to the back of the robot.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#release()" class="member-name-link">release</a>()</code></div>
@@ -157,17 +157,15 @@ loadScripts(document, 'script');</script>
 <div class="block">For when the position or the turret angle was corrected in another way.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSweepAllowed(boolean)" class="member-name-link">setSweepAllowed</a><wbr>(boolean&nbsp;allowed)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#track(double,double)" class="member-name-link">track</a><wbr>(double&nbsp;targetY,
+ double&nbsp;speed)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">False keeps it from looking for tags, for while it is normal that there are none.</div>
+<div class="block">Turns the turret to the hive.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#track(double,boolean,double,boolean)" class="member-name-link">track</a><wbr>(double&nbsp;targetY,
- boolean&nbsp;southUp,
- double&nbsp;speed,
- boolean&nbsp;shooting)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#usePosition(boolean)" class="member-name-link">usePosition</a><wbr>(boolean&nbsp;wasUnknown)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Turns the turret to the hive.</div>
+<div class="block">For when the camera has found the position.</div>
 </div>
 </div>
 </div>
@@ -221,19 +219,30 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="track(double,boolean,double,boolean)">
+<section class="detail" id="aimAtTags()">
+<h3>aimAtTags</h3>
+<div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">aimAtTags</span>()</div>
+<div class="block">For while the position of the robot is not known: points at the tags that the camera sees, or else to the back.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="track(double,double)">
 <h3>track</h3>
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">track</span><wbr><span class="parameters">(double&nbsp;targetY,
- boolean&nbsp;southUp,
- double&nbsp;speed,
- boolean&nbsp;shooting)</span></div>
+ double&nbsp;speed)</span></div>
 <div class="block">Turns the turret to the hive.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>targetY</code> - Where it aims</dd>
-<dd><code>southUp</code> - Which side of the hive is up</dd>
-<dd><code>shooting</code> - Whether a shot is running, so it must not sweep</dd>
+<dd><code>speed</code> - Of the robot, in in/s</dd>
 </dl>
+</section>
+</li>
+<li>
+<section class="detail" id="usePosition(boolean)">
+<h3>usePosition</h3>
+<div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">usePosition</span><wbr><span class="parameters">(boolean&nbsp;wasUnknown)</span></div>
+<div class="block">For when the camera has found the position. The turret now aims, which is a large correction if it was unknown before.</div>
 </section>
 </li>
 <li>
@@ -244,24 +253,10 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="setSweepAllowed(boolean)">
-<h3>setSweepAllowed</h3>
-<div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">setSweepAllowed</span><wbr><span class="parameters">(boolean&nbsp;allowed)</span></div>
-<div class="block">False keeps it from looking for tags, for while it is normal that there are none.</div>
-</section>
-</li>
-<li>
 <section class="detail" id="getCorrectedAngle()">
 <h3>getCorrectedAngle</h3>
 <div class="member-signature"><span class="return-type">double</span>&nbsp;<span class="element-name">getCorrectedAngle</span>()</div>
 <div class="block">The turret angle as if the odometry were right, in radians.</div>
-</section>
-</li>
-<li>
-<section class="detail" id="isComingBack()">
-<h3>isComingBack</h3>
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">isComingBack</span>()</div>
-<div class="block">Whether the turret still turns back after a sweep, so nothing should be fired yet.</div>
 </section>
 </li>
 <li>

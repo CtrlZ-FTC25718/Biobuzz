@@ -54,7 +54,9 @@ public class ShooterPowerTesting extends OpMode {
         shooter.track();
 
         readButtons();
+        shooter.setBallsSeen(intake.getBallCount() > 0);
         shooter.updateShooter();
+        intake.setBackingUp(shooter.isBackingUp());
         intake.update();
         stopFeederAtSlot1();
 

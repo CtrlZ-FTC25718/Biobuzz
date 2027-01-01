@@ -43,7 +43,7 @@
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
      "line": 262,
-     "end_line": 274,
+     "end_line": 270,
      "label": "RedSouthAuto.finishNorthVolley()"
     }
    ]
@@ -52,12 +52,12 @@
    "id": "NORTH_FLOWER",
    "type": "active",
    "label": "NORTH_FLOWER",
-   "sublabel": "collects and shoots",
+   "sublabel": "collects",
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
-     "line": 298,
-     "end_line": 314,
+     "line": 294,
+     "end_line": 311,
      "label": "RedSouthAuto.collectNorth()"
     }
    ]
@@ -70,8 +70,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
-     "line": 346,
-     "end_line": 351,
+     "line": 351,
+     "end_line": 356,
      "label": "RedSouthAuto.park()"
     }
    ]
@@ -84,8 +84,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
-     "line": 282,
-     "end_line": 290,
+     "line": 278,
+     "end_line": 286,
      "label": "RedSouthAuto.driveToNorthFlower()"
     }
    ]
@@ -98,8 +98,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
-     "line": 326,
-     "end_line": 335,
+     "line": 331,
+     "end_line": 340,
      "label": "RedSouthAuto.startLastVolley()"
     }
    ]
@@ -108,12 +108,12 @@
    "id": "LAST_VOLLEY",
    "type": "active",
    "label": "LAST_VOLLEY",
-   "sublabel": "from the flower",
+   "sublabel": "at flower, intake up",
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
      "line": 262,
-     "end_line": 274,
+     "end_line": 270,
      "label": "RedSouthAuto.finishNorthVolley()"
     }
    ]
@@ -165,7 +165,7 @@
   {
    "id": "t7",
    "from": "LAST_VOLLEY",
-   "to": "NORTH_FLOWER",
+   "to": "TO_NORTH_FLOWER",
    "label": "balls gone"
   },
   {
@@ -179,6 +179,12 @@
    "from": "TO_LAST_SHOT",
    "to": "PARK",
    "label": "empty, no last shot"
+  },
+  {
+   "id": "t10",
+   "from": "NORTH_FLOWER",
+   "to": "LAST_VOLLEY",
+   "label": "north up: has balls"
   }
  ],
  "cards": [

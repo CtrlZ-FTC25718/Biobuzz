@@ -137,7 +137,7 @@ public class TagLocalizer {
         boolean any = false;
         for (LLResultTypes.FiducialResult tag : tags) {
             int id = tag.getFiducialId();
-            if (id < 30 || id > 45) continue; // Not on a hive
+            if (!isOnHive(id)) continue;
             double right = tag.getTargetXDegrees(), up = tag.getTargetYDegrees();
             Sighting sighting = sightings.get(id);
             if (sighting != null && Math.hypot(right - sighting.right, up - sighting.up) > MAX_TAG_CHANGE) {
@@ -300,10 +300,15 @@ public class TagLocalizer {
                 turretY - TURRET_FORWARD * Math.sin(heading) - TURRET_LEFT * Math.cos(heading), Field.wrap(heading));
     }
 
-    // ---- For AimBias, with single tags. Only raised cells, which makes less than a degree of difference
+    // ---- For the aim, with single tags. Only raised cells, which makes less than a degree of difference
 
     static boolean isOnHive(int id, boolean red) {
-        return id >= 30 && id <= 45 && isRed(id) == red;
+        return isOnHive(id) && isRed(id) == red;
+    }
+
+    /** Whether this tag is on one of the hives. */
+    public static boolean isOnHive(int id) {
+        return id >= 30 && id <= 45;
     }
 
     /** From the robot to the tag along the floor, in inches. */
@@ -314,14 +319,17 @@ public class TagLocalizer {
     /** How much farther counterclockwise the camera sees a tag than the odometry and the turret angle say, in radians. */
     static double getBearingError(LLResultTypes.FiducialResult tag, Pose odometry, double turretAngle) {
         int id = tag.getFiducialId();
-        double[] fromCamera = getFloorPlace(tag.getTargetXDegrees(), tag.getTargetYDegrees(), getTagHeight(true) - CAMERA_HEIGHT);
-        double seen = Math.atan2(CAMERA_LEFT + fromCamera[1], CAMERA_FORWARD + fromCamera[0]); // From the turret axis
-
         double cos = Math.cos(odometry.heading()), sin = Math.sin(odometry.heading());
         double axisX = odometry.x() + TURRET_FORWARD * cos - TURRET_LEFT * sin;
         double axisY = odometry.y() + TURRET_FORWARD * sin + TURRET_LEFT * cos;
         double expected = Math.atan2(getTagY(id, true) - axisY, getTagX(id) - axisX) - odometry.heading() - turretAngle;
-        return Field.wrap(seen - expected);
+        return Field.wrap(getBearing(tag) - expected);
+    }
+
+    /** Where the turret axis sees a tag, in radians counterclockwise from where the turret points. */
+    public static double getBearing(LLResultTypes.FiducialResult tag) {
+        double[] fromCamera = getFloorPlace(tag.getTargetXDegrees(), tag.getTargetYDegrees(), getTagHeight(true) - CAMERA_HEIGHT);
+        return Math.atan2(CAMERA_LEFT + fromCamera[1], CAMERA_FORWARD + fromCamera[0]);
     }
 
     private static boolean isInField(Pose pose) {

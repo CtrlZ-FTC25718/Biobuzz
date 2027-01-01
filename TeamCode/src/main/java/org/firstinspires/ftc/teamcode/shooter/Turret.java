@@ -20,8 +20,8 @@ import org.firstinspires.ftc.teamcode.field.Field;
 public class Turret {
     // Servo power per radian of error, per radian/s of error change, and to overcome friction
     private static final double KP = 0.38;
-    private static final double KD = 0.01805;
-    private static final double KF = 0.04;
+    private static final double KD = 0.02; //0.01805
+    private static final double KF = 0.035; //0.04
     private static final double FRICTION_THRESHOLD = 0.01; // Radians. KF is not used for smaller errors
 
     private static final double GEAR_RATIO = 1.0 / 3.0; // Turret turns per encoder turn
@@ -143,11 +143,6 @@ public class Turret {
     /** The angle in radians, as of the last updateState(). */
     public double getState() {
         return angle;
-    }
-
-    /** Degrees from the turret to where it was last told to turn, without the sign. */
-    public double getErrorDegrees() {
-        return Math.abs(Math.toDegrees(lastError));
     }
 
     /** Degrees from the turret to the back of the robot (180), -180 to 180. The turret itself counts the back as -180. */

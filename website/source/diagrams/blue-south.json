@@ -28,8 +28,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
-     "line": 101,
-     "end_line": 105,
+     "line": 99,
+     "end_line": 103,
      "label": "BlueSouthAuto.lineUp()"
     }
    ]
@@ -42,14 +42,14 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
-     "line": 107,
-     "end_line": 112,
+     "line": 105,
+     "end_line": 110,
      "label": "BlueSouthAuto.waitForTip()"
     },
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
-     "line": 91,
-     "end_line": 99,
+     "line": 90,
+     "end_line": 97,
      "label": "BlueSouthAuto.watchForTip()"
     }
    ]
@@ -62,8 +62,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
-     "line": 115,
-     "end_line": 123,
+     "line": 113,
+     "end_line": 121,
      "label": "BlueSouthAuto.shootPreloads()"
     }
    ]
@@ -76,8 +76,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
-     "line": 125,
-     "end_line": 133,
+     "line": 123,
+     "end_line": 131,
      "label": "BlueSouthAuto.collect()"
     }
    ]
@@ -90,8 +90,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
-     "line": 136,
-     "end_line": 144,
+     "line": 134,
+     "end_line": 142,
      "label": "BlueSouthAuto.park()"
     }
    ]

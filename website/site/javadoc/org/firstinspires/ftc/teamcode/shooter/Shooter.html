@@ -83,7 +83,8 @@ loadScripts(document, 'script');</script>
 <div class="block">The flywheel and the feeder, on top of the turret. A shot goes through these steps, see updateShooter():
  <ol><li>startFire(): the wheel spins up until it is ready, or until <a href="ShooterConfig.html" title="class in org.firstinspires.ftc.teamcode.shooter"><code>ShooterConfig</code></a>.AUTO_TIMEOUT in an auto.</li>
  <li>After ShooterConfig.PRE_FEED_SECONDS the feeder pulses, one ball per pulse.</li>
- <li>The shot ends after the duration given to startFire(). If a pulse released no ball, there are extra ones, see expectBalls().</li></ol>
+ <li>The shot ends after the duration given to startFire(). If a pulse released no ball, there are extra ones, and if the last ball is
+ stuck, the feeder backs up first, see expectBalls() and setBallsSeen().</li></ol>
  All settings are in ShooterConfig.</div>
 </section>
 <section class="summary">
@@ -135,89 +136,109 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#expectBalls(int)" class="member-name-link">expectBalls</a><wbr>(int&nbsp;balls)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#expectBalls(int)" class="member-name-link">expectBalls</a><wbr>(int&nbsp;count)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Tells the present shot how many balls it has to fire.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getExtraPulses()" class="member-name-link">getExtraPulses</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getBackUps()" class="member-name-link">getBackUps</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">How many times the feeder backed up in the present or last shot.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getExtraPulses()" class="member-name-link">getExtraPulses</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">How many extra pulses the present or last shot needed.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFeederStatus()" class="member-name-link">getFeederStatus</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFeederStatus()" class="member-name-link">getFeederStatus</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">For telemetry: the power sent to the feeder, its speed (0 without an encoder cable) and its current.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFiredBalls()" class="member-name-link">getFiredBalls</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFiredBalls()" class="member-name-link">getFiredBalls</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">How many balls the present or last shot has fired, by the speed of the wheel.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getGainScale()" class="member-name-link">getGainScale</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getGainScale()" class="member-name-link">getGainScale</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">How much the battery correction raises the gains of the wheel right now.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLastVelocity()" class="member-name-link">getLastVelocity</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLastVelocity()" class="member-name-link">getLastVelocity</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The latest reading, not averaged.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="Shooter.Phase.html" title="enum class in org.firstinspires.ftc.teamcode.shooter">Shooter.Phase</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getPhase()" class="member-name-link">getPhase</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="Shooter.Phase.html" title="enum class in org.firstinspires.ftc.teamcode.shooter">Shooter.Phase</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getPhase()" class="member-name-link">getPhase</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Where the present shot is.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getShooterVelocity()" class="member-name-link">getShooterVelocity</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getShooterVelocity()" class="member-name-link">getShooterVelocity</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The average of the latest readings.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTargetVelocity()" class="member-name-link">getTargetVelocity</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTargetVelocity()" class="member-name-link">getTargetVelocity</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The velocity last asked for, in ticks per second.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getVoltage()" class="member-name-link">getVoltage</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getVoltage()" class="member-name-link">getVoltage</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The battery voltage that the correction uses.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getWheelPower()" class="member-name-link">getWheelPower</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getWheelPower()" class="member-name-link">getWheelPower</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Power that the velocity control gives the wheel, calculated from its gains, as the hub does not tell it.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isBackingUp()" class="member-name-link">isBackingUp</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether the feeder runs backward to get the last ball unstuck.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isFeeding()" class="member-name-link">isFeeding</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isBallInDeadZone()" class="member-name-link">isBallInDeadZone</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether a ball seems to be between the sensors and the wheel: the sensors are empty, but the wheel has not lost speed since.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isFeeding()" class="member-name-link">isFeeding</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether the feeder pulses right now.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isFiring()" class="member-name-link">isFiring</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isFiring()" class="member-name-link">isFiring</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">True from startFire() to the end of the shot.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isMissingBalls()" class="member-name-link">isMissingBalls</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Whether fewer balls were fired than expected, and there can still be an extra pulse.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isNearShotEnd()" class="member-name-link">isNearShotEnd</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isMissingBalls()" class="member-name-link">isMissingBalls</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether a ball seems to be left that the sensors do not see, and there can still be an extra pulse.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isNearShotEnd()" class="member-name-link">isNearShotEnd</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">From SHOT_END_SECONDS before the end of a shot until as long after it.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isPreFiring()" class="member-name-link">isPreFiring</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isPreFiring()" class="member-name-link">isPreFiring</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether the wheel runs without a shot, see preFire().</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#preFire(double)" class="member-name-link">preFire</a><wbr>(double&nbsp;velocity)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#preFire(double)" class="member-name-link">preFire</a><wbr>(double&nbsp;velocity)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Keeps the wheel at this velocity until a shot starts or turnShooterOff() is called.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setBallsSeen(boolean)" class="member-name-link">setBallsSeen</a><wbr>(boolean&nbsp;seen)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Tells in every loop whether the sensors see any ball.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setBallsSettled(boolean)" class="member-name-link">setBallsSettled</a><wbr>(boolean&nbsp;settled)</code></div>
@@ -282,7 +303,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-org.firstinspires.ftc.teamcode.shooter.Turret">Methods inherited from class&nbsp;org.firstinspires.ftc.teamcode.shooter.<a href="Turret.html" title="class in org.firstinspires.ftc.teamcode.shooter">Turret</a></h3>
-<code><a href="Turret.html#correctState(double)">correctState</a>, <a href="Turret.html#getCommand()">getCommand</a>, <a href="Turret.html#getDegreesFromBack()">getDegreesFromBack</a>, <a href="Turret.html#getEncoderPosTics()">getEncoderPosTics</a>, <a href="Turret.html#getEncoderPosTicsRaw()">getEncoderPosTicsRaw</a>, <a href="Turret.html#getErrorDegrees()">getErrorDegrees</a>, <a href="Turret.html#getState()">getState</a>, <a href="Turret.html#getUnbiasedPosRad()">getUnbiasedPosRad</a>, <a href="Turret.html#setAimBias(double)">setAimBias</a>, <a href="Turret.html#setBlocked(boolean,boolean)">setBlocked</a>, <a href="Turret.html#setCommand(double)">setCommand</a>, <a href="Turret.html#setHold(double)">setHold</a>, <a href="Turret.html#setMode(java.lang.String)">setMode</a>, <a href="Turret.html#setStartPosition(double)">setStartPosition</a>, <a href="Turret.html#setTarget(double%5B%5D)">setTarget</a>, <a href="Turret.html#track()">track</a>, <a href="Turret.html#turnTo(double)">turnTo</a>, <a href="Turret.html#updateState()">updateState</a></code></div>
+<code><a href="Turret.html#correctState(double)">correctState</a>, <a href="Turret.html#getCommand()">getCommand</a>, <a href="Turret.html#getDegreesFromBack()">getDegreesFromBack</a>, <a href="Turret.html#getEncoderPosTics()">getEncoderPosTics</a>, <a href="Turret.html#getEncoderPosTicsRaw()">getEncoderPosTicsRaw</a>, <a href="Turret.html#getState()">getState</a>, <a href="Turret.html#getUnbiasedPosRad()">getUnbiasedPosRad</a>, <a href="Turret.html#setAimBias(double)">setAimBias</a>, <a href="Turret.html#setBlocked(boolean,boolean)">setBlocked</a>, <a href="Turret.html#setCommand(double)">setCommand</a>, <a href="Turret.html#setHold(double)">setHold</a>, <a href="Turret.html#setMode(java.lang.String)">setMode</a>, <a href="Turret.html#setStartPosition(double)">setStartPosition</a>, <a href="Turret.html#setTarget(double%5B%5D)">setTarget</a>, <a href="Turret.html#track()">track</a>, <a href="Turret.html#turnTo(double)">turnTo</a>, <a href="Turret.html#updateState()">updateState</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;java.lang.<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
@@ -381,9 +402,17 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="expectBalls(int)">
 <h3>expectBalls</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">expectBalls</span><wbr><span class="parameters">(int&nbsp;balls)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">expectBalls</span><wbr><span class="parameters">(int&nbsp;count)</span></div>
 <div class="block">Tells the present shot how many balls it has to fire. If the wheel has lost speed fewer times by the end of the shot, it goes
  on for up to MAX_EXTRA_PULSES.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setBallsSeen(boolean)">
+<h3>setBallsSeen</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setBallsSeen</span><wbr><span class="parameters">(boolean&nbsp;seen)</span></div>
+<div class="block">Tells in every loop whether the sensors see any ball. Without one, pulses are LAST_PULSE_SECONDS long, and a shot does not end
+ before the wheel has lost speed to the last ball, or one such pulse is over. Not needed if that is not known.</div>
 </section>
 </li>
 <li>
@@ -446,7 +475,28 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="isMissingBalls()">
 <h3>isMissingBalls</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isMissingBalls</span>()</div>
-<div class="block">Whether fewer balls were fired than expected, and there can still be an extra pulse.</div>
+<div class="block">Whether a ball seems to be left that the sensors do not see, and there can still be an extra pulse.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isBackingUp()">
+<h3>isBackingUp</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isBackingUp</span>()</div>
+<div class="block">Whether the feeder runs backward to get the last ball unstuck. The back intake should too.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isBallInDeadZone()">
+<h3>isBallInDeadZone</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isBallInDeadZone</span>()</div>
+<div class="block">Whether a ball seems to be between the sensors and the wheel: the sensors are empty, but the wheel has not lost speed since.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getBackUps()">
+<h3>getBackUps</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getBackUps</span>()</div>
+<div class="block">How many times the feeder backed up in the present or last shot.</div>
 </section>
 </li>
 <li>

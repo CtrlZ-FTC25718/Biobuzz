@@ -29,7 +29,6 @@ public class AimBias {
     private final List<Double> times = new ArrayList<>(); // Of the errors, by the timer
     private final ElapsedTime timer = new ElapsedTime();
     private double bias = 0;
-    private double measured = Double.NaN; // From the present picture alone
     private double lastFrameTime = Double.NaN;
     private double lastDirection = Double.NaN, lastTime;
 
@@ -52,7 +51,7 @@ public class AimBias {
         lastTime = now;
         boolean isNew = frameTime != lastFrameTime;
         lastFrameTime = frameTime;
-        measured = measure(tags, odometry, turretAngle);
+        double measured = measure(tags, odometry, turretAngle);
 
         while (!times.isEmpty() && now - times.get(0) > MAX_AGE) removeOldest();
         if (!isNew || !Double.isFinite(measured) || !(turnSpeed < MAX_TURN_SPEED) || !(speed < MAX_SPEED)) return false;
@@ -111,11 +110,6 @@ public class AimBias {
     /** In radians. Positive is counterclockwise. */
     public double get() {
         return bias;
-    }
-
-    /** What the present picture alone says, in radians, or NaN if it has no tags to tell. */
-    public double getMeasured() {
-        return measured;
     }
 
     /** Whether the bias is so large that something must be wrong. */

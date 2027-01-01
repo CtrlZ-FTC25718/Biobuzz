@@ -81,7 +81,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Finds out where the turret really points, with the switch at its clip angle:
  <ol><li>LOOK_FIRST: the camera gets a moment to find the position of the robot from where the turret points.</li>
  <li>FIND_SWITCH: turns the turret counterclockwise until the switch turns on, and corrects the angle. It is slow only
-    near the switch.</li>
+    near the switch. If the switch comes much too early, the turret did not point to the back at the start. It then takes the angle
+    from the switch, backs off and comes again slowly to confirm it.</li>
  <li>TURN_BACK: Robot turns it to the back again.</li></ol>
  If the switch does not turn on where it should, the turret turns back and keeps the angle that it had. Angles are in degrees
  from the front, counterclockwise and not wrapped, so the back is -180.</div>
@@ -140,15 +141,25 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">For telemetry: what it does, or how it ended.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isRunning()" class="member-name-link">isRunning</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSwitchProblem()" class="member-name-link">getSwitchProblem</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Whether it is still at work, so the turret does not aim.</div>
+<div class="block">What is wrong with the connection of the switch, or empty.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isSwitchOn()" class="member-name-link">isSwitchOn</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isRunning()" class="member-name-link">isRunning</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether it is still at work, so the turret does not aim.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isSwitchOn()" class="member-name-link">isSwitchOn</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">False without the switch in the robot configuration.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isSwitchSeen()" class="member-name-link">isSwitchSeen</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether the switch was on since the robot was turned on, so it was plugged in then.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isTurning()" class="member-name-link">isTurning</a>()</code></div>
@@ -166,15 +177,25 @@ loadScripts(document, 'script');</script>
 <div class="block">Whether the switch has corrected the angle.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#start()" class="member-name-link">start</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#skipTurningBack()" class="member-name-link">skipTurningBack</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Ends it while the turret turns back, for when it has to turn somewhere else.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#start()" class="member-name-link">start</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Starts with the first step.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(boolean,boolean)" class="member-name-link">update</a><wbr>(boolean&nbsp;positionKnown,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(boolean,boolean)" class="member-name-link">update</a><wbr>(boolean&nbsp;positionKnown,
  boolean&nbsp;measuring)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Call once per loop.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#watchSwitch()" class="member-name-link">watchSwitch</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Call several times per loop, between the slow parts.</div>
 </div>
 </div>
 </div>
@@ -254,6 +275,21 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="skipTurningBack()">
+<h3>skipTurningBack</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">skipTurningBack</span>()</div>
+<div class="block">Ends it while the turret turns back, for when it has to turn somewhere else.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="watchSwitch()">
+<h3>watchSwitch</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">watchSwitch</span>()</div>
+<div class="block">Call several times per loop, between the slow parts. In one loop the turret can turn by 10 degrees and more, which is as far as
+ the switch stays on, so reading it only once can miss it. Only reads it while the turret turns to it.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="isRunning()">
 <h3>isRunning</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isRunning</span>()</div>
@@ -293,6 +329,20 @@ loadScripts(document, 'script');</script>
 <h3>isSwitchOn</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isSwitchOn</span>()</div>
 <div class="block">False without the switch in the robot configuration. It is never on with the turret at the back.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getSwitchProblem()">
+<h3>getSwitchProblem</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getSwitchProblem</span>()</div>
+<div class="block">What is wrong with the connection of the switch, or empty. Unplugged, it only shows after the turret was turned to it.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isSwitchSeen()">
+<h3>isSwitchSeen</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isSwitchSeen</span>()</div>
+<div class="block">Whether the switch was on since the robot was turned on, so it was plugged in then.</div>
 </section>
 </li>
 <li>

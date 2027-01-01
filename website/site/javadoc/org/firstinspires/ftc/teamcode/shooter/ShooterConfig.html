@@ -100,9 +100,19 @@ loadScripts(document, 'script');</script>
 <div class="block">From the start of a shot until an auto feeds even if the wheel is not ready.</div>
 </div>
 <div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#BOOST_VELOCITY" class="member-name-link">BOOST_VELOCITY</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#BACK_UP_SECONDS" class="member-name-link">BACK_UP_SECONDS</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">If the wheel loses no speed to the last ball after a long pulse, the ball is stuck before it.</div>
+</div>
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#BOOST_VELOCITY" class="member-name-link">BOOST_VELOCITY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Added to the target while the driver holds the boost button in TeleOp.</div>
+</div>
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#CLEAR_SECONDS" class="member-name-link">CLEAR_SECONDS</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">After every volley of an auto, both intakes and the feeder run backward for this long, or until a sensor sees a ball.</div>
 </div>
 <div class="col-first even-row-color"><code>static double</code></div>
 <div class="col-second even-row-color"><code><a href="#FEED_SECONDS" class="member-name-link">FEED_SECONDS</a></code></div>
@@ -130,119 +140,124 @@ loadScripts(document, 'script');</script>
 <div class="block">Gains of the velocity control in the hub.</div>
 </div>
 <div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#LAUNCH_ANGLE" class="member-name-link">LAUNCH_ANGLE</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#LAST_PULSE_SECONDS" class="member-name-link">LAST_PULSE_SECONDS</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Length of a pulse once the sensors see no more balls, and after backing up.</div>
+</div>
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#LAUNCH_ANGLE" class="member-name-link">LAUNCH_ANGLE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Degrees above the floor at which a ball leaves: 90 minus the 22 of the ramp.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#LAUNCH_HEIGHT" class="member-name-link">LAUNCH_HEIGHT</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#LAUNCH_HEIGHT" class="member-name-link">LAUNCH_HEIGHT</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Inches above the floor at which a ball leaves.</div>
 </div>
-<div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#LOAD_FEEDER_POWER" class="member-name-link">LOAD_FEEDER_POWER</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#LOAD_FEEDER_POWER" class="member-name-link">LOAD_FEEDER_POWER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Moves balls into place without firing them.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#LOAD_SETTLE_SECONDS" class="member-name-link">LOAD_SETTLE_SECONDS</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#LOAD_SETTLE_SECONDS" class="member-name-link">LOAD_SETTLE_SECONDS</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Balls count as loaded once the sensors have not changed for this long.</div>
 </div>
-<div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_COLLECT_SHOT_SPEED" class="member-name-link">MAX_COLLECT_SHOT_SPEED</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#MAX_COLLECT_SHOT_SPEED" class="member-name-link">MAX_COLLECT_SHOT_SPEED</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Balls are only shot while collecting if the robot is slower than this, in in/s, as its speed carries over to them.</div>
 </div>
-<div class="col-first even-row-color"><code>static int</code></div>
-<div class="col-second even-row-color"><code><a href="#MAX_EXTRA_PULSES" class="member-name-link">MAX_EXTRA_PULSES</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">If fewer balls were fired than loaded, a shot goes on for up to this many pulses more.</div>
-</div>
-<div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#MAX_GAIN_SCALE" class="member-name-link">MAX_GAIN_SCALE</a></code></div>
+<div class="col-first odd-row-color"><code>static int</code></div>
+<div class="col-second odd-row-color"><code><a href="#MAX_EXTRA_PULSES" class="member-name-link">MAX_EXTRA_PULSES</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">If fewer balls were fired than loaded, or the last one seems stuck, a shot goes on for up to this many pulses more.</div>
+</div>
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#MAX_GAIN_SCALE" class="member-name-link">MAX_GAIN_SCALE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The most that a low battery may raise the gains by.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#MAX_VELOCITY" class="member-name-link">MAX_VELOCITY</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#MAX_VELOCITY" class="member-name-link">MAX_VELOCITY</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Farther shots than this allows fall short.</div>
 </div>
-<div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#MIN_SHOT_DISTANCE" class="member-name-link">MIN_SHOT_DISTANCE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#MIN_SHOT_DISTANCE" class="member-name-link">MIN_SHOT_DISTANCE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Closer shots use the velocity for this distance.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#PRE_FEED_SECONDS" class="member-name-link">PRE_FEED_SECONDS</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#PRE_FEED_SECONDS" class="member-name-link">PRE_FEED_SECONDS</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Wait between the wheel being ready and the feeder starting.</div>
 </div>
-<div class="col-first odd-row-color"><code>static boolean</code></div>
-<div class="col-second odd-row-color"><code><a href="#PULSE_FEEDER" class="member-name-link">PULSE_FEEDER</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static boolean</code></div>
+<div class="col-second even-row-color"><code><a href="#PULSE_FEEDER" class="member-name-link">PULSE_FEEDER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">False feeds without gaps.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#PULSE_GAP_POWER" class="member-name-link">PULSE_GAP_POWER</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#PULSE_GAP_POWER" class="member-name-link">PULSE_GAP_POWER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Feeder power between pulses.</div>
 </div>
-<div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#PULSE_GAP_SECONDS" class="member-name-link">PULSE_GAP_SECONDS</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#PULSE_GAP_SECONDS" class="member-name-link">PULSE_GAP_SECONDS</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Shortest time between pulses.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#PULSE_SECONDS" class="member-name-link">PULSE_SECONDS</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#PULSE_SECONDS" class="member-name-link">PULSE_SECONDS</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Two balls per pulse: shorten.</div>
 </div>
-<div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#READY_TOLERANCE" class="member-name-link">READY_TOLERANCE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#READY_TOLERANCE" class="member-name-link">READY_TOLERANCE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A steady wheel this close to its target is ready.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#SHOT_END_SECONDS" class="member-name-link">SHOT_END_SECONDS</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#SHOT_END_SECONDS" class="member-name-link">SHOT_END_SECONDS</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">No pulse starts in this last part of a shot, so that the last ball still gets out.</div>
 </div>
-<div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#STEADY_BAND" class="member-name-link">STEADY_BAND</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#STEADY_BAND" class="member-name-link">STEADY_BAND</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The averaged velocity is steady while it stays within this band, in ticks per second.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#STEADY_SECONDS" class="member-name-link">STEADY_SECONDS</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#STEADY_SECONDS" class="member-name-link">STEADY_SECONDS</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">How long the velocity must stay within STEADY_BAND.</div>
 </div>
-<div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#TARGET_HEIGHT" class="member-name-link">TARGET_HEIGHT</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#TARGET_HEIGHT" class="member-name-link">TARGET_HEIGHT</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Inches above the floor of the middle of the opening of a raised cell.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#TARGET_VELOCITY" class="member-name-link">TARGET_VELOCITY</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#TARGET_VELOCITY" class="member-name-link">TARGET_VELOCITY</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Tuned on the robot at TUNED_DISTANCE from the target, which is the start of BlueNorthAuto.</div>
 </div>
-<div class="col-first odd-row-color"><code>static double</code></div>
-<div class="col-second odd-row-color"><code><a href="#TUNED_DISTANCE" class="member-name-link">TUNED_DISTANCE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static double</code></div>
+<div class="col-second even-row-color"><code><a href="#TUNED_DISTANCE" class="member-name-link">TUNED_DISTANCE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Inches from the target at which TARGET_VELOCITY was tuned.</div>
 </div>
-<div class="col-first even-row-color"><code>static double</code></div>
-<div class="col-second even-row-color"><code><a href="#TURRET_VELOCITY" class="member-name-link">TURRET_VELOCITY</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static double</code></div>
+<div class="col-second odd-row-color"><code><a href="#TURRET_VELOCITY" class="member-name-link">TURRET_VELOCITY</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Velocity added for the angle between the wheel, which turns with the turret, and the intake, which does not: nothing
  straight back (turret at 180), this much at 90 degrees, and twice as much at 0.</div>
 </div>
-<div class="col-first odd-row-color"><code>static int</code></div>
-<div class="col-second odd-row-color"><code><a href="#VELOCITY_READINGS" class="member-name-link">VELOCITY_READINGS</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static int</code></div>
+<div class="col-second even-row-color"><code><a href="#VELOCITY_READINGS" class="member-name-link">VELOCITY_READINGS</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">How many of the latest readings the measured velocity is averaged over.</div>
 </div>
 </div>
@@ -324,9 +339,9 @@ loadScripts(document, 'script');</script>
 <h3>TURRET_VELOCITY</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">TURRET_VELOCITY</span></div>
 <div class="block">Velocity added for the angle between the wheel, which turns with the turret, and the intake, which does not: nothing
- straight back (turret at 180), this much at 90 degrees, and twice as much at 0. It is 0 because the turned turret
- costs no speed that we can see: shots at 80 degrees tipped the hive in 11 of 12 runs at 1393 to 1450, and flew too
- far at 1480, when this was 40. If only shots with a turned turret land low, raise it; if they go too far, go below 0.</div>
+ straight back (turret at 180), this much at 90 degrees, and twice as much at 0. If only shots with a turned turret land low,
+ raise it; if they go too far, lower it. Shots at 80 degrees from 37 in tipped the hive at 1393 to 1450, and flew too far at
+ 1480. With 40 they are at 1446, so raise it in small steps.</div>
 </section>
 </li>
 <li>
@@ -463,6 +478,23 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="LAST_PULSE_SECONDS">
+<h3>LAST_PULSE_SECONDS</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">LAST_PULSE_SECONDS</span></div>
+<div class="block">Length of a pulse once the sensors see no more balls, and after backing up. There is no other ball that could come out with the
+ last one.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="BACK_UP_SECONDS">
+<h3>BACK_UP_SECONDS</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">BACK_UP_SECONDS</span></div>
+<div class="block">If the wheel loses no speed to the last ball after a long pulse, the ball is stuck before it. So the feeder runs backward until a
+ sensor sees the ball, and then pushes it with another long pulse. If none sees it for this long, no ball is there, and the shot
+ ends. In the logs, hidden balls appeared within 0.14 s. 0 turns this off.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="PULSE_GAP_SECONDS">
 <h3>PULSE_GAP_SECONDS</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">PULSE_GAP_SECONDS</span></div>
@@ -494,7 +526,15 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="MAX_EXTRA_PULSES">
 <h3>MAX_EXTRA_PULSES</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">MAX_EXTRA_PULSES</span></div>
-<div class="block">If fewer balls were fired than loaded, a shot goes on for up to this many pulses more. 0 turns that off.</div>
+<div class="block">If fewer balls were fired than loaded, or the last one seems stuck, a shot goes on for up to this many pulses more. 0: off.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="CLEAR_SECONDS">
+<h3>CLEAR_SECONDS</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">CLEAR_SECONDS</span></div>
+<div class="block">After every volley of an auto, both intakes and the feeder run backward for this long, or until a sensor sees a ball. So a ball
+ that is left before the wheel is counted and shot with the next volley. 0 turns this off.</div>
 </section>
 </li>
 <li>

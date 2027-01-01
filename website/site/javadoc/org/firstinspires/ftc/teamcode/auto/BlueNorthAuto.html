@@ -92,8 +92,8 @@ loadScripts(document, 'script');</script>
     TO_SOUTH_FLOWER.</li>
  <li>The flower intake goes up on the way. SOUTH_VOLLEY, if it still has its balls in the south: right at the flower, with the
     flower intake up. Then TO_SOUTH_FLOWER backs up to lower it.</li>
- <li>SOUTH_FLOWER: while the south is up, it stays there and shoots what it collects. If not, it collects, and shoots once
-    more: TO_LAST_SHOT, LAST_VOLLEY and back to SOUTH_FLOWER.</li>
+ <li>SOUTH_FLOWER: collects. LAST_VOLLEY shoots from there with the flower intake up, if the south is not up after
+    TO_LAST_SHOT. Then TO_SOUTH_FLOWER backs up to lower it, and it goes on until it is time to park.</li>
  <li>PARK in the blue loading zone, at PARK_FROM_NORTH or PARK_FROM_SOUTH, from any step.</li></ol>
  It never takes balls to a flower that it could shoot first: if some are left after a volley, it shoots once more. If the hive
  tips during the preloads and some are left, it goes under the hive TO_SOUTH and shoots them there.

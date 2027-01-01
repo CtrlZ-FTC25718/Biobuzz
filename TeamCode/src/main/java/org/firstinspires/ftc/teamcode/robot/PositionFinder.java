@@ -140,7 +140,7 @@ class PositionFinder {
     String getStatus() {
         if (!isUnknown()) return status;
         if (isMeasuring()) return "SEES TAGS, STAND STILL";
-        return "UNKNOWN. Drive until the camera at the back sees the tags of a hive, then stop";
+        return "UNKNOWN. Turn the back of the robot to a hive and stand still";
     }
 
     /** For telemetry: how far the odometry is from what the camera sees, or empty while they match. */

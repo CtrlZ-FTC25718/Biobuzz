@@ -55,7 +55,6 @@ public class BlueSouthAuto extends AutoOpMode {
         flowerRam = new FlowerRam(robot, RAM_SPEED);
         // Not up yet, but the turret and the wheel get ready for it. Only southUp tells whether it is.
         robot.setGameState(GameState.BLUE_SOUTH);
-        robot.setSweepAllowed(false); // There are no tags until the tip
         robot.expectTagsAt(SHOOT_POSE);
         robot.expectTagsAt(IN_SOUTH_FLOWER);
     }
@@ -92,7 +91,6 @@ public class BlueSouthAuto extends AutoOpMode {
         if (robot.seesHiveState()) southUp = robot.getGameState() == GameState.BLUE_SOUTH;
         if (southUp && !tipSeen) {
             tipSeen = true;
-            robot.setSweepAllowed(true);
             tipTimer.reset();
             robot.logEvent("SOUTH UP");
         }

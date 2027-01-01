@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Smart troubleshooting | CTRL+Z robot code</title>
+<html lang="en"><head><meta charset="utf-8"><title>Smart troubleshooting | CTRL+Z robot code</title><link rel="icon" href="icon.png">
 <meta name="claude:search" content="Every check the FTC robot makes by itself, before the start, in auto and in TeleOp: what it looks for, what it does about it, which light it shows, and the code.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="site.css"></head><body>
-<nav class="side" aria-label="Pages"><a class="home" href="index.html">CTRL+Z 25718<br>robot code</a><details open><summary>All pages</summary><h2>Start here</h2><a class="l" href="start.html">The robot in five minutes</a><a class="l" href="learn.html">Physics and math course</a><h2>The robot</h2><a class="l" href="overview.html">Overview</a><a class="l" href="loop.html">The robot loop</a><a class="l" href="classes.html">Every class</a><a class="l" href="javadoc.html">Javadoc</a><h2>Autos</h2><a class="l" href="setup.html">Setup check</a><a class="l" href="auto-blue-north.html">Blue North</a><a class="l" href="auto-red-south.html">Red South</a><a class="l" href="auto-garden.html">Blue North Garden</a><a class="l" href="auto-blue-south.html">Blue South</a><a class="l" href="auto-small.html">Park and Flower Only</a><h2>TeleOp</h2><a class="l" href="teleop.html">Red and Blue TeleOp</a><h2>Smart troubleshooting</h2><a class="l" href="robustness.html" aria-current="page">What it checks itself</a><a class="l" href="debug.html">Debug routine</a><h2>The field</h2><a class="l" href="targets.html">Point targets</a><a class="l" href="routes.html">Routes</a><h2>Experiments</h2><a class="l" href="sysid.html">How we measured it</a><a class="l" href="shaping.html">Reference shaping</a><a class="l" href="camera-fit.html">Finding the camera</a><h2>Math and logic</h2><a class="l" href="math-turret.html">Turret aiming</a><a class="l" href="math-shooting.html">Velocity and pulses</a><a class="l" href="math-position.html">Finding the position</a><a class="l" href="math-tip.html">Tip detection</a><a class="l" href="math-hiveguard.html">Hive guard</a><a class="l" href="math-routes.html">Paths and flowers</a><a class="l" href="math-garden.html">Garden corner and parking</a><a class="l" href="math-battery.html">Battery model</a></details></nav>
+<nav class="side" aria-label="Pages"><a class="home" href="index.html"><img src="logo.png" alt="" width="52" height="52"><span>CTRL+Z 25718<br>robot code</span></a><details open><summary>All pages</summary><h2>Start here</h2><a class="l" href="start.html">The robot in five minutes</a><a class="l" href="learn.html">Physics and math course</a><a class="l" href="portfolio.html">Engineering portfolio</a><h2>The robot</h2><a class="l" href="overview.html">Overview</a><a class="l" href="loop.html">The robot loop</a><a class="l" href="classes.html">Every class</a><a class="l" href="javadoc.html">Javadoc</a><h2>Autos</h2><a class="l" href="setup.html">Setup check</a><a class="l" href="auto-blue-north.html">Blue North</a><a class="l" href="auto-red-south.html">Red South</a><a class="l" href="auto-garden.html">Blue North Garden</a><a class="l" href="auto-blue-south.html">Blue South</a><a class="l" href="auto-small.html">Park and Flower Only</a><h2>TeleOp</h2><a class="l" href="teleop.html">Red and Blue TeleOp</a><h2>Smart troubleshooting</h2><a class="l" href="robustness.html" aria-current="page">What it checks itself</a><a class="l" href="debug.html">Debug routine</a><h2>The field</h2><a class="l" href="targets.html">Point targets</a><a class="l" href="routes.html">Routes</a><h2>Experiments</h2><a class="l" href="sysid.html">How we measured it</a><a class="l" href="shaping.html">Reference shaping</a><a class="l" href="camera-fit.html">Finding the camera</a><h2>Math and logic</h2><a class="l" href="math-turret.html">Turret aiming</a><a class="l" href="math-shooting.html">Velocity and pulses</a><a class="l" href="math-position.html">Finding the position</a><a class="l" href="math-tip.html">Tip detection</a><a class="l" href="math-hiveguard.html">Hive guard</a><a class="l" href="math-routes.html">Paths and flowers</a><a class="l" href="math-garden.html">Garden corner and parking</a><a class="l" href="math-battery.html">Battery model</a></details></nav>
 <main><h1>Smart troubleshooting</h1><p class="lead">Things go wrong in matches. The robot looks for the usual mistakes itself, fixes those it can, and tells the drivers about the rest.</p>
-<section class="plain"><h2>In plain words</h2><p>A good pilot has instruments that say when something is off, and an autopilot that corrects small errors. Our robot has both: it compares what it believes with what its camera sees, fixes what it can, and blinks when it needs a person.</p></section><h2>What the lights tell you</h2><div class="scroll"><table><thead><tr><th scope="col">Lights</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead><tbody><tr><td><span class="lamp warn" aria-hidden="true"></span>Red and orange, with rumble</td><td class="w">The robot needs you. Before an auto until it is fixed, in TeleOp for 4 s</td><td class="w">Read the telemetry. The line in capitals says what is wrong</td></tr><tr><td><span class="lamp blue" aria-hidden="true"></span>Flashing blue, 4 s</td><td class="w">The camera corrected the aim by 2° to 8°</td><td class="w">Nothing. After the match, place the turret more exactly</td></tr><tr><td><span class="lamp red" aria-hidden="true"></span>Flashing red, 4 s</td><td class="w">The camera corrected the aim by 8° or more</td><td class="w">Keep shooting, but driving to a flower with X may miss. Set the position with PS when there is time</td></tr><tr><td><span class="lamp ball" aria-hidden="true"></span>Steady red, green or purple</td><td class="w">Balls: none, one, or one and a good place to shoot</td><td class="w">The usual display</td></tr></tbody></table></div>
+<section class="plain"><h2>In plain words</h2><p>A good pilot has instruments that say when something is off, and an autopilot that corrects small errors. Our robot has both: it compares what it believes with what its camera sees, fixes what it can, and blinks when it needs a person.</p></section><h2>What the lights tell you</h2><div class="scroll"><table><thead><tr><th scope="col">Lights</th><th scope="col">Meaning</th><th scope="col">What to do</th></tr></thead><tbody><tr><td><span class="lamp warn" aria-hidden="true"></span>Red and orange, with rumble</td><td class="w">The robot needs you. Before an auto until it is fixed, in TeleOp for 4 s</td><td class="w">Read the telemetry. The line in capitals says what is wrong</td></tr><tr><td><span class="lamp blue" aria-hidden="true"></span>Flashing blue, 4 s</td><td class="w">The camera corrected the aim by 2° to 8°</td><td class="w">Nothing. After the match, place the turret more exactly</td></tr><tr><td><span class="lamp red" aria-hidden="true"></span>Flashing red, 4 s</td><td class="w">The camera corrected the aim by 8° or more, or it has just found the position of the robot without an auto before</td><td class="w">Keep shooting. After a correction, driving to a flower with X may miss. Set the position with PS when there is time</td></tr><tr><td><span class="lamp ball" aria-hidden="true"></span>Steady red, green or purple</td><td class="w">Balls: none, one, or one and a good place to shoot</td><td class="w">The usual display</td></tr></tbody></table></div>
 <p>Red and orange come before blue and red if both are due.</p>
-<h2>All checks at a glance</h2><div class="scroll"><table><thead><tr><th scope="col">When</th><th scope="col">Problem</th><th scope="col">What the robot does</th></tr></thead><tbody><tr><td>After INIT of an auto</td><td class="w">Wrong corner, wrong auto, unplugged parts, low battery</td><td class="w"><a href="setup.html">Warns</a> until it is fixed</td></tr><tr><td>After INIT of an auto</td><td class="w">One to three preloads seen</td><td class="w"><a href="#wiggle">Moves the intake</a> until it sees four</td></tr><tr><td>Auto and TeleOp</td><td class="w">A feeder pulse releases no ball</td><td class="w"><a href="#pulses">Counts the fired balls</a>, and pulses again for the missing ones</td></tr><tr><td>Auto</td><td class="w">Balls left after a volley</td><td class="w"><a href="#leftover">Shoots again</a> before the next flower</td></tr><tr><td>Auto and TeleOp</td><td class="w">The turret points beside the hive</td><td class="w"><a href="#aim">Measures the error with the tags and turns by that much more</a></td></tr><tr><td>Auto and TeleOp</td><td class="w">No tags where there should be some</td><td class="w"><a href="#sweep">Turns the turret from side to side</a> until it finds them</td></tr><tr><td>Auto and TeleOp</td><td class="w">The turret angle is wrong near its end</td><td class="w"><a href="#clip">Stops at the limit switch</a>, and corrects the angle</td></tr><tr><td>Auto and TeleOp</td><td class="w">The robot gets too close to the hive</td><td class="w"><a href="math-hiveguard.html">Slows down</a> only toward the metal</td></tr><tr><td>INIT of TeleOp</td><td class="w">TeleOp of the other alliance</td><td class="w"><a href="#wrong">Warns</a></td></tr><tr><td>Start of TeleOp</td><td class="w">Where is the robot?</td><td class="w"><a href="#handover">Takes over the position of the auto</a>, and corrects it with the first tags</td></tr><tr><td>Start of TeleOp</td><td class="w">The turret was placed a bit wrong</td><td class="w"><a href="#zero">Finds the real angle</a> with the limit switch</td></tr><tr><td>TeleOp</td><td class="w">Odometry and camera disagree</td><td class="w"><a href="#mismatch">Warns</a>, and says how to fix it</td></tr></tbody></table></div>
+<h2>All checks at a glance</h2><div class="scroll"><table><thead><tr><th scope="col">When</th><th scope="col">Problem</th><th scope="col">What the robot does</th></tr></thead><tbody><tr><td>After INIT of an auto</td><td class="w">Wrong corner, wrong auto, unplugged parts, low battery</td><td class="w"><a href="setup.html">Warns</a> until it is fixed</td></tr><tr><td>After INIT of an auto</td><td class="w">One to three preloads seen</td><td class="w"><a href="#wiggle">Moves the intake</a> until it sees four</td></tr><tr><td>Auto and TeleOp</td><td class="w">A feeder pulse releases no ball</td><td class="w"><a href="#pulses">Counts the fired balls</a>, and pulses again for the missing ones</td></tr><tr><td>Auto and TeleOp</td><td class="w">The last ball stays in the feeder</td><td class="w"><a href="#lastball">Finds it with the wheel speed</a>, pushes longer, then backs up and pushes again</td></tr><tr><td>Auto</td><td class="w">Balls left after a volley</td><td class="w"><a href="#leftover">Shoots again</a> before the next flower</td></tr><tr><td>Auto and TeleOp</td><td class="w">The turret points beside the hive</td><td class="w"><a href="#aim">Measures the error with the tags and turns by that much more</a></td></tr><tr><td>Auto and TeleOp</td><td class="w">The turret angle is wrong near its end</td><td class="w"><a href="#clip">Stops at the limit switch</a>, and corrects the angle</td></tr><tr><td>Auto and TeleOp</td><td class="w">The robot gets too close to the hive</td><td class="w"><a href="math-hiveguard.html">Slows down</a> only toward the metal</td></tr><tr><td>INIT of TeleOp</td><td class="w">TeleOp of the other alliance</td><td class="w"><a href="#wrong">Warns</a></td></tr><tr><td>Start of TeleOp</td><td class="w">Where is the robot?</td><td class="w"><a href="#handover">Takes over the position of the auto</a>, and corrects it with the first tags</td></tr><tr><td>Start of TeleOp</td><td class="w">No auto before, so the position is unknown</td><td class="w"><a href="#search">Points at the tags in view</a>, and measures the position</td></tr><tr><td>Start of TeleOp</td><td class="w">The turret was placed a bit wrong</td><td class="w"><a href="#zero">Finds the real angle</a> with the limit switch</td></tr><tr><td>TeleOp</td><td class="w">Odometry and camera disagree</td><td class="w"><a href="#mismatch">Warns</a>, and says how to fix it</td></tr></tbody></table></div>
 
 <h2 id="wiggle">Balls between two sensors</h2><p>Four preloads are in the robot, but a ball lies between two sensors and only three show up. If the sensors see one to three balls and nothing has changed for 1.5 s, the intake runs in for 0.4 s and out for 0.2 s, until all four are seen. It never fires, as the wheel is off and the feeder stops once a ball is in the first slot.</p><p>It only moves in the first 15 s after INIT, as the rules want a robot that stands still once init is done (G304). For another try, press INIT again. <b>Keep your fingers out of the intake after INIT.</b></p><details class="src"><summary>The code: IntakeWiggle.update()</summary><pre tabindex="0">void update() {
     boolean needed = robot.getSeenBalls() &gt; 0 &amp;&amp; !robot.isFull() &amp;&amp; canMove();
@@ -24,12 +24,13 @@
     robot.wiggleIntake(in ? 1 : -1);
 }</pre><p><a href="classes.html#IntakeWiggle">All of IntakeWiggle</a></p></details>
 
-<h2 id="pulses">A pulse without a ball</h2><p>A shot has five feeder pulses for four balls, so there is one to spare. If the feeder misses twice, a ball stays behind. The ball sensors can't tell, because it has already passed them. But the wheel can: each ball takes 80 to 180 ticks/s from it. So the robot counts these drops. A drop of 65 or more is a ball, and one of 190 or more is two that left together.</p><p>If fewer balls were fired than the sensors saw before the shot, it goes on for up to 3 more pulses, each about 0.4 s long. The RunLog has a line for every shot, such as "fired 4 of 4; 1 extra pulses".</p><details class="src"><summary>The code: Shooter.addPulseIfNeeded()</summary><pre tabindex="0">private void addPulseIfNeeded() {
-    counter.update(getLastVelocity(), targetVelocity);
+<h2 id="pulses">A pulse without a ball</h2><p>A shot has five feeder pulses for four balls, so there is one to spare. If the feeder misses twice, a ball stays behind. The ball sensors can't tell, because it has already passed them. But the wheel can: each ball takes 80 to 180 ticks/s from it. So the robot counts these drops. A drop of 65 or more is a ball, and one of 190 or more is two that left together.</p><p>If fewer balls were fired than the sensors saw before the shot, it goes on for up to 3 more pulses, each about 0.4 s long. The RunLog has a line for every shot, such as "fired 4 of 4; 1 extra pulses; 0 back-ups".</p><details class="src"><summary>The code: Shooter.addPulseIfNeeded()</summary><pre tabindex="0">private void addPulseIfNeeded() {
+    balls.update(getLastVelocity(), targetVelocity);
     if (fireDuration - getFeedingTime() &gt; DECIDE_SECONDS || !isMissingBalls()) return;
-    extraPulses++;
+    balls.countExtraPulse();
     double start = Math.max(nextPulse, getFeedingTime());
-    fireDuration = start + DECIDE_SECONDS + ShooterConfig.SHOT_END_SECONDS;
+    // Long enough to see after the pulse whether the ball is stuck, see updateBackUp()
+    fireDuration = start + 2 * DECIDE_SECONDS + Math.max(ShooterConfig.SHOT_END_SECONDS, ShooterConfig.LAST_PULSE_SECONDS);
 }</pre><p><a href="classes.html#Shooter">All of Shooter</a></p></details><details class="src"><summary>The code: BallCounter.update()</summary><pre tabindex="0">void update(double velocity, double targetVelocity) {
     if (dropping) {
         low = Math.min(low, velocity);
@@ -50,6 +51,59 @@
     secondLast = last;
     last = velocity;
 }</pre><p><a href="classes.html#BallCounter">All of BallCounter</a></p></details>
+
+<h2 id="lastball">The last ball</h2><p>Between the last sensor and the wheel is a short piece that no sensor sees. A ball there is moved by the feeder, and also by the next ball that pushes from behind. The last one has nothing behind it, so a pulse of 0.065 s can leave it there.</p><p><b>The wheel tells us where the ball is.</b> We looked at 429 recorded volleys. In 386 of them, the wheel lost speed as soon as the sensors were empty, because the last ball hit it. Each of these drops was 80 ticks/s or more, and noise stayed at 60 or less. So if the sensors are empty and there is no drop, a ball is between them and the wheel. A drop while a sensor still sees a ball does not count, as it comes from the ball ahead.</p><ol><li><b>Push longer.</b> Once the sensors have been empty for 0.1 s, at most one ball is left. So a pulse can be long without releasing two, and it lasts 0.3 s.</li><li><b>Back up.</b> If the wheel still has not lost speed, the feeder and the back intake run backward until a sensor sees the ball. In every recorded case with a hidden ball, that took 0.14 s or less. Then a long pulse follows. It does this up to 2 times per shot.</li><li><b>Or stop.</b> If no sensor sees a ball within 0.2 s, there is none, and the shot ends at once.</li></ol><p>In autos there is one more step. After every volley both intakes and the feeder run backward for 0.5 s, or until a sensor sees a ball. The next volley then shoots it.</p><details class="src"><summary>The code: Shooter.updateBackUp(), getPulseLength()</summary><pre tabindex="0">private void updateBackUp() {
+    double now = getFeedingTime();
+    boolean pulseOver = !pulsing &amp;&amp; now &gt; nextPulse - ShooterConfig.PULSE_GAP_SECONDS + DECIDE_SECONDS;
+    boolean enabled = ShooterConfig.PULSE_FEEDER &amp;&amp; ShooterConfig.BACK_UP_SECONDS &gt; 0 &amp;&amp; feedAllowed;
+    if (!backingUp &amp;&amp; !pushLong &amp;&amp; enabled &amp;&amp; pulseOver &amp;&amp; balls.isLastBallStuck()) {
+        backingUp = true;
+        balls.countBackUp();
+        backUpEnd = now + ShooterConfig.BACK_UP_SECONDS;
+        tryEnd = backUpEnd + ShooterConfig.LAST_PULSE_SECONDS + 2 * DECIDE_SECONDS;
+        fireDuration = Math.max(fireDuration, tryEnd + ShooterConfig.SHOT_END_SECONDS);
+    } else if (backingUp &amp;&amp; balls.isBallSeenNow()) {
+        backingUp = false;
+        pushLong = true;
+        nextPulse = now;
+    } else if (backingUp &amp;&amp; now &gt; backUpEnd) {
+        backingUp = false;
+        balls.setDeadZoneEmpty();
+        tryEnd = now;
+        fireDuration = now + ShooterConfig.SHOT_END_SECONDS;
+        nextPulse = fireDuration;
+    }
+}
+
+private double getPulseLength() {
+    boolean isLast = balls.isLastBall();
+    if (isLast || pushLong) {
+        balls.countLastPulse();
+        pushLong = false;
+        return ShooterConfig.LAST_PULSE_SECONDS;
+    }
+    return nextPulse == 0 ? ShooterConfig.FIRST_PULSE_SECONDS : ShooterConfig.PULSE_SECONDS;
+}</pre><p><a href="classes.html#Shooter">All of Shooter</a></p></details><details class="src"><summary>The code: BallTracker.isLastBall(), isInDeadZone(), isLastBallMissing(), isMissingBalls()</summary><pre tabindex="0">boolean isLastBall() {
+    return !ballsSeen &amp;&amp; emptyTimer.seconds() &gt; EMPTY_SECONDS;
+}
+
+boolean isInDeadZone() {
+    return isLastBall() &amp;&amp; isLastBallMissing();
+}
+
+private boolean isLastBallMissing() {
+    if (deadZoneEmpty) return false;
+    if (counter.getCount() &lt; expectedBalls) return true;
+    boolean droppedSince = counter.getCount() &gt; firedBeforeEmpty;
+    boolean droppedJustBefore = counter.getCount() &gt; 0 &amp;&amp; dropTimer.seconds() - emptyTimer.seconds() &lt; SAME_BALL_SECONDS;
+    return !droppedSince &amp;&amp; !droppedJustBefore;
+}
+
+boolean isMissingBalls() {
+    if (extraPulses &gt;= ShooterConfig.MAX_EXTRA_PULSES) return false;
+    if (ballsSeen) return counter.getCount() &lt; expectedBalls;
+    return isLastBallMissing() &amp;&amp; lastPulses &lt; 2;
+}</pre><p><a href="classes.html#BallTracker">All of BallTracker</a></p></details>
 
 <h2 id="leftover">Balls left after a volley</h2><p>If the sensors still see balls when a volley is over, the auto shoots once more before it drives to a flower. Otherwise the robot would arrive half full. It does this once per volley, so that a stuck ball can't hold up the whole auto. If the hive has tipped, the balls go to the side that is up now.</p><details class="src"><summary>The code: AutoOpMode.shootAgain()</summary><pre tabindex="0">boolean shootAgain() {
     if (shotAgain || !robot.hasBalls()) return false;
@@ -102,7 +156,7 @@ boolean update() {
     return true;
 }</pre><p><a href="classes.html#PositionFinder">All of PositionFinder</a></p></details>
 
-<h2 id="zero">Where does the turret point?</h2><p>The encoder counts from where the turret was at INIT. When TeleOp starts, the turret turns to its limit switch, which always turns on at 93°, and corrects its angle there. It is fast on the way, at 120° per second, and slows down to 20° per second shortly before the switch. That takes about 3.5 s instead of 14. <a href="teleop.html">More on this</a></p><details class="src"><summary>The code: TurretZero.update()</summary><pre tabindex="0">public boolean update(boolean positionKnown, boolean measuring) {
+<h2 id="zero">Where does the turret point?</h2><p>The encoder counts from where the turret was at INIT. When TeleOp starts, the turret turns to its limit switch, which always turns on at 93°, and corrects its angle there. It is fast on the way, at 100° per second, and slows down to 15° per second shortly before the switch. That takes about 4.5 s instead of 14. <a href="teleop.html">More on this</a></p><p>The switch is right even if the encoder is not. If it turns on much too early, the turret did not face the back at INIT. The robot then takes the angle from the switch, backs off and comes again slowly to confirm it. So that it can't miss the switch, it reads it several times per loop.</p><p>If the switch never turns on, the angle stays unknown. The lights warn.</p><details class="src"><summary>The code: TurretZero.update()</summary><pre tabindex="0">public boolean update(boolean positionKnown, boolean measuring) {
     if (step == Step.LOOK_FIRST &amp;&amp; (positionKnown || timer.seconds() &gt; (measuring ? MEASURE_SECONDS : LOOK_SECONDS))) {
         startFindingSwitch();
     }
@@ -141,7 +195,7 @@ turret target = direction to the hive - heading + bias</div><p>This works for ev
     lastTime = now;
     boolean isNew = frameTime != lastFrameTime;
     lastFrameTime = frameTime;
-    measured = measure(tags, odometry, turretAngle);
+    double measured = measure(tags, odometry, turretAngle);
 
     while (!times.isEmpty() &amp;&amp; now - times.get(0) &gt; MAX_AGE) removeOldest();
     if (!isNew || !Double.isFinite(measured) || !(turnSpeed &lt; MAX_TURN_SPEED) || !(speed &lt; MAX_SPEED)) return false;
@@ -161,30 +215,26 @@ private double measure(List&lt;LLResultTypes.FiducialResult&gt; tags, Pose odome
     return Double.isFinite(own) ? own : measure(tags, odometry, turretAngle, !isRed);
 }</pre><p><a href="classes.html#AimBias">All of AimBias</a></p></details><p>The correction only turns the turret. It does not change the position, so driving to a flower with X still needs good odometry.</p>
 
-<h2 id="sweep">Looking for lost tags</h2><p>If the error is so large that no tag is in view, there is nothing to measure. So if the camera sees no tags for 3 s where it should, the turret goes looking: 60° to one side, 60° to the other, and then to both ends, from -262° to 82°. At the first tag it stops and corrects the aim.</p><p>"Where it should" means: the robot is within 40 in of the hive to the side and at least 30 in in front of it, drives slowly, does not shoot, and the turret has reached its target. A tip also makes the tags disappear, but that shows after 0.8 s, so the robot knows it long before. After a search that finds nothing, it waits 10 s, and only searches again if this side should be up.</p><details class="src"><summary>The code: TurretAim.shouldSeeTags(), canSweepAgain()</summary><pre tabindex="0">private boolean shouldSeeTags(double speed, boolean shooting) {
-    Pose pose = follower.pose();
-    boolean inView = Math.abs(pose.x() - hiveX) &lt; SWEEP_MAX_X &amp;&amp; Math.abs(pose.y() - Field.HIVE_Y) &gt; SWEEP_MIN_Y;
-    return sweepAllowed &amp;&amp; !shooting &amp;&amp; gameStatus.isConnected() &amp;&amp; inView &amp;&amp; speed &lt; SWEEP_MAX_SPEED
-            &amp;&amp; shooter.getErrorDegrees() &lt; AIMED_ANGLE;
-}
-
-private boolean canSweepAgain(boolean southUp) {
-    boolean inSouth = follower.pose().y() &lt; Field.HIVE_Y;
-    return !sweptInVain || inSouth == southUp &amp;&amp; sweepTimer.seconds() &gt; SWEEP_PAUSE_SECONDS;
-}</pre><p><a href="classes.html#TurretAim">All of TurretAim</a></p></details><details class="src"><summary>The code: TagSweep.update()</summary><pre tabindex="0">public void update() {
-    shooter.updateState();
-    double angle = Math.toDegrees(shooter.getState());
-    if (Math.abs(stops[next] - angle) &lt; ARRIVED) next++;
-    if (next == stops.length || timer.seconds() &gt; MAX_SECONDS) {
-        stop();
-        return;
+<h2 id="search">Finding the hive without an auto</h2><p>Without an auto before it, TeleOp does not know where the robot is, so it can't calculate where the hive is. The turret then stays at the back, and the driver turns the back of the robot to a hive. As soon as the camera sees tags, the turret points at their middle. It only turns on if none of them is within 12° of the middle, because the camera needs a turret that stands still to <a href="math-position.html">measure the position</a>. After that the lights flash red, and the turret aims as usual.</p><p>If the tags are out of view for 1 s, the turret goes to the back again, so that the robot can also shoot by hand from there.</p><details class="src"><summary>The code: TurretAim.aimAtTags()</summary><pre tabindex="0">void aimAtTags() {
+    checkClip();
+    watchTags();
+    holdAt(tagDirection.isKnown() ? tagDirection.get() - follower.pose().heading() : Math.PI);
+}</pre><p><a href="classes.html#TurretAim">All of TurretAim</a></p></details><details class="src"><summary>The code: TagDirection.update()</summary><pre tabindex="0">public void update(GameStatus gameStatus, double cameraDirection) {
+    if (gameStatus.getFrameTime() == lastFrameTime) return;
+    lastFrameTime = gameStatus.getFrameTime();
+    double x = 0, y = 0;
+    boolean centered = false;
+    for (LLResultTypes.FiducialResult tag : gameStatus.getTags()) {
+        if (!TagLocalizer.isOnHive(tag.getFiducialId())) continue;
+        double bearing = TagLocalizer.getBearing(tag);
+        x += Math.cos(bearing);
+        y += Math.sin(bearing);
+        centered |= Math.abs(Field.wrap(cameraDirection + bearing - direction)) &lt; MAX_OFF_CENTER;
     }
-    double change = SPEED * Math.min(loopTimer.seconds(), 0.1);
-    loopTimer.reset();
-    reference = Range.clip(stops[next], reference - change, reference + change);
-    reference = Range.clip(reference, angle - LEAD, angle + LEAD);
-    shooter.turnTo(Math.toRadians(reference));
-}</pre><p><a href="classes.html#TagSweep">All of TagSweep</a></p></details>
+    if (x == 0 &amp;&amp; y == 0) return; // No tags
+    seenTimer.reset();
+    if (!centered) direction = cameraDirection + Math.atan2(y, x);
+}</pre><p><a href="classes.html#TagDirection">All of TagDirection</a></p></details>
 
 <h2 id="clip">Guarding the end of the turret</h2><p>The software keeps the turret between -270° and 90°, but that only works if the angle is right. The limit switch does not depend on the angle. Within 45° of the ends, the robot reads it:</p><ul><li><b>On at the counterclockwise end:</b> the turret can only turn back. If the angle is wrong by 5° or more, it is set to the angle of the switch.</li><li><b>On too early at the clockwise end:</b> the turret stops there, and the lights warn.</li><li><b>Already on when the turret comes near:</b> the switch must be stuck, so it is ignored.</li></ul><details class="src"><summary>The code: ClipGuard.update()</summary><pre tabindex="0">public boolean update() {
     double angle = Math.toDegrees(shooter.getState());
@@ -227,7 +277,7 @@ private boolean canSweepAgain(boolean southUp) {
     return atHighEnd ? high : low;
 }</pre><p><a href="classes.html#Turret">All of Turret</a></p></details>
 
-<h2>What no check can see</h2><ul><li>A loose mechanical part, or a wheel that slips on the turret gear.</li><li>A limit switch with its plug out. It looks like one that is off.</li><li>Motors that do not turn. They must not move before the match.</li></ul><p>For these there is the <a href="debug.html">debug routine</a>.</p>
-<p class="foot">Written from the code as it was on December 31, 2026. Diagrams made with <a href="https://github.com/tt-a1i/archify">Archify</a>.</p></main>
+<h2>What no check can see</h2><ul><li>A loose mechanical part, or a wheel that slips on the turret gear.</li><li>A limit switch whose plug came out after the last TeleOp. It looks like one that is off, until the turret turns to it.</li><li>Motors that do not turn. They must not move before the match.</li></ul><p>For these there is the <a href="debug.html">debug routine</a>.</p>
+<p class="foot">Written from the code as it was on January 1, 2027. Diagrams made with <a href="https://github.com/tt-a1i/archify">Archify</a>.</p></main>
 <script src="data.js"></script><script src="field.js"></script><script src="widgets.js"></script>
 <script>{if(innerWidth<=900)document.querySelector('.side details').open=false}</script></body></html>

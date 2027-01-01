@@ -27,11 +27,11 @@ public class ShooterConfig {
     public static double LAUNCH_ANGLE = 68;
     /**
      * Velocity added for the angle between the wheel, which turns with the turret, and the intake, which does not: nothing
-     * straight back (turret at 180), this much at 90 degrees, and twice as much at 0. It is 0 because the turned turret
-     * costs no speed that we can see: shots at 80 degrees tipped the hive in 11 of 12 runs at 1393 to 1450, and flew too
-     * far at 1480, when this was 40. If only shots with a turned turret land low, raise it; if they go too far, go below 0.
+     * straight back (turret at 180), this much at 90 degrees, and twice as much at 0. If only shots with a turned turret land low,
+     * raise it; if they go too far, lower it. Shots at 80 degrees from 37 in tipped the hive at 1393 to 1450, and flew too far at
+     * 1480. With 40 they are at 1446, so raise it in small steps.
      */
-    public static double TURRET_VELOCITY = 0;
+    public static double TURRET_VELOCITY = 40;
     // LAUNCH_HEIGHT is an estimate, not measured
     /** Inches above the floor at which a ball leaves. */
     public static double LAUNCH_HEIGHT = 14;
@@ -74,6 +74,17 @@ public class ShooterConfig {
     public static double FIRST_PULSE_SECONDS = 0.05;
     /** Two balls per pulse: shorten. No ball in some pulses: lengthen. */
     public static double PULSE_SECONDS = 0.065;
+    /**
+     * Length of a pulse once the sensors see no more balls, and after backing up. There is no other ball that could come out with the
+     * last one.
+     */
+    public static double LAST_PULSE_SECONDS = 0.3;
+    /**
+     * If the wheel loses no speed to the last ball after a long pulse, the ball is stuck before it. So the feeder runs backward until a
+     * sensor sees the ball, and then pushes it with another long pulse. If none sees it for this long, no ball is there, and the shot
+     * ends. In the logs, hidden balls appeared within 0.14 s. 0 turns this off.
+     */
+    public static double BACK_UP_SECONDS = 0.2;
     /** Shortest time between pulses. The wheel regains what one ball takes in about 0.21 s. */
     public static double PULSE_GAP_SECONDS = 0.32;
     /** Feeder power between pulses. 0 brakes; slightly negative holds the next ball back. */
@@ -82,8 +93,14 @@ public class ShooterConfig {
     public static double FEED_SECONDS = 2.0;
     /** No pulse starts in this last part of a shot, so that the last ball still gets out. */
     public static double SHOT_END_SECONDS = 0.25;
-    /** If fewer balls were fired than loaded, a shot goes on for up to this many pulses more. 0 turns that off. */
+    /** If fewer balls were fired than loaded, or the last one seems stuck, a shot goes on for up to this many pulses more. 0: off. */
     public static int MAX_EXTRA_PULSES = 3;
+
+    /**
+     * After every volley of an auto, both intakes and the feeder run backward for this long, or until a sensor sees a ball. So a ball
+     * that is left before the wheel is counted and shot with the next volley. 0 turns this off.
+     */
+    public static double CLEAR_SECONDS = 0.5;
 
     /** Moves balls into place without firing them. */
     public static double LOAD_FEEDER_POWER = 0.4;

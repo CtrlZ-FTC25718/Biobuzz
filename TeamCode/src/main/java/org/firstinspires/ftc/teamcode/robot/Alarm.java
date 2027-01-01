@@ -40,9 +40,8 @@ public class Alarm {
 
     /** Sets the lights if there is something to tell. Returns false if they can show the balls. */
     boolean updateLights() {
-        boolean firstHalf = (int) (timer.seconds() / BLINK_SECONDS) % 2 == 0;
-        if (timer.seconds() < endTime) indicators.showWarning(firstHalf);
-        else if (timer.seconds() < flashEndTime) indicators.showFlash(flashRed, firstHalf);
+        if (timer.seconds() < endTime) indicators.showWarning(isFirstHalf());
+        else if (timer.seconds() < flashEndTime) indicators.showFlash(flashRed, isFirstHalf());
         else return false;
         return true;
     }
@@ -54,8 +53,13 @@ public class Alarm {
 
     /** Blinks and rumbles for as long as it is called in every loop, without start(). For init. */
     public void signal(Gamepad gamepad1, Gamepad gamepad2) {
-        indicators.showWarning((int) (timer.seconds() / BLINK_SECONDS) % 2 == 0);
+        indicators.showWarning(isFirstHalf());
         rumble(gamepad1, gamepad2);
+    }
+
+    /** Of a blink, so which of its two colors is next. */
+    private boolean isFirstHalf() {
+        return (int) (timer.seconds() / BLINK_SECONDS) % 2 == 0;
     }
 
     private void rumble(Gamepad gamepad1, Gamepad gamepad2) {

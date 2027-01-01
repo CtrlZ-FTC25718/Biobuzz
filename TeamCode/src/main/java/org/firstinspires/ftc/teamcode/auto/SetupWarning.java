@@ -26,7 +26,8 @@ import java.util.Map;
 class SetupWarning {
     /** What can be wrong, and for how many seconds it must be so before it counts. */
     private enum Problem {
-        HUB(1), CAMERA(1), NO_TAGS(3), PLACE(0), HIVE(0), ODOMETRY(1), MOVED(0.5), TURRET(0.5), TURRET_SWITCH(0.5), BALLS(1), BATTERY(1);
+        HUB(1), CAMERA(1), NO_TAGS(3), PLACE(0), HIVE(0), ODOMETRY(1), MOVED(0.5), TURRET(0.5), TURRET_SWITCH(0.5), SWITCH_PLUG(0),
+        BALLS(1), BATTERY(1);
 
         final double seconds;
 
@@ -101,6 +102,9 @@ class SetupWarning {
             telemetry.addData("Place", "x %.0f, y %.0f by the camera, should be x %.0f, y %.0f",
                     seenPlace.x(), seenPlace.y(), start.x(), start.y());
         }
+        if (!robot.isTurretSwitchSeen() && robot.getTurretSwitchProblem().isEmpty()) {
+            telemetry.addData("Turret switch", "NOT CHECKED, turn the turret to it once by hand");
+        }
     }
 
     // ---- The checks
@@ -154,6 +158,8 @@ class SetupWarning {
                 "TURRET WAS MOVED after INIT. Turn it to the back, stop and press INIT");
         report(Problem.TURRET_SWITCH, robot.isTurretSwitchOn(),
                 "TURRET SWITCH is on. The turret is not at the back, or the switch is broken");
+        String problem = robot.getTurretSwitchProblem();
+        report(Problem.SWITCH_PLUG, !problem.isEmpty(), "TURRET SWITCH " + problem);
     }
 
     private void checkBalls() {

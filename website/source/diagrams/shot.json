@@ -28,8 +28,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
-     "line": 301,
-     "end_line": 305,
+     "line": 356,
+     "end_line": 360,
      "label": "Shooter.getPhase()"
     }
    ]
@@ -42,8 +42,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
-     "line": 182,
-     "end_line": 191,
+     "line": 198,
+     "end_line": 207,
      "label": "Robot.loadBalls()"
     }
    ]
@@ -56,8 +56,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
-     "line": 194,
-     "end_line": 197,
+     "line": 210,
+     "end_line": 213,
      "label": "Robot.waitForFeeder()"
     }
    ]
@@ -70,8 +70,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
-     "line": 236,
-     "end_line": 249,
+     "line": 253,
+     "end_line": 266,
      "label": "Shooter.feed()"
     }
    ]
@@ -84,8 +84,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
-     "line": 209,
-     "end_line": 215,
+     "line": 225,
+     "end_line": 233,
      "label": "Robot.finishShot()"
     }
    ]
@@ -98,8 +98,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
-     "line": 130,
-     "end_line": 135,
+     "line": 133,
+     "end_line": 138,
      "label": "Shooter.stopFire()"
     }
    ]
@@ -178,7 +178,7 @@
    "dot": "cyan",
    "title": "Extra pulses",
    "items": [
-    "If the wheel lost speed fewer times than balls were loaded, feeding goes on for up to three more pulses."
+    "If the wheel lost speed fewer times than balls were loaded, or the last ball seems stuck, feeding goes on for up to three more pulses."
    ]
   }
  ]

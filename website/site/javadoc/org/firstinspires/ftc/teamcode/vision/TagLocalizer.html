@@ -130,33 +130,43 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getBearingError(com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult,com.pedropathing.math.Pose,double)" class="member-name-link">getBearingError</a><wbr>(com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult&nbsp;tag,
- com.pedropathing.math.Pose&nbsp;odometry,
- double&nbsp;turretAngle)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getBearing(com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult)" class="member-name-link">getBearing</a><wbr>(com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult&nbsp;tag)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">How much farther counterclockwise the camera sees a tag than the odometry and the turret angle say, in radians.</div>
+<div class="block">Where the turret axis sees a tag, in radians counterclockwise from where the turret points.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static double</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDistance(int,com.pedropathing.math.Pose)" class="member-name-link">getDistance</a><wbr>(int&nbsp;id,
- com.pedropathing.math.Pose&nbsp;robot)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getBearingError(com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult,com.pedropathing.math.Pose,double)" class="member-name-link">getBearingError</a><wbr>(com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult&nbsp;tag,
+ com.pedropathing.math.Pose&nbsp;odometry,
+ double&nbsp;turretAngle)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">How much farther counterclockwise the camera sees a tag than the odometry and the turret angle say, in radians.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDistance(int,com.pedropathing.math.Pose)" class="member-name-link">getDistance</a><wbr>(int&nbsp;id,
+ com.pedropathing.math.Pose&nbsp;robot)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">From the robot to the tag along the floor, in inches.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../field/GameState.html" title="enum class in org.firstinspires.ftc.teamcode.field">GameState</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getState(boolean)" class="member-name-link">getState</a><wbr>(boolean&nbsp;red)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../field/GameState.html" title="enum class in org.firstinspires.ftc.teamcode.field">GameState</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getState(boolean)" class="member-name-link">getState</a><wbr>(boolean&nbsp;red)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Which cell of a hive is up, or null if no tag of it was seen.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTagCount()" class="member-name-link">getTagCount</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTagCount()" class="member-name-link">getTagCount</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">How many tags the last result was made from.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isMeasuring()" class="member-name-link">isMeasuring</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isMeasuring()" class="member-name-link">isMeasuring</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Whether it sees tags and the robot stands still, but it needs more pictures.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isOnHive(int)" class="member-name-link">isOnHive</a><wbr>(int&nbsp;id)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Whether this tag is on one of the hives.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>(package private) static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isOnHive(int,boolean)" class="member-name-link">isOnHive</a><wbr>(int&nbsp;id,
@@ -282,6 +292,13 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="isOnHive(int)">
+<h3>isOnHive</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isOnHive</span><wbr><span class="parameters">(int&nbsp;id)</span></div>
+<div class="block">Whether this tag is on one of the hives.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="getDistance(int,com.pedropathing.math.Pose)">
 <h3>getDistance</h3>
 <div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">getDistance</span><wbr><span class="parameters">(int&nbsp;id,
@@ -296,6 +313,13 @@ loadScripts(document, 'script');</script>
  com.pedropathing.math.Pose&nbsp;odometry,
  double&nbsp;turretAngle)</span></div>
 <div class="block">How much farther counterclockwise the camera sees a tag than the odometry and the turret angle say, in radians.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getBearing(com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult)">
+<h3>getBearing</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">getBearing</span><wbr><span class="parameters">(com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult&nbsp;tag)</span></div>
+<div class="block">Where the turret axis sees a tag, in radians counterclockwise from where the turret points.</div>
 </section>
 </li>
 </ul>

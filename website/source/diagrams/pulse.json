@@ -21,8 +21,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
-     "line": 129,
-     "end_line": 156,
+     "line": 135,
+     "end_line": 172,
      "label": "Robot.update()"
     }
    ]
@@ -35,8 +35,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
-     "line": 236,
-     "end_line": 249,
+     "line": 253,
+     "end_line": 266,
      "label": "Shooter.feed()"
     }
    ]
@@ -49,8 +49,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
-     "line": 261,
-     "end_line": 267,
+     "line": 316,
+     "end_line": 322,
      "label": "Shooter.endPulse()"
     }
    ]
@@ -63,8 +63,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
-     "line": 190,
-     "end_line": 201,
+     "line": 201,
+     "end_line": 218,
      "label": "Shooter.updateShooter()"
     }
    ]
@@ -149,9 +149,9 @@
    "dot": "cyan",
    "title": "Numbers",
    "items": [
-    "First pulse 50 ms, later ones 65 ms, at least 320 ms from the end of one to the next.",
+    "First pulse 50 ms, later ones 65 ms, and 300 ms once the sensors see no more balls. At least 320 ms from the end of one to the next.",
     "No pulse starts in the last 0.25 s of a shot.",
-    "If a ball is missing at the end of a shot, there are up to three extra pulses."
+    "If a ball seems to be missing at the end of a shot, there are up to three extra pulses. If the last ball is stuck, the feeder backs up first."
    ]
   }
  ]
