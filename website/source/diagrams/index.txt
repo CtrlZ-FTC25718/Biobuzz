@@ -12,7 +12,6 @@ lifecycle blue-south
 lifecycle flower-ram
 lifecycle flower-only
 workflow teleop
-workflow pose-handoff
 workflow tip
 workflow hive-guard
 dataflow battery

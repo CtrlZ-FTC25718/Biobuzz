@@ -15,6 +15,7 @@
  "mainPath": [
   "TO_SOUTH",
   "SOUTH_VOLLEY",
+  "TO_SOUTH_FLOWER",
   "SOUTH_FLOWER",
   "PARK"
  ],
@@ -23,12 +24,12 @@
    "id": "TO_SOUTH",
    "type": "active",
    "label": "TO_SOUTH",
-   "sublabel": "beside or under the hive",
+   "sublabel": "raises flower intake",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 272,
-     "end_line": 280,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 258,
+     "end_line": 267,
      "label": "BlueNorthAuto.driveToSouth()"
     }
    ]
@@ -37,12 +38,12 @@
    "id": "SOUTH_VOLLEY",
    "type": "active",
    "label": "SOUTH_VOLLEY",
-   "sublabel": "stands still",
+   "sublabel": "at flower, intake up",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 283,
-     "end_line": 290,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 279,
+     "end_line": 291,
      "label": "BlueNorthAuto.finishSouthVolley()"
     }
    ]
@@ -54,9 +55,9 @@
    "sublabel": "collects and shoots",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 299,
-     "end_line": 315,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 315,
+     "end_line": 331,
      "label": "BlueNorthAuto.collectSouth()"
     }
    ]
@@ -68,9 +69,9 @@
    "sublabel": "loading zone",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 347,
-     "end_line": 352,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 363,
+     "end_line": 368,
      "label": "BlueNorthAuto.park()"
     }
    ]
@@ -79,13 +80,13 @@
    "id": "TO_SOUTH_FLOWER",
    "type": "active",
    "label": "TO_SOUTH_FLOWER",
-   "sublabel": "intake already on",
+   "sublabel": "room, lower intake",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 293,
-     "end_line": 296,
-     "label": "BlueNorthAuto.startSouthFlower()"
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 299,
+     "end_line": 307,
+     "label": "BlueNorthAuto.driveToSouthFlower()"
     }
    ]
   },
@@ -96,9 +97,9 @@
    "sublabel": "balls left?",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 327,
-     "end_line": 336,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 343,
+     "end_line": 352,
      "label": "BlueNorthAuto.startLastVolley()"
     }
    ]
@@ -110,9 +111,9 @@
    "sublabel": "from the flower",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 283,
-     "end_line": 290,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 279,
+     "end_line": 291,
      "label": "BlueNorthAuto.finishSouthVolley()"
     }
    ]
@@ -128,7 +129,7 @@
   {
    "id": "t1",
    "from": "SOUTH_VOLLEY",
-   "to": "SOUTH_FLOWER",
+   "to": "TO_SOUTH_FLOWER",
    "label": "balls gone"
   },
   {
@@ -147,7 +148,7 @@
    "id": "t4",
    "from": "TO_SOUTH_FLOWER",
    "to": "SOUTH_FLOWER",
-   "label": "arrived"
+   "label": "intake down"
   },
   {
    "id": "t5",

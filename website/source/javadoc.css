@@ -1,0 +1,35 @@
+/* The colors of the site for the generated Javadoc */
+:root{color-scheme:dark}
+body,.main-grid,.flex-box,.flex-content,main{background:#07050c!important;color:#f3f0fa}
+body{font:16px/1.55 Barlow,system-ui,sans-serif}
+a:link,a:visited,a[href]{color:#7dacff}a[href]:hover,a[href]:focus{color:#f3c33c}
+h1,h2,h3,h4,.title,.sub-title,.type-signature,.member-signature,.package-signature,.block,div.block,dl.notes>dd,dl.notes>dt,.summary-list,.description,.header .title{color:#f3f0fa}
+code,tt,pre,.type-signature,.member-signature,.package-signature{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px}
+.top-nav{background:#161026;color:#f3f0fa;height:auto;min-height:2.8em}.top-nav a:link,.top-nav a:visited{color:#f3f0fa}
+.nav-bar-cell1-rev{background:#b18cff;color:#120c1e}
+.sub-nav,.sub-nav div,.nav-list-search,ul.sub-nav-list-small li{background:#0d0a17;color:#b3abc8}
+body.class-declaration-page .summary h3,body.class-declaration-page .details h3,body.class-declaration-page .summary .inherited-list h2,.inherited-list,section[class$="-details"] .detail h3,section.class-uses .detail h3{background:#161026;border-color:#33294e;color:#f3f0fa}
+.inherited-list,section.summary,section.details,.member-list>li,.detail,dl.notes,.summary-table,.details-table,.two-column-summary,.three-column-summary,.four-column-summary{background:transparent;border-color:#2c2541}
+ul.summary-list>li>section,ul.details-list>li>section,.serialized-class-details{background:#0d0a17;border-color:#2c2541}
+.caption span,.table-tabs>button.active-table-tab,.caption a:link,.caption a:visited{background:#b18cff;color:#120c1e}
+.table-tabs>button{background:#33294e;color:#f3f0fa}.table-tabs>button:hover{background:#4a3c70}
+.table-header{background:#161026;color:#b3abc8;border-color:#2c2541}
+.even-row-color,.odd-row-color,.even-row-color .table-header,.odd-row-color .table-header{background:#0d0a17;color:#f3f0fa}.odd-row-color{background:#120e1f}
+.summary-table>div,.details-table>div{border-color:#2c2541}
+.col-first,.col-second,.col-last,.col-constructor-name,.col-summary-item-name{color:#f3f0fa}
+input[type=text],#search-input{background-color:#07050c;color:#f3f0fa;border:1px solid #33294e}
+#reset-button{filter:invert(1)}
+.ui-autocomplete,.ui-widget-content{background:#161026!important;color:#f3f0fa!important;border-color:#33294e!important}
+.ui-autocomplete-category,.ui-state-active,.ui-widget-content .ui-state-active,.result-highlight{background:#33294e!important;color:#f3f0fa!important}
+.search-tag-result:target,:target{background:#33294e}
+.legal-copy,.bottom,.help-note,.deprecation-block,.preview-block{color:#b3abc8;background:transparent;border-color:#2c2541}
+:focus-visible{outline:3px solid #b18cff;outline-offset:1px}
+.block,div.block,.col-last,.description,dl.notes>dd{font-family:Barlow,system-ui,sans-serif!important;font-size:16px}
+/* The generated style has long selectors for these boxes */
+main section,main .summary section,main .details section,main .summary section[class$="-summary"],main .details section[class$="-details"],.class-uses .detail,.serialized-class-details,main .inherited-list,.member-list section.detail{background-color:#0d0a17!important;border-color:#2c2541!important}
+main .summary h3,main .details h3,main .details h4,main .detail h3,main .summary .inherited-list h2,main .inherited-list h3{background-color:#161026!important;border-color:#33294e!important;color:#f3f0fa!important}
+main .summary h2,main .details h2{color:#b18cff!important;background:transparent!important;font-style:normal}
+main .member-signature,main .block,main .block *:not(a):not(a *),main dl.notes>dt,main dl.notes>dd{color:#f3f0fa}
+.summary-table,.details-table,.table-header{border-color:#2c2541!important}
+.top-nav a:hover,a[name]{color:#f3c33c}
+pre{white-space:pre-wrap}div.table-tabs>button.active-table-tab{background:#b18cff!important;color:#120c1e!important}div.table-tabs>button.table-tab{background:#33294e!important;color:#f3f0fa!important}

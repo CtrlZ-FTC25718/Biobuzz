@@ -484,8 +484,8 @@ svg[data-theme="dark"] { --bg: #08060d; --grid: #2a2435; --canvas-dot: rgba(163,
           <text data-detail="context" x="794" y="130" class="t-muted" font-size="10" text-anchor="start" data-card-width="110">one pulse per ball</text>
         </g>
 
-        <g id="node-done" data-node-id="done" data-node-label="Shot over" tabindex="0" role="button" aria-label="Focus Shot over, 2.0 s after feeding began, Lifecycle state" aria-pressed="false" data-node-kind="success" data-node-sublabel="2.0 s after feeding began" data-node-context="Lifecycle state" data-node-card="">
-          <title>Shot over · 2.0 s after feeding began · Lifecycle state</title>
+        <g id="node-done" data-node-id="done" data-node-label="Shot over" tabindex="0" role="button" aria-label="Focus Shot over, 2.0 s of feeding, or more, Lifecycle state" aria-pressed="false" data-node-kind="success" data-node-sublabel="2.0 s of feeding, or more" data-node-context="Lifecycle state" data-node-card="">
+          <title>Shot over · 2.0 s of feeding, or more · Lifecycle state</title>
           <rect x="1020" y="86" width="165" height="64" rx="8" class="c-mask"/>
           <rect x="1020" y="86" width="165" height="64" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
           <rect data-lifecycle-final-ring="" x="1023" y="89" width="159" height="58" rx="5" class="c-backend" style="fill: none" stroke-width="1"/>
@@ -494,7 +494,7 @@ svg[data-theme="dark"] { --bg: #08060d; --grid: #2a2435; --canvas-dot: rgba(163,
             <path d="m5.2 8 1.8 1.8 3.8-4"/>
           </g></g>
           <text data-node-label="" data-detail-anchor="" x="1049" y="113.5" class="t-primary" font-size="12" font-weight="600" text-anchor="start" data-card-width="130">Shot over</text>
-          <text data-detail="context" x="1026" y="130" class="t-muted" font-size="10" text-anchor="start" data-card-width="153">2.0 s after feeding began</text>
+          <text data-detail="context" x="1026" y="130" class="t-muted" font-size="10" text-anchor="start" data-card-width="153">2.0 s of feeding, or more</text>
         </g>
 
         <g id="node-cancel" data-node-id="cancel" data-node-label="Stopped" tabindex="0" role="button" aria-label="Focus Stopped, stop(): feeder and wheel off, Lifecycle state" aria-pressed="false" data-node-kind="neutral" data-node-sublabel="stop(): feeder and wheel off" data-node-context="Lifecycle state" data-node-card="">

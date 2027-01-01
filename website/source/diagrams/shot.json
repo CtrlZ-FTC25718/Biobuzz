@@ -27,9 +27,9 @@
    "sublabel": "wheel off or preshooting",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
-     "line": 265,
-     "end_line": 269,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
+     "line": 301,
+     "end_line": 305,
      "label": "Shooter.getPhase()"
     }
    ]
@@ -41,9 +41,9 @@
    "sublabel": "balls move into place",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
-     "line": 147,
-     "end_line": 156,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
+     "line": 182,
+     "end_line": 191,
      "label": "Robot.loadBalls()"
     }
    ]
@@ -55,9 +55,9 @@
    "sublabel": "0.5 s, feeder off",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
-     "line": 159,
-     "end_line": 162,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
+     "line": 194,
+     "end_line": 197,
      "label": "Robot.waitForFeeder()"
     }
    ]
@@ -69,9 +69,9 @@
    "sublabel": "one pulse per ball",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
-     "line": 210,
-     "end_line": 223,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
+     "line": 236,
+     "end_line": 249,
      "label": "Shooter.feed()"
     }
    ]
@@ -80,12 +80,12 @@
    "id": "done",
    "type": "success",
    "label": "Shot over",
-   "sublabel": "2.0 s after feeding began",
+   "sublabel": "2.0 s of feeding, or more",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
-     "line": 174,
-     "end_line": 177,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
+     "line": 209,
+     "end_line": 215,
      "label": "Robot.finishShot()"
     }
    ]
@@ -97,9 +97,9 @@
    "sublabel": "stop(): feeder and wheel off",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
-     "line": 120,
-     "end_line": 125,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
+     "line": 130,
+     "end_line": 135,
      "label": "Shooter.stopFire()"
     }
    ]
@@ -164,7 +164,7 @@
    "dot": "cyan",
    "title": "Ready means",
    "items": [
-    "Balls settled, and the averaged wheel speed has stayed within 20 for 0.25 s and is within 35 of the target."
+    "Balls settled, and the averaged wheel speed has stayed within 20 for 0.4 s and is within 35 of the target."
    ]
   },
   {
@@ -172,6 +172,13 @@
    "title": "Autos never hang",
    "items": [
     "After 1.5 s of spin up an auto goes on even if the wheel is not ready, so the feeder starts at 2.0 s."
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Extra pulses",
+   "items": [
+    "If the wheel lost speed fewer times than balls were loaded, feeding goes on for up to three more pulses."
    ]
   }
  ]

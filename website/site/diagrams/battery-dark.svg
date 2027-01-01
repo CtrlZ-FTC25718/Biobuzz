@@ -499,15 +499,15 @@ svg[data-theme="dark"] { --bg: #08060d; --grid: #2a2435; --canvas-dot: rgba(163,
           <text data-detail="context" x="718" y="169" class="t-muted" font-size="9" text-anchor="start" data-card-width="77">scale up to 1</text>
         </g>
 
-        <g id="node-wheel" data-node-id="wheel" data-node-label="Wheel gains" tabindex="0" role="button" aria-label="Focus Wheel gains, scale up to 1.15, 04 / Use" aria-pressed="false" data-node-kind="backend" data-node-sublabel="scale up to 1.15" data-node-context="04 / Use" data-node-card="">
-          <title>Wheel gains · scale up to 1.15 · 04 / Use</title>
+        <g id="node-wheel" data-node-id="wheel" data-node-label="Wheel gains" tabindex="0" role="button" aria-label="Focus Wheel gains, scale up to 1.2, 04 / Use" aria-pressed="false" data-node-kind="backend" data-node-sublabel="scale up to 1.2" data-node-context="04 / Use" data-node-card="">
+          <title>Wheel gains · scale up to 1.2 · 04 / Use</title>
           <rect x="689" y="242" width="112" height="58" rx="6" class="c-mask"/>
           <rect x="689" y="242" width="112" height="58" rx="6" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
           <g data-sigil-anchor="" data-detail-anchor=""><g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(698 256.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g></g>
           <text data-node-label="" data-detail-anchor="" x="718" y="266.5" class="t-primary" font-size="11.4" font-weight="600" text-anchor="start" data-card-width="77">Wheel gains</text>
-          <text data-detail="context" x="695" y="283" class="t-muted" font-size="9" text-anchor="start" data-card-width="100">scale up to 1.15</text>
+          <text data-detail="context" x="695" y="283" class="t-muted" font-size="9" text-anchor="start" data-card-width="100">scale up to 1.2</text>
         </g>
 
         <g id="node-feeder" data-node-id="feeder" data-node-label="Feeder" tabindex="0" role="button" aria-label="Focus Feeder, not in pulses, 04 / Use" aria-pressed="false" data-node-kind="backend" data-node-sublabel="not in pulses" data-node-context="04 / Use" data-node-card="">

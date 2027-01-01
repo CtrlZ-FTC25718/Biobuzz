@@ -40,9 +40,9 @@
    "sublabel": "6 OpModes, one state machine each",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 137,
-     "end_line": 189,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 140,
+     "end_line": 170,
      "label": "BlueNorthAuto.loop()"
     }
    ],
@@ -57,9 +57,9 @@
    "sublabel": "RedTeleOp, BlueTeleOp",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
-     "line": 93,
-     "end_line": 102,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/teleop/RedTeleOp.java",
+     "line": 101,
+     "end_line": 111,
      "label": "RedTeleOp.loop()"
     }
    ],
@@ -74,9 +74,9 @@
    "sublabel": "runs every part once per loop",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
-     "line": 104,
-     "end_line": 130,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
+     "line": 129,
+     "end_line": 156,
      "label": "Robot.update()"
     }
    ],
@@ -91,9 +91,9 @@
    "sublabel": "paths around the hive",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FieldRoute.java",
-     "line": 40,
-     "end_line": 47,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/FieldRoute.java",
+     "line": 39,
+     "end_line": 46,
      "label": "FieldRoute.to()"
     }
    ],
@@ -108,9 +108,9 @@
    "sublabel": "slows driving near the hive",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 71,
-     "end_line": 85,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 75,
+     "end_line": 83,
      "label": "HiveGuard.drive()"
     }
    ],
@@ -125,15 +125,15 @@
    "sublabel": "wheel, feeder, aiming",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
-     "line": 166,
-     "end_line": 176,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
+     "line": 190,
+     "end_line": 201,
      "label": "Shooter.updateShooter()"
     },
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Turret.java",
-     "line": 139,
-     "end_line": 166,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Turret.java",
+     "line": 179,
+     "end_line": 190,
      "label": "Turret.track()"
     }
    ],
@@ -148,9 +148,9 @@
    "sublabel": "motors, 4 ball sensors",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Intake.java",
-     "line": 43,
-     "end_line": 48,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Intake.java",
+     "line": 45,
+     "end_line": 50,
      "label": "Intake.update()"
     }
    ],
@@ -165,15 +165,15 @@
    "sublabel": "which cell is up",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/GameStatus.java",
-     "line": 77,
-     "end_line": 93,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/vision/GameStatus.java",
+     "line": 76,
+     "end_line": 92,
      "label": "GameStatus.update()"
     },
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/EarlyTipDetector.java",
-     "line": 53,
-     "end_line": 55,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/vision/EarlyTipDetector.java",
+     "line": 52,
+     "end_line": 54,
      "label": "EarlyTipDetector.seesTip()"
     }
    ],
@@ -188,13 +188,13 @@
    "sublabel": "voltage model",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
-     "line": 47,
-     "end_line": 55,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/battery/BatteryMonitor.java",
+     "line": 49,
+     "end_line": 57,
      "label": "BatteryMonitor.read()"
     },
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryModel.java",
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/battery/BatteryModel.java",
      "line": 58,
      "end_line": 62,
      "label": "BatteryModel.predict()"
@@ -212,8 +212,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java",
-     "line": 19,
-     "end_line": 25,
+     "line": 21,
+     "end_line": 27,
      "label": "Constants.create()"
     }
    ],
@@ -229,8 +229,8 @@
    "sources": [
     {
      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/BufferedMecanum.java",
-     "line": 42,
-     "end_line": 52,
+     "line": 53,
+     "end_line": 65,
      "label": "BufferedMecanum.applyDrive()"
     }
    ],
@@ -242,19 +242,13 @@
    "type": "database",
    "icon": "doc",
    "label": "Logs on the hub",
-   "sublabel": "RunLog, BatteryLog, AutoEndPose",
+   "sublabel": "RunLog, BatteryLog",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RunLog.java",
-     "line": 41,
-     "end_line": 52,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logging/RunLog.java",
+     "line": 48,
+     "end_line": 59,
      "label": "RunLog.write()"
-    },
-    {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/AutoEndPose.java",
-     "line": 17,
-     "end_line": 26,
-     "label": "AutoEndPose.save()"
     }
    ],
    "row": 1,

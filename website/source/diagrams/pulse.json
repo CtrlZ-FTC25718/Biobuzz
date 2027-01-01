@@ -20,9 +20,9 @@
    "sublabel": "30 to 70 ms, uneven",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
-     "line": 104,
-     "end_line": 130,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
+     "line": 129,
+     "end_line": 156,
      "label": "Robot.update()"
     }
    ]
@@ -34,9 +34,9 @@
    "sublabel": "feed()",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
-     "line": 210,
-     "end_line": 223,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
+     "line": 236,
+     "end_line": 249,
      "label": "Shooter.feed()"
     }
    ]
@@ -48,9 +48,9 @@
    "sublabel": "SDK scheduler",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
-     "line": 226,
-     "end_line": 232,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
+     "line": 261,
+     "end_line": 267,
      "label": "Shooter.endPulse()"
     }
    ]
@@ -62,9 +62,9 @@
    "sublabel": "brakes at 0",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
-     "line": 166,
-     "end_line": 176,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
+     "line": 190,
+     "end_line": 201,
      "label": "Shooter.updateShooter()"
     }
    ]
@@ -92,7 +92,7 @@
    "from": "shooter",
    "to": "task",
    "y": 250,
-   "label": "end it in 70 ms",
+   "label": "end it in 65 ms",
    "variant": "dashed"
   },
   {
@@ -132,7 +132,7 @@
    "from": "loop",
    "to": "shooter",
    "y": 490,
-   "label": "0.25 s after the pulse",
+   "label": "0.32 s after the pulse",
    "variant": "default"
   },
   {
@@ -149,8 +149,9 @@
    "dot": "cyan",
    "title": "Numbers",
    "items": [
-    "First pulse 50 ms, later ones 70 ms, at least 250 ms from the end of one to the next.",
-    "No pulse starts in the last 0.25 s of a shot."
+    "First pulse 50 ms, later ones 65 ms, at least 320 ms from the end of one to the next.",
+    "No pulse starts in the last 0.25 s of a shot.",
+    "If a ball is missing at the end of a shot, there are up to three extra pulses."
    ]
   }
  ]

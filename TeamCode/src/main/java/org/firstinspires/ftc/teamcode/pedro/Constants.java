@@ -15,7 +15,9 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
+/** The tuned values of this robot for Pedro Pathing: drivetrain, odometry and path following. */
 public class Constants {
+    /** Makes the follower for an OpMode, which drives the robot and knows where it is. */
     public static Follower create(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),
@@ -24,6 +26,7 @@ public class Constants {
         );
     }
 
+    /** Names and directions of the drive motors. */
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("leftFront");
         c.frontRightName.set("rightFront");
@@ -37,6 +40,7 @@ public class Constants {
         c.manualBrakeMode.set(true);
     });
 
+    /** Where the odometry pods are, and which way they count. */
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
@@ -49,6 +53,7 @@ public class Constants {
     });
 
 
+    /** Gains and limits of the path follower, from the tuning OpModes. */
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.41045316001856474);

@@ -7,7 +7,9 @@ import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.BatteryBuffer;
+import org.firstinspires.ftc.teamcode.battery.BatteryBuffer;
+
+import java.util.function.UnaryOperator;
 
 /** Mecanum drive that behaves the same on a full battery, with a power limit while following paths. */
 @Config
@@ -21,7 +23,10 @@ public class BufferedMecanum extends Mecanum {
     private double limit = 1;
     private double turnLimit = 1;
     private double autoSpeed = 1;
+    private UnaryOperator<DrivePowers> guard = powers -> powers;
+    private boolean guarded = false; // In the present drive()
 
+    /** @param config Motor names and directions, from {@link Constants} */
     public BufferedMecanum(HardwareMap map, MecanumConfig config) {
         super(map, config);
         this.battery = new BatteryBuffer(map);
@@ -32,22 +37,30 @@ public class BufferedMecanum extends Mecanum {
         this.autoSpeed = speed;
     }
 
+    /** Changes the powers while following or holding, after the limits. For keeping the robot off the hive. */
+    public void setGuard(UnaryOperator<DrivePowers> guard) {
+        this.guard = guard;
+    }
+
     @Override
     public void drive(DrivePowers powers, boolean manual) {
-        this.limit = manual ? 1 : MAX_AUTO_POWER * this.autoSpeed;
-        this.turnLimit = manual ? 1 : MAX_AUTO_TURN;
+        limit = manual ? 1 : MAX_AUTO_POWER * autoSpeed;
+        turnLimit = manual ? 1 : MAX_AUTO_TURN;
+        guarded = !manual;
         super.drive(powers, manual);
     }
 
     @Override
     public void applyDrive(DrivePowers powers) {
         double largest = 0;
-        for (double power : this.computeWheelPowersUnnormalized(powers)) {
+        for (double power : computeWheelPowersUnnormalized(powers)) {
             largest = Math.max(largest, Math.abs(power));
         }
-        double scale = largest > this.limit ? this.limit / largest : 1;
-        double turn = Range.clip(powers.turn() * scale, -this.turnLimit, this.turnLimit);
-        double battery = this.battery.getScale(1);
-        super.applyDrive(new DrivePowers(powers.forward() * scale * battery, powers.strafe() * scale * battery, turn * battery));
+        double scale = largest > limit ? limit / largest : 1;
+        double turn = Range.clip(powers.turn() * scale, -turnLimit, turnLimit);
+        DrivePowers limited = new DrivePowers(powers.forward() * scale, powers.strafe() * scale, turn);
+        if (guarded) limited = guard.apply(limited);
+        double batteryScale = battery.getScale(1);
+        super.applyDrive(new DrivePowers(limited.forward() * batteryScale, limited.strafe() * batteryScale, limited.turn() * batteryScale));
     }
 }

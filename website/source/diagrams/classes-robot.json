@@ -20,8 +20,8 @@
    "sublabel": "The whole robot",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
-     "line": 18,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Robot.java",
+     "line": 27,
      "label": "Robot"
     }
    ],
@@ -73,8 +73,8 @@
    "sublabel": "Aims",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Turret.java",
-     "line": 19,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Turret.java",
+     "line": 20,
      "label": "Turret"
     }
    ],
@@ -112,8 +112,8 @@
    "sublabel": "Wheel and feeder",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Shooter.java",
-     "line": 25,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/shooter/Shooter.java",
+     "line": 27,
      "label": "Shooter"
     }
    ],
@@ -150,7 +150,7 @@
    "sublabel": "Two motors, four sensors",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Intake.java",
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Intake.java",
      "line": 12,
      "label": "Intake"
     }
@@ -183,7 +183,7 @@
    "sublabel": "Two servos",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntake.java",
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/FlowerIntake.java",
      "line": 7,
      "label": "FlowerIntake"
     }
@@ -215,7 +215,7 @@
    "sublabel": "Five lights",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RGBIndicators.java",
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/RGBIndicators.java",
      "line": 10,
      "label": "RGBIndicators"
     }
@@ -237,8 +237,8 @@
    "sublabel": "Which cell is up",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/GameStatus.java",
-     "line": 28,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/vision/GameStatus.java",
+     "line": 30,
      "label": "GameStatus"
     }
    ],
@@ -270,8 +270,8 @@
    "sublabel": "Faster, less certain",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/EarlyTipDetector.java",
-     "line": 15,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/vision/EarlyTipDetector.java",
+     "line": 17,
      "label": "EarlyTipDetector"
     }
    ],
@@ -297,8 +297,8 @@
    "sublabel": "Keeps off the hive",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 21,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 24,
      "label": "HiveGuard"
     }
    ],
@@ -325,8 +325,8 @@
    "sublabel": "Battery",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
-     "line": 13,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/battery/BatteryMonitor.java",
+     "line": 15,
      "label": "BatteryMonitor"
     }
    ],
@@ -351,8 +351,8 @@
    "sublabel": "Run log",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/MatchLog.java",
-     "line": 12,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logging/MatchLog.java",
+     "line": 17,
      "label": "MatchLog"
     }
    ],
@@ -363,6 +363,85 @@
      "parameters": "event",
      "returns": "void",
      "visibility": "public"
+    }
+   ]
+  },
+  {
+   "id": "PositionFinder",
+   "label": "PositionFinder",
+   "kind": "class",
+   "sublabel": "Where the robot is",
+   "attributes": [
+    {
+     "name": "step",
+     "type": "Step",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "update",
+     "returns": "boolean",
+     "visibility": "public"
+    }
+   ],
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/PositionFinder.java",
+     "line": 22,
+     "end_line": 150,
+     "label": "PositionFinder"
+    }
+   ]
+  },
+  {
+   "id": "TurretAim",
+   "label": "TurretAim",
+   "kind": "class",
+   "sublabel": "Corrects the aim",
+   "attributes": [
+    {
+     "name": "bias",
+     "type": "AimBias",
+     "visibility": "private"
+    }
+   ],
+   "methods": [
+    {
+     "name": "track",
+     "parameters": "...",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ],
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/TurretAim.java",
+     "line": 25,
+     "end_line": 208,
+     "label": "TurretAim"
+    }
+   ]
+  },
+  {
+   "id": "Alarm",
+   "label": "Alarm",
+   "kind": "class",
+   "sublabel": "Blinks and rumbles",
+   "attributes": [],
+   "methods": [
+    {
+     "name": "start",
+     "returns": "void",
+     "visibility": "public"
+    }
+   ],
+   "sources": [
+    {
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/robot/Alarm.java",
+     "line": 12,
+     "end_line": 67,
+     "label": "Alarm"
     }
    ]
   }
@@ -434,6 +513,24 @@
    "to": "Intake",
    "kind": "dependency",
    "label": "ball slots"
+  },
+  {
+   "id": "r11",
+   "from": "Robot",
+   "to": "PositionFinder",
+   "kind": "composition"
+  },
+  {
+   "id": "r12",
+   "from": "Robot",
+   "to": "TurretAim",
+   "kind": "composition"
+  },
+  {
+   "id": "r13",
+   "from": "Robot",
+   "to": "Alarm",
+   "kind": "composition"
   }
  ]
 }

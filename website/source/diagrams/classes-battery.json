@@ -20,8 +20,8 @@
    "sublabel": "Connects them to Robot",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryMonitor.java",
-     "line": 13,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/battery/BatteryMonitor.java",
+     "line": 15,
      "label": "BatteryMonitor"
     }
    ],
@@ -57,7 +57,7 @@
    "sublabel": "Predicts the voltage",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryModel.java",
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/battery/BatteryModel.java",
      "line": 13,
      "label": "BatteryModel"
     }
@@ -91,7 +91,7 @@
    "sublabel": "Scales powers",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryBuffer.java",
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/battery/BatteryBuffer.java",
      "line": 15,
      "label": "BatteryBuffer"
     }
@@ -124,8 +124,8 @@
    "sublabel": "A row per loop",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BatteryLog.java",
-     "line": 23,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/battery/BatteryLog.java",
+     "line": 25,
      "label": "BatteryLog"
     }
    ],
@@ -158,8 +158,8 @@
    "sublabel": "Writes a CSV file",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RunLog.java",
-     "line": 17,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logging/RunLog.java",
+     "line": 16,
      "label": "RunLog"
     }
    ],

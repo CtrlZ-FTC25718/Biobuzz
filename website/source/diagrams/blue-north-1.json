@@ -26,9 +26,9 @@
    "sublabel": "4 balls from the north wall",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 200,
-     "end_line": 205,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 174,
+     "end_line": 185,
      "label": "BlueNorthAuto.finishPreloads()"
     }
    ]
@@ -40,9 +40,9 @@
    "sublabel": "intake on, lowers it",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 207,
-     "end_line": 213,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 187,
+     "end_line": 193,
      "label": "BlueNorthAuto.driveToEastFlower()"
     }
    ]
@@ -54,9 +54,9 @@
    "sublabel": "rams once, watches the tags",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 216,
-     "end_line": 229,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 196,
+     "end_line": 209,
      "label": "BlueNorthAuto.collectEast()"
     }
    ]
@@ -68,9 +68,9 @@
    "sublabel": "beside or under the hive",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 272,
-     "end_line": 280,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 258,
+     "end_line": 267,
      "label": "BlueNorthAuto.driveToSouth()"
     }
    ]
@@ -82,9 +82,9 @@
    "sublabel": "strafes, never turns",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 137,
-     "end_line": 189,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 140,
+     "end_line": 170,
      "label": "BlueNorthAuto.loop()"
     }
    ]
@@ -96,9 +96,9 @@
    "sublabel": "looks again, 1.3 s at most",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 234,
-     "end_line": 246,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 214,
+     "end_line": 226,
      "label": "BlueNorthAuto.checkNorth()"
     }
    ]
@@ -110,9 +110,9 @@
    "sublabel": "shoots near the hive",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 248,
-     "end_line": 255,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 228,
+     "end_line": 235,
      "label": "BlueNorthAuto.finishNorthVolley()"
     }
    ]
@@ -124,9 +124,9 @@
    "sublabel": "waits for a tip",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 258,
-     "end_line": 268,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 241,
+     "end_line": 253,
      "label": "BlueNorthAuto.goUnder()"
     }
    ]
@@ -138,10 +138,10 @@
    "sublabel": "intake already on",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueNorthAuto.java",
-     "line": 293,
-     "end_line": 296,
-     "label": "BlueNorthAuto.startSouthFlower()"
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueNorthAuto.java",
+     "line": 299,
+     "end_line": 307,
+     "label": "BlueNorthAuto.driveToSouthFlower()"
     }
    ]
   }
@@ -151,7 +151,7 @@
    "id": "t0",
    "from": "PRELOADS",
    "to": "TO_EAST_FLOWER",
-   "label": "shot over, or tipped"
+   "label": "shot over, no balls"
   },
   {
    "id": "t1",
@@ -212,6 +212,12 @@
    "from": "NORTH_TIP",
    "to": "TO_SOUTH_FLOWER",
    "label": "tipped, or 2.5 s"
+  },
+  {
+   "id": "t11",
+   "from": "PRELOADS",
+   "to": "TO_SOUTH",
+   "label": "tipped, has balls"
   }
  ],
  "cards": [

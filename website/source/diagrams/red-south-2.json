@@ -15,6 +15,7 @@
  "mainPath": [
   "TO_NORTH",
   "NORTH_VOLLEY",
+  "TO_NORTH_FLOWER",
   "NORTH_FLOWER",
   "PARK"
  ],
@@ -23,12 +24,12 @@
    "id": "TO_NORTH",
    "type": "active",
    "label": "TO_NORTH",
-   "sublabel": "beside or under the hive",
+   "sublabel": "raises flower intake",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedSouthAuto.java",
-     "line": 273,
-     "end_line": 281,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
+     "line": 241,
+     "end_line": 250,
      "label": "RedSouthAuto.driveToNorth()"
     }
    ]
@@ -37,12 +38,12 @@
    "id": "NORTH_VOLLEY",
    "type": "active",
    "label": "NORTH_VOLLEY",
-   "sublabel": "stands still",
+   "sublabel": "at flower, intake up",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedSouthAuto.java",
-     "line": 284,
-     "end_line": 291,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
+     "line": 262,
+     "end_line": 274,
      "label": "RedSouthAuto.finishNorthVolley()"
     }
    ]
@@ -54,9 +55,9 @@
    "sublabel": "collects and shoots",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedSouthAuto.java",
-     "line": 300,
-     "end_line": 316,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
+     "line": 298,
+     "end_line": 314,
      "label": "RedSouthAuto.collectNorth()"
     }
    ]
@@ -68,9 +69,9 @@
    "sublabel": "loading zone",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedSouthAuto.java",
-     "line": 348,
-     "end_line": 353,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
+     "line": 346,
+     "end_line": 351,
      "label": "RedSouthAuto.park()"
     }
    ]
@@ -79,13 +80,13 @@
    "id": "TO_NORTH_FLOWER",
    "type": "active",
    "label": "TO_NORTH_FLOWER",
-   "sublabel": "intake already on",
+   "sublabel": "room, lower intake",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedSouthAuto.java",
-     "line": 294,
-     "end_line": 297,
-     "label": "RedSouthAuto.startNorthFlower()"
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
+     "line": 282,
+     "end_line": 290,
+     "label": "RedSouthAuto.driveToNorthFlower()"
     }
    ]
   },
@@ -96,9 +97,9 @@
    "sublabel": "balls left?",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedSouthAuto.java",
-     "line": 328,
-     "end_line": 337,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
+     "line": 326,
+     "end_line": 335,
      "label": "RedSouthAuto.startLastVolley()"
     }
    ]
@@ -110,9 +111,9 @@
    "sublabel": "from the flower",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedSouthAuto.java",
-     "line": 284,
-     "end_line": 291,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/RedSouthAuto.java",
+     "line": 262,
+     "end_line": 274,
      "label": "RedSouthAuto.finishNorthVolley()"
     }
    ]
@@ -128,7 +129,7 @@
   {
    "id": "t1",
    "from": "NORTH_VOLLEY",
-   "to": "NORTH_FLOWER",
+   "to": "TO_NORTH_FLOWER",
    "label": "balls gone"
   },
   {
@@ -147,7 +148,7 @@
    "id": "t4",
    "from": "TO_NORTH_FLOWER",
    "to": "NORTH_FLOWER",
-   "label": "arrived"
+   "label": "intake down"
   },
   {
    "id": "t5",

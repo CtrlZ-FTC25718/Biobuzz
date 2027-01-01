@@ -2,7 +2,7 @@
  "schema_version": 2,
  "diagram_type": "workflow",
  "meta": {
-  "title": "HiveGuard: one call to drive()",
+  "title": "HiveGuard: one call to limit()",
   "locale": "en",
   "output": "hive-guard.html",
   "quality_profile": "standard",
@@ -66,10 +66,10 @@
    "sublabel": "69, 54 in/s, 6 rad/s",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 71,
-     "end_line": 85,
-     "label": "HiveGuard.drive()"
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 90,
+     "end_line": 98,
+     "label": "HiveGuard.limit()"
     }
    ]
   },
@@ -83,9 +83,9 @@
    "sublabel": "where commands act",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 89,
-     "end_line": 108,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 102,
+     "end_line": 121,
      "label": "HiveGuard.findLimits()"
     }
    ]
@@ -100,9 +100,9 @@
    "sublabel": "x = 48 and 96",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 110,
-     "end_line": 121,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 123,
+     "end_line": 134,
      "label": "HiveGuard.addSide()"
     }
    ]
@@ -117,15 +117,15 @@
    "sublabel": "corners and ends",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 125,
-     "end_line": 131,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 138,
+     "end_line": 144,
      "label": "HiveGuard.addSideEnds()"
     },
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 133,
-     "end_line": 143,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 146,
+     "end_line": 156,
      "label": "HiveGuard.addRobotCorners()"
     }
    ]
@@ -140,9 +140,9 @@
    "sublabel": "4 in/s per inch",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 153,
-     "end_line": 170,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 166,
+     "end_line": 183,
      "label": "HiveGuard.addLimit()"
     }
    ]
@@ -157,9 +157,9 @@
    "sublabel": "within wanted",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 290,
-     "end_line": 295,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 303,
+     "end_line": 308,
      "label": "HiveGuard.isAllowed()"
     }
    ]
@@ -170,14 +170,14 @@
    "col": 5,
    "type": "external",
    "icon": "globe",
-   "label": "follower.manual",
+   "label": "Drive powers",
    "sublabel": "to the motors",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 71,
-     "end_line": 85,
-     "label": "HiveGuard.drive()"
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 90,
+     "end_line": 98,
+     "label": "HiveGuard.limit()"
     }
    ]
   },
@@ -191,15 +191,15 @@
    "sublabel": "slides along",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 248,
-     "end_line": 270,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 261,
+     "end_line": 283,
      "label": "HiveGuard.limitMove()"
     },
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 230,
-     "end_line": 245,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 243,
+     "end_line": 258,
      "label": "HiveGuard.limitTurn()"
     }
    ]
@@ -214,9 +214,9 @@
    "sublabel": "no limit: pose wrong",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HiveGuard.java",
-     "line": 110,
-     "end_line": 121,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/field/HiveGuard.java",
+     "line": 123,
+     "end_line": 134,
      "label": "HiveGuard.addSide()"
     }
    ]
@@ -227,7 +227,7 @@
    "id": "e0",
    "from": "want",
    "to": "ahead",
-   "label": "sticks",
+   "label": "sticks or path",
    "variant": "emphasis"
   },
   {
@@ -290,7 +290,7 @@
    "dot": "rose",
    "title": "It trusts the pose",
    "items": [
-    "A wrong position moves the protected lines too. Paths and autos do not go through HiveGuard."
+    "A wrong position moves the protected lines too. TeleOp and all autos use it, but not the X button."
    ]
   }
  ]

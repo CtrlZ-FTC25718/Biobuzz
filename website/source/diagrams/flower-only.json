@@ -26,9 +26,9 @@
    "sublabel": "0.5 s, holds its place",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntakeAuto.java",
-     "line": 50,
-     "end_line": 56,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/FlowerIntakeAuto.java",
+     "line": 36,
+     "end_line": 43,
      "label": "FlowerIntakeAuto.start()"
     }
    ]
@@ -40,10 +40,10 @@
    "sublabel": "0.65 s in, then 1.5 s",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntakeAuto.java",
-     "line": 58,
-     "end_line": 85,
-     "label": "FlowerIntakeAuto.loop()"
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/FlowerRam.java",
+     "line": 53,
+     "end_line": 69,
+     "label": "FlowerRam.update()"
     }
    ]
   },
@@ -54,10 +54,10 @@
    "sublabel": "8 in, at speed 0.6",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntakeAuto.java",
-     "line": 95,
-     "end_line": 97,
-     "label": "FlowerIntakeAuto.lineTo()"
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/FlowerRam.java",
+     "line": 53,
+     "end_line": 69,
+     "label": "FlowerRam.update()"
     }
    ]
   },
@@ -68,10 +68,10 @@
    "sublabel": "5 in, stays there",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/FlowerIntakeAuto.java",
-     "line": 58,
-     "end_line": 85,
-     "label": "FlowerIntakeAuto.loop()"
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/FlowerRam.java",
+     "line": 53,
+     "end_line": 69,
+     "label": "FlowerRam.update()"
     }
    ]
   }

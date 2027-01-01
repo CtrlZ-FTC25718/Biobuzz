@@ -27,9 +27,9 @@
    "sublabel": "to the front of the flower",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
-     "line": 134,
-     "end_line": 138,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
+     "line": 101,
+     "end_line": 105,
      "label": "BlueSouthAuto.lineUp()"
     }
    ]
@@ -41,15 +41,15 @@
    "sublabel": "intake down, wheel ready",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
-     "line": 140,
-     "end_line": 145,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
+     "line": 107,
+     "end_line": 112,
      "label": "BlueSouthAuto.waitForTip()"
     },
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
-     "line": 125,
-     "end_line": 132,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
+     "line": 91,
+     "end_line": 99,
      "label": "BlueSouthAuto.watchForTip()"
     }
    ]
@@ -61,9 +61,9 @@
    "sublabel": "the four preloads",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
-     "line": 148,
-     "end_line": 155,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
+     "line": 115,
+     "end_line": 123,
      "label": "BlueSouthAuto.shootPreloads()"
     }
    ]
@@ -75,9 +75,9 @@
    "sublabel": "shoots what it collects",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
-     "line": 157,
-     "end_line": 165,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
+     "line": 125,
+     "end_line": 133,
      "label": "BlueSouthAuto.collect()"
     }
    ]
@@ -89,9 +89,9 @@
    "sublabel": "loading zone",
    "sources": [
     {
-     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BlueSouthAuto.java",
-     "line": 168,
-     "end_line": 176,
+     "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/BlueSouthAuto.java",
+     "line": 136,
+     "end_line": 144,
      "label": "BlueSouthAuto.park()"
     }
    ]

@@ -1,7 +1,7 @@
 import fs from 'fs';
 // Reads a Java file: its class comment, constants, methods with their comments, and inner classes
 export function extract(file){ const L=fs.readFileSync(file,'utf8').replace(/\r/g,'').split('\n'); const doc=[]; const out={lines:L.length-1,opmode:'',ext:'',fields:[],methods:[],inner:[]};
-  const text=a=>a.join('\n').replace(/^\s*\/\*\*?|\*\/\s*$/g,'').split('\n').map(x=>x.replace(/^\s*\* ?/,'').trim()).join(' ').trim();
+  const text=a=>a.join('\n').replace(/^\s*\/\*\*?|\*\/\s*$/g,'').split('\n').map(x=>x.replace(/^\s*\* ?/,'').trim()).map(x=>x.replace(/^@param (\w+) /,(m,p)=>`${p}: `)).join(' ').replace(/\{@link ([\w.]*?)(\w+)?(?:#(\w+(?:\(\))?))?\}/g,(m,a,b,c)=>[b,c].filter(Boolean).join('.')).replace(/\{@code ([^}]*)\}/g,'$1').replace(/<\/?(ol|ul|li|p|pre)>/g,' ').replace(/ {2,}/g,' ').trim();
   let i=0, d='', name=file.split('/').pop().replace('.java',''); let depthClass=null;
   for(;i<L.length;i++){ const l=L[i]; if(/^\s*\/\*\*/.test(l)){ const a=[l]; while(!/\*\//.test(L[i])) a.push(L[++i]); d=text(a); continue; }
     const om=l.match(/^@(TeleOp|Autonomous)(\(.*name ?= ?"([^"]*)")?/); if(om){ out.opmode=(om[3]||name)+(om[1]==='TeleOp'?' (TeleOp list)':' (Autonomous list)'); continue; }
